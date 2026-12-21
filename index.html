@@ -271,7 +271,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 <div class="t3sun" id="t3s" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="t3st">Sun at 17:30</b><button id="t3sp" class="t3play">▶ Play the day</button></div><input type="range" id="t3sr" min="5" max="20" step="0.05" value="17.5"><div class="t3rs"><span id="t3sun1">🌅 Sunrise</span><span id="t3sun2">🌇 Sunset</span></div><small id="t3sd"></small></div>
 <div class="t3info" id="t3i" hidden></div>
 <div class="t3view" id="t3v" hidden><span id="t3vt"></span><button id="t3vb">Back to the tower</button></div>
-<button class="t3x-exit" id="t3xe">✕ Exit presentation</button><div class="t3hint">Tap a unit or a place name · map © OpenStreetMap<span id="t3att"></span></div><div class="t3tip" id="t3t" hidden></div></div></div></main>
+<button class="t3x-exit" id="t3xe">✕ Exit presentation</button><div class="t3hint">Drag to move · right-drag to rotate · scroll to zoom · tap a unit · map © OpenStreetMap<span id="t3att"></span></div><div class="t3tip" id="t3t" hidden></div></div></div></main>
 <main class="view" id="v-loc" hidden><div class="wrap"><div class="loc">
 <div class="lhero" style="background-image:url(area/tower.jpg)"><div><h2>Al Habtoor Tower</h2><p>Al Habtoor City · Business Bay · on the Dubai Water Canal, right on Sheikh Zayed Road</p></div></div>
 <div class="lrow"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Al+Habtoor+Tower+Al+Habtoor+City+Dubai">Open in Google Maps</a><button class="btn ghost" id="lshare">Send location on WhatsApp</button></div>
@@ -631,8 +631,10 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const shape=pts=>{const s=new THREE.Shape();pts.forEach((p,i)=>{const v=P(p[0],p[1]);i?s.lineTo(v.x,v.y):s.moveTo(v.x,v.y)});return s};
   const ren=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,MOB?1.75:2));box.prepend(ren.domElement);
   ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.shadowMap.type=THREE.PCFSoftShadowMap;
-  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,1,40000);sc.fog=new THREE.Fog(0x0b1222,3000,11000);
-  const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,170,0);cam.position.set(-650,520,1250);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,8,40000);sc.fog=new THREE.Fog(0x0b1222,3000,11000);
+  const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,170,0);
+  const MAPBTN=()=>{ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}};MAPBTN();
+  Object.assign(ctl,{screenSpacePanning:false,dampingFactor:.09,panSpeed:1.1,zoomSpeed:1.15,rotateSpeed:.6});cam.position.set(-650,520,1250);
   ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.45;ctl.minDistance=60;ctl.maxDistance=7000;ctl.maxPolarAngle=Math.PI*.49;
   ren.domElement.addEventListener('pointerdown',()=>{ctl.autoRotate=false;TOUR=null});
   const hemi=new THREE.HemisphereLight(0xdfe8ff,0x1a2238,.85);sc.add(hemi);const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-400,900,300);sc.add(dl);sc.add(dl.target);
@@ -747,9 +749,9 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
   fetch('area/ctx.json').then(r=>r.json()).then(D=>{GEO=D.G;
-    flat('sea',[D.SEA],0x17496e,.2);flat('water',D.W,0x1f6aa0,.6);flat('park',D.K,0x1f4a35,.4);
-    ribbon('water',D.R.filter(r=>r[0]===3).map(r=>[70,r.slice(1)]),0x1f6aa0,.5);
-    ribbon('road',D.R.filter(r=>r[0]<3).map(r=>[[26,18,12][r[0]],r.slice(1)]),0x46557a,.8);
+    flat('sea',[D.SEA],0x17496e,.6);flat('water',D.W,0x1f6aa0,2.2);flat('park',D.K,0x1f4a35,1.4);
+    ribbon('water',D.R.filter(r=>r[0]===3).map(r=>[70,r.slice(1)]),0x1f6aa0,2.2);
+    ribbon('road',D.R.filter(r=>r[0]<3).map(r=>[[26,18,12][r[0]],r.slice(1)]),0x46557a,3);
     ribbon('metro',D.L.map(a=>[7,a]),0xd94a4a,12);
     const mk=()=>({pos:[],idx:[],col:[],uv:[],base:0}),low=mk(),tall=mk(),BKX=2115,BKZ=-1662;
     // facade tones: low-rise in sand and white, towers in real glass tones (blue, teal, silver, bronze, grey)
@@ -775,7 +777,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
       for(let dx=-rad;dx<=rad;dx++)for(let dy=-rad;dy<=rad;dy++){const x=tx+dx,yy=ty+dy,[w,nl]=ll(x,yy),[e,sl]=ll(x+1,yy+1),[x1,z1]=L(w,nl),[x2,z2]=L(e,sl);
         loader.load(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${yy}/${x}`,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
           const m=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),new THREE.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.set((x1+x2)/2,y,(z1+z2)/2);m.receiveShadow=true;m.material.color.setHex(DAY?0xffffff:0x4d5870);SATG.add(m)})}};
-    ring(15,4,.1);ring(17,3,.25);$('t3att').textContent=' · imagery © Esri'}
+    ring(15,4,.4);ring(17,3,1.6);$('t3att').textContent=' · imagery © Esri'}
   function setColors(alt){const day=DAY,golden=day&&alt<12*Math.PI/180;const t=Math.max(0,Math.min(1,alt/(20*Math.PI/180)));
     const top=day?new THREE.Color(0x2f6fb8).lerp(new THREE.Color(0x3b5f9a),1-t):new THREE.Color(0x050a16),hor=day?new THREE.Color(0xbfdcf2).lerp(new THREE.Color(0xf2b27a),golden?(1-t)*.85:0):new THREE.Color(0x16223a);
     skyU.top.value.copy(top);skyU.hor.value.copy(hor);skyU.gs.value=day?1:0;sc.fog.color.copy(hor);ren.setClearColor(hor)}
@@ -862,10 +864,10 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const ext=Math.max(...pts.map(p=>{const v=P(p[0],p[1]);return (v.x-C.x)*dx+(v.y-C.y)*dy}));
     const lp=new THREE.Vector3(C.x+dx*(ext+3),f*FH+2.2,-(C.y+dy*(ext+3))),lt=new THREE.Vector3(C.x+dx*(ext+6),f*FH+1.9,-(C.y+dy*(ext+6)));tw.localToWorld(lp);tw.localToWorld(lt);return{lp,lt,f}}
   function viewFrom(u){const r=unitCam(u);if(!r)return;if(!VIEWU)back=[cam.position.clone(),ctl.target.clone()];VIEWU=u;TOUR=null;
-    cam.position.copy(r.lp);ctl.target.copy(r.lt);Object.assign(ctl,{autoRotate:false,enableZoom:false,enablePan:false,minDistance:0,maxDistance:10,maxPolarAngle:Math.PI*.8});ctl.rotateSpeed=-.35;
+    cam.position.copy(r.lp);ctl.target.copy(r.lt);cam.near=.5;cam.updateProjectionMatrix();ctl.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_ROTATE};Object.assign(ctl,{autoRotate:false,enableZoom:false,enablePan:false,minDistance:0,maxDistance:10,maxPolarAngle:Math.PI*.8});ctl.rotateSpeed=-.35;
     shell.visible=lines.visible=facade.visible=roof.visible=false;paint();const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));
     $('t3vt').textContent=`Unit ${u.u} · floor ${r.f} · facing ${dirs[(Math.round(az/(Math.PI/4))+8)%8]} · drag to look around`;$('t3v').hidden=false}
-  $('t3vb').onclick=()=>{VIEWU=null;$('t3v').hidden=true;shell.visible=lines.visible=!REAL;facade.visible=roof.visible=REAL;Object.assign(ctl,{enableZoom:true,enablePan:true,minDistance:60,maxDistance:7000,maxPolarAngle:Math.PI*.49});ctl.rotateSpeed=1;if(back){cam.position.copy(back[0]);ctl.target.copy(back[1])}paint()};
+  $('t3vb').onclick=()=>{VIEWU=null;MAPBTN();cam.near=8;cam.updateProjectionMatrix();$('t3v').hidden=true;shell.visible=lines.visible=!REAL;facade.visible=roof.visible=REAL;Object.assign(ctl,{enableZoom:true,enablePan:true,minDistance:60,maxDistance:7000,maxPolarAngle:Math.PI*.49});ctl.rotateSpeed=.6;if(back){cam.position.copy(back[0]);ctl.target.copy(back[1])}paint()};
   // ---- presentation tour ----
   let TOUR=null,PRES=false;
   const endPres=()=>{if(!PRES)return;PRES=false;TOUR=null;stopMusic();box.classList.remove('present');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(resize,300);$('t3i').hidden=true};
@@ -896,7 +898,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function resize(){const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();setSun(15.5,true);
   const tmp=new THREE.Vector3();
-  (function loop(now){requestAnimationFrame(loop);if(VIEW!=='tower')return;if(TOUR)tourStep(performance.now());ctl.update();sky.position.copy(cam.position);
+  (function loop(now){requestAnimationFrame(loop);if(VIEW!=='tower')return;if(TOUR)tourStep(performance.now());ctl.update();if(!VIEWU&&!TOUR){const t=ctl.target,r=Math.hypot(t.x,t.z),R0=6500;if(r>R0){const k=1-R0/r;cam.position.x-=t.x*k;cam.position.z-=t.z*k;t.x-=t.x*k;t.z-=t.z*k}}sky.position.copy(cam.position);
     const LK=Math.min(1,.45+cam.aspect*.55);LBL.forEach(sp=>{const d=cam.position.distanceTo(tmp.copy(sp.position)),s=Math.max(12,d*.035)*sp.userData.lbl[1]*LK;sp.scale.set(s*sp.userData.lbl[0],s,1)});ren.render(sc,cam)})();
   T3={resize,paint,viewFrom,cam,ctl};return T3}
 
