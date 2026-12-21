@@ -246,8 +246,13 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
       <details class="prev"><summary>Preview the message</summary><pre id="wapre"></pre></details>
     </section>
     <section class="card" id="hold" hidden>
-      <h3>Hold this unit for the client</h3>
-      <div class="two"><label class="fl">Hold for<select id="hh"></select></label><label class="fl">Note to manager<input id="hn" placeholder="e.g. viewing on Friday"></label></div>
+      <h3>Hold this unit (deposit received)</h3>
+      <p class="meta" style="margin:0">A hold is only for a client who has already paid a deposit. It lasts 2 days at most, then the unit goes back to available.</p>
+      <label class="fl">Deposit paid by<div class="seg" id="dms"><button type="button" data-v="Cheque" class="on">Cheque</button><button type="button" data-v="Cash">Cash</button><button type="button" data-v="Bank transfer">Bank transfer</button></div></label>
+      <div class="two"><label class="fl">Deposit amount (AED)<input id="da" inputmode="numeric" placeholder="e.g. 10,000"></label><label class="fl">Hold for<select id="hh"></select></label></div>
+      <label class="fl">Photo of the cheque or receipt<input id="dp" type="file" accept="image/*"></label>
+      <img id="dpv" alt="" hidden style="max-height:140px;border-radius:10px;border:1px solid var(--line);object-fit:contain;justify-self:start">
+      <label class="fl">Note to manager<input id="hn" placeholder="e.g. contract signing on Thursday"></label>
       <button class="btn" id="bhold">Send hold request</button>
     </section>
     <section class="card adm" id="adm" hidden>
@@ -399,7 +404,7 @@ function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;const u=cur;$('dt'
    <div class="fact"><span>Floor</span><b>${u.f}</b></div><div class="fact"><span>Size</span><b>${fmt(u.s)} sq ft</b></div>
    <div class="fact"><span>View</span><b>${esc(u.v)}</b></div><div class="fact"><span>Reference</span><b>${esc(u.ref||'—')}</b></div>`;
   $('cplw').hidden=!planFor(u);$('brel').hidden=!(admin()&&st(u)==='reserved');
-  const sNow=st(u);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';
+  const sNow=st(u);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';$('da').value='';$('dp').value='';$('dpv').hidden=true;DIMG='';
   $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
 async function imgData(url,max=1400){const b=await (await fetch(url)).blob();const bm=await createImageBitmap(b);const k=Math.min(1,max/Math.max(bm.width,bm.height));
   const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',0.82),w:c.width,h:c.height}}
@@ -454,9 +459,18 @@ $('bshare').onclick=()=>withPdf($('bshare'),async r=>{const f=[new File([r.blob]
   else{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='Sharing is not available on this device, so the PDF was downloaded.'}});
 function logOffer(ch){const o=od();call('logOffer',TOKEN,{unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch+(o.photos?' + photos':'')}).catch(()=>{})}
 $('bwa').addEventListener('click',()=>logOffer('WhatsApp'));
-$('bhold').onclick=async()=>{const b=$('bhold');if(!$('cn').value.trim()){$('msg').textContent='Type the client name first.';$('cn').focus();return}
-  b.disabled=true;try{apply(await call('requestHold',TOKEN,cur.u,$('cn').value,+$('hh').value,$('hn').value));$('msg').textContent='Hold request sent. You will see the answer under My requests.'}
-  catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
+let DIMG='';
+$('dms').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('dms').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('dp').onchange=async()=>{const f=$('dp').files[0];DIMG='';$('dpv').hidden=true;if(!f)return;
+  try{const im=await createImageBitmap(f);const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);DIMG=c.toDataURL('image/jpeg',.72);$('dpv').src=DIMG;$('dpv').hidden=false}catch(e){$('msg').textContent='Could not read this photo. Try another one.'}};
+$('bhold').onclick=async()=>{const b=$('bhold'),m=$('msg');const amt=+String($('da').value).replace(/[^0-9.]/g,'');
+  if(!$('cn').value.trim()){m.textContent='Type the client name first (in step 1).';$('cn').focus();return}
+  if(!(amt>0)){m.textContent='Type the deposit amount.';$('da').focus();return}
+  if(!DIMG){m.textContent='Add a photo of the deposit cheque or receipt.';return}
+  const dm=($('dms').querySelector('.on')||{}).dataset?.v||'Cheque';
+  b.disabled=true;b.textContent='Sending...';try{apply(await call('requestHold',TOKEN,cur.u,$('cn').value,+$('hh').value,$('hn').value,{method:dm,amount:amt,img:DIMG}));m.textContent='Hold request sent with the deposit proof. You will see the answer under My requests.'}
+  catch(e){m.textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.textContent='Send hold request'}};
 $('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled)openU(b.dataset.u)};
 $('dx').onclick=()=>$('dlg').close();
 ['cn','cp','cph','cpl'].forEach(i=>$(i).addEventListener('input',drawOffer));
@@ -484,8 +498,8 @@ $('mine').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b)retu
 async function loadAdmin(){try{AD=await call('adminData',TOKEN);drawAdmin()}catch(e){err(e)}}
 function drawAdmin(){if(!AD)return;const A=AD;
   const pend=A.holds.filter(h=>h.state==='pending');
-  $('req').innerHTML=`<div class="panel"><h2>Waiting for your answer (${pend.length})</h2>${pend.length?`<table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Hold</th><th>Note</th><th>Asked</th><th></th></tr>${pend.map(h=>`<tr><td><b>${esc(h.unit)}</b></td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${esc(h.hours)} h</td><td>${esc(h.note)}</td><td>${T(h.at)}</td><td style="white-space:nowrap"><button class="btn gold sm" data-ok="${esc(h.id)}">Approve</button> <button class="btn ghost sm" data-no="${esc(h.id)}">Decline</button></td></tr>`).join('')}</table>`:'<p class="meta">Nothing waiting.</p>'}</div>
-  <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires)+` <button class="btn gold sm" data-rel="${esc(h.unit)}">Release</button>`:''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
+  $('req').innerHTML=`<div class="panel"><h2>Waiting for your answer (${pend.length})</h2>${pend.length?`<table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Deposit</th><th>Hold</th><th>Note</th><th>Asked</th><th></th></tr>${pend.map(h=>`<tr><td><b>${esc(h.unit)}</b></td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${h.da?'AED '+money2(h.da)+'<br><small>'+esc(h.dm)+'</small>':'—'}${h.proof?` <button class="btn ghost sm" data-pf="${esc(h.id)}">View proof</button>`:''}</td><td>${esc(h.hours)} h</td><td>${esc(h.note)}</td><td>${T(h.at)}</td><td style="white-space:nowrap"><button class="btn gold sm" data-ok="${esc(h.id)}">Approve</button> <button class="btn ghost sm" data-no="${esc(h.id)}">Decline</button></td></tr>`).join('')}</table>`:'<p class="meta">Nothing waiting.</p>'}</div>
+  <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Deposit</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${h.da?'AED '+money2(h.da)+' · '+esc(h.dm):'—'}${h.proof?` <button class="btn ghost sm" data-pf="${esc(h.id)}">Proof</button>`:''}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires)+` <button class="btn gold sm" data-rel="${esc(h.unit)}">Release</button>`:''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
   const online=A.users.filter(u=>u.last&&Date.now()-u.last<5*6e4).length,dev=A.users.reduce((n,u)=>n+u.devices.length,0);
   $('team').innerHTML=`<div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div><div><b style="color:${A.relay&&Date.now()-A.relay<120000?'var(--ok)':'var(--no)'}">${A.relay&&Date.now()-A.relay<120000?'On':'Off'}</b><span>WhatsApp code sender</span></div></div>
   <div class="panel"><h2>Team and devices</h2><table class="t"><tr><th>Name</th><th>Role</th><th>Last seen</th><th>Devices signed in</th><th>Access</th><th></th></tr>${A.users.map(u=>`<tr><td><span class="${u.last&&Date.now()-u.last<5*6e4?'on-dot':'off-dot'}"></span><b>${esc(u.name)}</b><br><small class="meta">${esc(u.email)}</small><br><small class="meta">WhatsApp: ${u.phone?'+'+esc(u.phone):'<b style="color:var(--no)">missing</b>'}</small></td><td>${u.role==='admin'?'Manager':'Agent'}</td><td>${u.pw?ago(u.last):'<span class="meta">not set up yet</span>'}</td>
@@ -503,6 +517,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
   try{
    if(b=t.closest('[data-ok]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.ok,true,'');drawAdmin();refresh()}
    else if(b=t.closest('[data-no]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.no,false,'');drawAdmin();refresh()}
+   else if(b=t.closest('[data-pf]')){b.disabled=true;const w=await call('adminProof',TOKEN,b.dataset.pf);b.disabled=false;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000c;z-index:99;display:grid;place-items:center;padding:16px';o.innerHTML='<img style="max-width:100%;max-height:100%;border-radius:10px">';o.firstChild.src=w;o.onclick=()=>o.remove();document.body.appendChild(o)}
    else if(b=t.closest('[data-rel]')){if(!confirm('Release the hold on unit '+b.dataset.rel+'?'))return;b.disabled=true;apply(await call('releaseHold',TOKEN,b.dataset.rel,''));loadAdmin();alertMsg('Hold released.')}
    else if(b=t.closest('[data-out]')){if(!confirm('Sign this person out of all devices?'))return;b.disabled=true;AD=await call('signOutAll',TOKEN,b.dataset.out);drawAdmin();alertMsg('Signed out everywhere.')}
    else if(b=t.closest('[data-rev]')){b.disabled=true;AD=await call('revokeDevice',TOKEN,b.dataset.rev);drawAdmin()}
