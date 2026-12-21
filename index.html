@@ -184,6 +184,12 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .lgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .lgal figure{margin:0;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.lgal img{width:100%;height:170px;object-fit:cover;display:block;cursor:zoom-in}.lgal figcaption{padding:8px 10px;font-size:13px;font-weight:600}
 .lrow{display:flex;gap:8px;flex-wrap:wrap}
+.clf{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;scrollbar-width:none}.clf button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px/1 inherit}.clf button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.clf b{opacity:.7;margin-left:3px}
+.clc{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;display:grid;gap:8px}.clc.stale{border-color:#f0a83c;box-shadow:0 0 0 1px #f0a83c55}
+.clh{display:flex;justify-content:space-between;gap:10px;align-items:center}.clh small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.clr{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:8px}.clr select,.clr input{border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+.clc .due{color:var(--hold);font-weight:700;font-size:12px}.clc .own{color:var(--mut);font-size:12px}
+@media(max-width:520px){.clr{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -291,6 +297,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 </div></section>
 <p class="meta">Amenity details and photos from the developer's brochure.</p>
 </div></div></main>
+<main class="view" id="v-clients" hidden><div class="wrap"><div class="panel"><h2>Clients</h2><p class="meta">Every client you send an offer to is registered under your name for 30 days. Update each one after you speak to them. Clients waiting for an update are sent to you on WhatsApp every morning.</p><div id="cls"></div></div></div></main>
 <main class="view" id="v-mine" hidden><div class="wrap"><div class="panel"><h2>My hold requests</h2><div id="mine"></div></div></div></main>
 <main class="view" id="v-req" hidden><div class="wrap" id="req"></div></main>
 <main class="view" id="v-team" hidden><div class="wrap" id="team"></div></main>
@@ -305,7 +312,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
     <div class="facts" id="facts"></div>
     <section class="card">
       <h3>1 · Build the offer</h3>
-      <label class="fl">Client name<input id="cn" autocomplete="off" placeholder="e.g. Mr. Ahmed Ali"></label>
+      <div class="two"><label class="fl">Client name<input id="cn" autocomplete="off" placeholder="e.g. Mr. Ahmed Ali"></label><label class="fl">Client mobile (WhatsApp)<input id="cpn" inputmode="tel" autocomplete="off" placeholder="e.g. 050 123 4567"></label></div>
       <div class="fl">Payment<div class="seg" id="cqs"><button type="button" data-v="1">1 cheque</button><button type="button" data-v="2">2 cheques</button><button type="button" data-v="4" class="on">4 cheques</button></div></div>
       <div class="fl">Offer language<div class="seg" id="langs"><button type="button" data-v="en" class="on">English</button><button type="button" data-v="ar">العربية</button></div></div>
       <label class="tg"><input type="checkbox" id="cp" checked><span>Launch offer: 2 months free + 20% off Al Habtoor City facilities</span></label>
@@ -542,7 +549,7 @@ async function makePdf(){const o=od(),u=o.u,urls=photoUrls(u);
   if(o.plan){try{const pl=await imgData(planFor(u),1800);d.addPage('a4','landscape');const W=842,H=595,r=Math.min(W/pl.w,H/pl.h);d.addImage(pl.url,'JPEG',(W-pl.w*r)/2,(H-pl.h*r)/2,pl.w*r,pl.h*r)}catch(e){}}
   const name=`Al Habtoor Tower ${u.u} - Rent offer${o.cn?' - '+o.cn.replace(/[^\w\s-]/g,''):''}.pdf`;
   return {blob:d.output('blob'),name,pics:o.photos?urls:[],plan:o.plan?planFor(u):null}}
-async function withPdf(btn,fn){if(PDFBUSY)return;PDFBUSY=true;btn.disabled=true;const t=btn.innerHTML;btn.innerHTML='Preparing…';$('msg').textContent='';
+async function withPdf(btn,fn){if(PDFBUSY||!await gate())return;PDFBUSY=true;btn.disabled=true;const t=btn.innerHTML;btn.innerHTML='Preparing…';$('msg').textContent='';
   try{await fn(await makePdf())}catch(e){if(e&&e.name==='AbortError')$('msg').textContent='';else{$('msg').textContent='Could not make the PDF: '+(e.message||e)}}finally{btn.innerHTML=t;btn.disabled=false;PDFBUSY=false}}
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('bpdf').onclick=()=>withPdf($('bpdf'),async r=>{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='PDF downloaded.'});
@@ -553,8 +560,8 @@ $('bshare').onclick=()=>withPdf($('bshare'),async r=>{const f=[new File([r.blob]
   if(navigator.canShare&&navigator.canShare(data)){await navigator.share(data);logOffer('Shared PDF');$('msg').textContent='Shared.'}
   else if(navigator.canShare&&navigator.canShare({files:[f[0]]})){await navigator.share({files:[f[0]],title:r.name});logOffer('Shared PDF');$('msg').textContent='Shared.'}
   else{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='Sharing is not available on this device, so the PDF was downloaded.'}});
-function logOffer(ch){const o=od();call('logOffer',TOKEN,{unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch+(o.photos?' + photos':'')}).catch(()=>{})}
-$('bwa').addEventListener('click',()=>logOffer('WhatsApp'));
+function logOffer(ch){const o=od();call('logOffer',TOKEN,{phone:$('cpn').value,unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch+(o.photos?' + photos':'')}).catch(()=>{})}
+$('bwa').addEventListener('click',async e=>{e.preventDefault();if(!await gate())return;const p=normPh($('cpn').value);open('https://wa.me/'+p+'?text='+encodeURIComponent(wa(od())),'_blank');logOffer('WhatsApp')});
 let DIMG='';
 $('dms').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('dms').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('dp').onchange=async()=>{const f=$('dp').files[0];DIMG='';$('dpv').hidden=true;if(!f)return;
@@ -573,7 +580,7 @@ $('dx').onclick=()=>$('dlg').close();
 ['q','ft','fv','ff','fr'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
 $('fa').onclick=()=>{SF=SF==='available'?'all':'available';$('fa').classList.toggle('on',SF==='available');shown=60;render()};
 $('more').onclick=()=>{shown+=60;render()};
-$('bcp').onclick=async()=>{try{await navigator.clipboard.writeText(wa(od()));$('msg').textContent='Copied. Paste it to the client.';logOffer('Copied text')}catch(e){$('msg').textContent='Copy was blocked. Use the WhatsApp button.'}};
+$('bcp').onclick=async()=>{if(!await gate())return;try{await navigator.clipboard.writeText(wa(od()));$('msg').textContent='Copied. Paste it to the client.';logOffer('Copied text')}catch(e){$('msg').textContent='Copy was blocked. Use the WhatsApp button.'}};
 $('brel').onclick=async()=>{if(!confirm('Release the hold on unit '+cur.u+'? It becomes available for everyone.'))return;const b=$('brel');b.disabled=true;
   try{apply(await call('releaseHold',TOKEN,cur.u,''));$('msg').textContent='Hold released. The unit is available again.';$('brel').hidden=true;$('ss').value='available'}catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
 $('bsave').onclick=async()=>{const b=$('bsave');b.disabled=true;
@@ -632,11 +639,40 @@ const MAPURL="https://www.google.com/maps/search/?api=1&query=Al+Habtoor+Tower+A
 $('lshare').onclick=()=>{const t=`*Al Habtoor Tower* · Al Habtoor City, Business Bay, Dubai\nOn the Dubai Water Canal, right on Sheikh Zayed Road. About 10 min to Dubai Mall and Downtown.\n📍 ${MAPURL}`;open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
 $('lgal').onclick=e=>{const i=e.target.closest('img');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000d;z-index:99;display:grid;place-items:center;padding:12px';o.innerHTML='<img style="max-width:100%;max-height:100%;border-radius:10px">';o.firstChild.src=i.src;o.onclick=()=>o.remove();document.body.appendChild(o)};
 
-function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['loc','Location'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['loc','Location'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
+// ---- client ownership check before any offer leaves the app ----
+const normPh=p=>{let d=String(p||'').replace(/[^0-9]/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='971'+d.slice(1);if(d.length===9&&d[0]==='5')d='971'+d;return d};
+const CHK={};
+async function gate(){const m=$('msg'),n=$('cn').value.trim(),p=normPh($('cpn').value);
+  if(!n){m.textContent='Type the client name first.';$('cn').focus();return false}
+  if(p.length<11){m.textContent='Type the client mobile number (WhatsApp). It registers the client under your name.';$('cpn').focus();return false}
+  try{const r=CHK[p]||(CHK[p]=await call('checkClient',TOKEN,p));
+    if(!r.ok){if(admin()){return confirm(`This client is registered to ${r.owner} until ${r.until}. Send the offer anyway?`)}
+      m.textContent=`This client is already registered to ${r.owner} until ${r.until}. Speak to your manager before sending an offer.`;delete CHK[p];return false}}catch(e){}
+  return true}
+// ---- my clients / pipeline ----
+const CLS=['offer sent','interested','viewing','deposit','contract','commission received','not interested'];
+const CLN={'offer sent':'Offer sent','interested':'Interested','viewing':'Viewing','deposit':'Deposit paid','contract':'Contract with Al Habtoor','commission received':'Commission received','not interested':'Not interested'};
+let CL=null,CLF='open';
+async function loadClients(){try{CL=await call('myClients',TOKEN);drawClients()}catch(e){$('cls').innerHTML='<p class="meta">Could not load clients.</p>'}}
+function drawClients(){if(!CL)return;const open=c=>['offer sent','interested','viewing'].includes(c.status);
+  const cnt=k=>k==='open'?CL.filter(open).length:k==='all'?CL.length:CL.filter(c=>c.status===k).length;
+  const F=[['open','To follow up'],['deposit','Deposit'],['contract','Contract'],['commission received','Commission'],['not interested','Not interested'],['all','All']];
+  const L=CL.filter(c=>CLF==='all'||(CLF==='open'?open(c):c.status===CLF));
+  $('cls').innerHTML=`<div class="clf">${F.map(([k,n])=>`<button class="${CLF===k?'on':''}" data-cf="${k}">${n} <b>${cnt(k)}</b></button>`).join('')}</div>
+  ${L.length?L.map(c=>{const stale=open(c)&&(Date.now()-new Date(c.updated))>864e5;return `<div class="clc${stale?' stale':''}"><div class="clh"><div><b>${esc(c.client||'Client')}</b><small>Unit ${esc(c.unit)}${admin()?' · '+esc(c.agent):''} · updated ${T(c.updated)}</small></div>
+   <a class="btn ghost sm" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
+   <div class="clr"><select data-cs="${esc(c.id)}">${CLS.map(k=>`<option value="${k}"${k===c.status?' selected':''}>${CLN[k]}</option>`).join('')}</select>
+   <input data-cn="${esc(c.id)}" placeholder="Note, e.g. viewing Thursday 5 pm" value="${esc(c.note||'')}"></div>
+   ${stale?'<small class="due">Needs an update today</small>':''}${open(c)?`<small class="own">Registered to ${admin()?esc(c.agent):'you'} until ${T(c.until).split(',')[0]}</small>`:''}</div>`}).join(''):'<p class="meta">No clients here yet. Clients are added when you send an offer with their mobile number.</p>'}`}
+$('cls').onclick=e=>{const b=e.target.closest('[data-cf]');if(b){CLF=b.dataset.cf;drawClients()}};
+$('cls').onchange=async e=>{let s=e.target.closest('[data-cs]');const ni=e.target.closest('[data-cn]');if(ni)s=$('cls').querySelector(`[data-cs="${ni.dataset.cn}"]`);if(!s)return;s.disabled=true;const n=$('cls').querySelector(`[data-cn="${s.dataset.cs}"]`);
+  try{CL=await call('setClientStatus',TOKEN,s.dataset.cs,s.value,n?n.value:'');drawClients();alertMsg('Client updated.')}catch(x){err(x)}};
+
+function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','Clients'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','My clients'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
   if(!L.some(x=>x[0]===VIEW))VIEW='units';
   $('tabw').innerHTML=L.map(([k,n])=>`<button class="tab${VIEW===k?' on':''}" data-v="${k}">${n}</button>`).join('')}
 $('tabw').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VIEW=b.dataset.v;tabs();
-  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(admin()&&['req','team','offers','act'].includes(VIEW))loadAdmin();if(VIEW==='tower')tower3d()};
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(admin()&&['req','team','offers','act'].includes(VIEW))loadAdmin();if(VIEW==='tower')tower3d();if(VIEW==='clients')loadClients()};
 function mine(){$('mine').innerHTML=HOLDS.length?`<table class="t"><tr><th>Unit</th><th>Client</th><th>Requested</th><th>Status</th><th>Manager reply</th><th></th></tr>${HOLDS.map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.client)}</td><td>${T(h.at)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span>${h.state==='approved'?'<br><small>until '+T(h.expires)+'</small>':''}</td><td>${esc(h.reply||'')}</td><td>${h.state==='pending'?`<button class="btn ghost sm" data-cancel="${esc(h.id)}">Cancel</button>`:''}</td></tr>`).join('')}</table>`:'<p class="meta">No requests yet. Open a unit and use "Send hold request".</p>'}
 $('mine').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;b.disabled=true;try{apply(await call('cancelHold',TOKEN,b.dataset.cancel))}catch(x){err(x)}};
 async function loadAdmin(){try{AD=await call('adminData',TOKEN);drawAdmin()}catch(e){err(e)}}
