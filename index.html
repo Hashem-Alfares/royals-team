@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Royals Team">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f2ea;--card:#fff;--ink:#10192b;--mut:#5b6475;--line:#e4ddd0;--navy:#10192b;--gold:#c29a5b;--ok:#1f7a4d;--hold:#a8660b;--no:#9b2c2c}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1422;--card:#151f33;--ink:#eef0f4;--mut:#9aa3b5;--line:#263149;--ok:#4fc28a;--hold:#f0a83c;--no:#f07b7b}}
@@ -28,7 +28,7 @@ button{cursor:pointer}
 .tr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .me{font-size:14px;color:#c8cdd8}.me button{background:none;border:1px solid #445;color:#fff;border-radius:8px;padding:4px 10px;margin-inline-start:8px;min-height:36px}
 .kpis{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.kpi{background:#1b2740;border-radius:12px;padding:8px 14px;min-width:110px}
+.kpi{background:#1b2740;border-radius:12px;padding:8px 14px;min-width:110px;border:2px solid transparent;color:inherit;text-align:start;cursor:pointer;font:inherit}.kpi.sel{border-color:var(--gold)}
 .kpi b{display:block;font-size:26px;color:#fff;line-height:1.2}.kpi span{font-size:13px;color:#c8cdd8}.kpi.g b{color:var(--gold)}
 .filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
 .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -107,6 +107,56 @@ table.t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:to
 .offer td{padding:7px 0;border-bottom:1px solid #eee5d6}.offer td:last-child{text-align:end;font-weight:700}
 .promo{margin-top:10px;background:#c29a5b;color:#10192b;border-radius:10px;padding:10px 12px;font-size:14px}
 .ofoot{margin-top:10px;font-size:13px;color:#5b6475}
+
+/* unit sheet */
+dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18px;padding:0;overflow:hidden}
+@media(max-width:600px){dialog#dlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;inset:0;border-radius:0}}
+#dlg[open]{display:flex;flex-direction:column}
+.sh-top{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:var(--navy);color:#fff}
+.sh-k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.sh-top h2{margin:0;font-size:26px;line-height:1.1}
+.sh-body{overflow-y:auto;padding:0 0 calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px;background:var(--bg)}
+.gal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;background:#000;height:240px}
+.gal img{height:100%;width:auto;max-width:92%;object-fit:cover;scroll-snap-align:start;flex:none}
+.gal .none{color:#aaa;padding:20px;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0 16px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:12px;color:var(--mut)}.fact b{font-size:16px}
+.fact.price{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.fact.price b{font-size:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 16px;display:grid;gap:12px}
+.card h3{margin:0;font-size:16px}
+.fl{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+.fl input,.fl select{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
+.seg button.on{background:var(--navy);color:#fff}
+.tg{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}.tg input{width:22px;height:22px;accent-color:#b3121f}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts2 .big{min-height:56px;display:flex;flex-direction:column;justify-content:center}.acts2 .big small{font-weight:400;font-size:12px;opacity:.8}
+.acts2 a,.acts2 button{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.prev summary{cursor:pointer;color:var(--mut);font-size:14px}.prev pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:12px;border-radius:10px;margin:8px 0 0}
+.u .ph{margin:-14px -14px 6px;height:140px;border-radius:14px 14px 0 0;background:#1b2740 center/cover no-repeat}
+/* PDF page (rendered off screen) */
+#pdfwrap{position:fixed;left:-10000px;top:0;width:794px;pointer-events:none}
+#pdfpage{width:794px;height:1123px;background:#fff;color:#10192b;font-family:Inter,Cairo,Arial,sans-serif;position:relative;overflow:hidden}
+.pp-band{background:#10192b;color:#fff;height:132px;padding:30px 44px;display:flex;justify-content:space-between;align-items:flex-end}
+.pp-band .t1{font-size:34px;font-weight:700;letter-spacing:1px}.pp-band .t2{font-size:14px;color:#c8cdd8;margin-top:4px}
+.pp-band .r{text-align:end}.pp-band .r .k{font-size:13px;letter-spacing:3px;color:#c29a5b;font-weight:700}.pp-band .r .pun{font-size:30px;font-weight:700}
+#pdfpage [dir=rtl] *{letter-spacing:0!important}
+.pp-hero{height:200px;background:#ddd center/cover no-repeat}
+.pp-body{padding:24px 44px 14px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.pp-h{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#a07a3f;font-weight:700;margin-bottom:10px}
+.pp-tbl{width:100%;border-collapse:collapse;font-size:14px}.pp-tbl td{padding:7px 0;border-bottom:1px solid #eee5d6}.pp-tbl td:last-child{text-align:end;font-weight:700}
+.pp-price{background:#f6f2ea;border-radius:14px;padding:18px 20px}
+.pp-price .big{font-size:34px;font-weight:800;margin:4px 0 2px}.pp-price .sub{font-size:13px;color:#5b6475}
+.pp-price .ln{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid #e4ddd0;margin-top:8px}
+.pp-promo{margin:0 44px 6px;background:#b3121f;color:#fff;border-radius:12px;padding:14px 18px;font-size:15px}
+.pp-promo b{display:block;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;color:#ffd9dc}
+.pp-foot{margin:auto 44px 28px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-top:2px solid #10192b;padding-top:14px;font-size:13px;color:#5b6475}
+.pp-foot .ag b{display:block;font-size:17px;color:#10192b}.pp-foot .brand{font-size:20px;font-weight:800;color:#10192b;text-align:end}
+.pp-sch{padding:0 44px 14px}.pp-sch .pp-tbl td{padding:5px 0;font-size:13px}.pp-sch .pp-tbl tr.hd td{color:#a07a3f;font-weight:700;font-size:12px}.pp-sch .pp-tbl td:nth-child(2){text-align:center}
+.pp-for{padding:0 44px;font-size:14px;color:#5b6475;margin-top:-8px}
 </style>
 </head>
 <body>
@@ -171,34 +221,44 @@ table.t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:to
 </div>
 
 <dialog id="dlg">
-  <div class="dh"><h2 id="dt">Unit</h2><button class="x" id="dx" aria-label="Close">×</button></div>
-  <div class="db">
-    <div class="two">
-      <label>Client name<input id="cn" autocomplete="off"></label>
-      <label>Cheques<select id="cq"><option>1</option><option>2</option><option>4</option></select></label>
-      <label>Offer language<select id="lang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
-    </div>
-    <label class="chk"><input type="checkbox" id="cp" checked> Include launch offer (2 months free + 20% off Al Habtoor City facilities)</label>
-    <div class="offer" id="off"></div>
-    <div class="row">
-      <button class="btn gold" id="bpdf">Download PDF</button>
-      <a class="btn" id="bwa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
-      <button class="btn ghost" id="bcp">Copy text</button>
-    </div>
-    <div class="msg" id="msg" role="status"></div>
-    <div class="hold" id="hold" hidden>
-      <h3>Request a hold for this client</h3>
-      <div class="two"><label>Hold for<select id="hh"></select></label><label style="grid-column:span 2">Note to manager<input id="hn" placeholder="e.g. client viewing on Friday"></label></div>
+  <div class="sh-top"><div><div class="sh-k">Unit</div><h2 id="dt">Unit</h2></div><button class="x" id="dx" aria-label="Close">×</button></div>
+  <div class="sh-body">
+    <div class="gal" id="gal"></div>
+    <div class="facts" id="facts"></div>
+    <section class="card">
+      <h3>1 · Build the offer</h3>
+      <label class="fl">Client name<input id="cn" autocomplete="off" placeholder="e.g. Mr. Ahmed Ali"></label>
+      <div class="fl">Payment<div class="seg" id="cqs"><button type="button" data-v="1">1 cheque</button><button type="button" data-v="2">2 cheques</button><button type="button" data-v="4" class="on">4 cheques</button></div></div>
+      <div class="fl">Offer language<div class="seg" id="langs"><button type="button" data-v="en" class="on">English</button><button type="button" data-v="ar">العربية</button></div></div>
+      <label class="tg"><input type="checkbox" id="cp" checked><span>Launch offer: 2 months free + 20% off Al Habtoor City facilities</span></label>
+      <label class="tg"><input type="checkbox" id="cph" checked><span>Add the unit photos</span></label>
+      <label class="tg" id="cplw"><input type="checkbox" id="cpl" checked><span>Add the floor plan</span></label>
+    </section>
+    <section class="card">
+      <h3>2 · Send it to the client</h3>
+      <div class="acts2">
+        <button class="btn gold big" id="bshare">Share PDF <small>WhatsApp, email…</small></button>
+        <button class="btn big" id="bpdf">Download PDF</button>
+        <a class="btn ghost" id="bwa" href="#" target="_blank" rel="noopener">WhatsApp message</a>
+        <button class="btn ghost" id="bcp">Copy text</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+      <details class="prev"><summary>Preview the message</summary><pre id="wapre"></pre></details>
+    </section>
+    <section class="card" id="hold" hidden>
+      <h3>Hold this unit for the client</h3>
+      <div class="two"><label class="fl">Hold for<select id="hh"></select></label><label class="fl">Note to manager<input id="hn" placeholder="e.g. viewing on Friday"></label></div>
       <button class="btn" id="bhold">Send hold request</button>
-    </div>
-    <div class="adm" id="adm" hidden>
-      <label>Unit status (managers only)
-        <select id="ss"><option value="available">Available</option><option value="reserved">Reserved / on hold</option><option value="booked">Rented, remove from list</option><option value="notready">Not ready yet</option></select></label>
-      <label>Note<input id="sn" placeholder="e.g. deposit received, tenant name"></label>
-      <button class="btn" id="bsave">Save status</button>
-    </div>
+    </section>
+    <section class="card adm" id="adm" hidden>
+      <h3>Manager · unit status</h3>
+      <div class="two"><label class="fl">Status<select id="ss"><option value="available">Available</option><option value="reserved">Reserved / on hold</option><option value="booked">Rented, remove from list</option><option value="notready">Not ready yet</option></select></label>
+      <label class="fl">Note<input id="sn" placeholder="e.g. deposit received"></label></div>
+      <div class="row"><button class="btn" id="bsave">Save status</button><button class="btn gold" id="brel" hidden>Release hold now</button></div>
+    </section>
   </div>
 </dialog>
+<div id="pdfwrap" aria-hidden="true"><div id="pdfpage"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -261,71 +321,151 @@ function initFilters(){[...new Set(UNITS.map(u=>u.t))].forEach(t=>$('ft').insert
 [...new Set(UNITS.map(u=>u.v))].forEach(v=>$('fv').insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`))}
 
 function kpis(){const c={available:0,reserved:0,booked:0,notready:0};UNITS.forEach(u=>c[st(u)]++);
-  $('kpis').innerHTML=`<div class="kpi g"><b>${c.available}</b><span>available now</span></div><div class="kpi"><b>${c.reserved}</b><span>reserved</span></div><div class="kpi"><b>${c.booked}</b><span>rented</span></div><div class="kpi"><b>${c.notready}</b><span>not ready yet</span></div><div class="kpi"><b>${UNITS.length}</b><span>units in total</span></div>`}
-function list(){const q=$('q').value.trim(),t=$('ft').value,v=$('fv').value,f=$('ff').value,r=+$('fr').value||0,ao=$('fa').classList.contains('on');
+  const K=[['available','available now'],['reserved','reserved'],['booked','rented'],['notready','not ready yet'],['all','units in total']];
+  $('kpis').innerHTML=K.map(([k,l])=>`<button class="kpi${SF===k?' sel':''}" data-sf="${k}"><b>${k==='all'?UNITS.length:c[k]}</b><span>${l}</span></button>`).join('')}
+function list(){const q=$('q').value.trim(),t=$('ft').value,v=$('fv').value,f=$('ff').value,r=+$('fr').value||0,ao=SF;
   const [a,b]=f?f.split('-').map(Number):[0,999];
-  return UNITS.filter(u=>(!q||u.u.includes(q))&&(!t||u.t===t)&&(!v||u.v===v)&&u.f>=a&&u.f<=b&&(!r||u.r<=r)&&(!ao||st(u)==='available'))}
+  return UNITS.filter(u=>(!q||u.u.includes(q))&&(!t||u.t===t)&&(!v||u.v===v)&&u.f>=a&&u.f<=b&&(!r||u.r<=r)&&(ao==='all'||st(u)===ao))}
 function render(){kpis();const L=list();$('cnt').textContent=`${L.length} unit${L.length===1?'':'s'}`;$('empty').hidden=!!L.length;$('more').hidden=L.length<=shown;
-  $('grid').innerHTML=L.slice(0,shown).map(u=>{const s=st(u),can=s==='available'||s==='reserved';return `<article class="u ${s}">
+  $('grid').innerHTML=L.slice(0,shown).map(u=>{const s=st(u),can=s==='available'||s==='reserved',p=photosFor(u);return `<article class="u ${s}">
+<div class="ph" style="${p.n?`background-image:url('photos/${p.unit}-t.jpg')`:''}"></div>
 <div class="uh"><span class="un">${esc(u.u)}</span><span class="st ${s}">${LBL[s]}</span></div>
 <div class="meta">${esc(TYPE_EN[u.t]||u.t)} · floor ${u.f} · ${fmt(u.s)} sq ft</div>
-<div class="meta">${esc(u.v)} view${u.ref?' · '+esc(u.ref):''}</div>
+<div class="meta">${esc(u.v)} view</div>
 <div class="rent">AED ${fmt(u.r)} <small>/ year</small></div>
-<button class="btn" data-u="${esc(u.u)}" ${!can&&!admin()?'disabled':''}>${can?'Rent offer':admin()?'Manage':'Unavailable'}</button></article>`}).join('')}
-
-function od(){const u=cur,cq=+$('cq').value,lang=$('lang').value,v=new Date();v.setDate(v.getDate()+7);
-  return {u,cq,lang,promo:$('cp').checked,cn:$('cn').value.trim(),per:Math.round(u.r/cq),com:Math.round(u.r*0.05),
-    vs:v.toLocaleDateString(lang==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'})}}
-function drawOffer(){const o=od(),u=o.u,A=o.lang==='ar',off=$('off');off.dir=A?'rtl':'ltr';
-  const rows=A?[['نوع الوحدة',ta(u.t)],['الطابق والمساحة',`طابق ${u.f} · ${fmt(u.s)} قدم²`],['الإطلالة',va(u.v)],['الإيجار السنوي',`${fmt(u.r)} درهم`],['الدفع',`${o.cq} ${o.cq===1?'شيك':'شيكات'} كل واحد ${fmt(o.per)} درهم`],['عمولة الوكالة','5% + ضريبة القيمة المضافة ('+fmt(o.com)+' درهم + VAT)'],['المواقف','موقف واحد']]
-   :[['Residence',TYPE_EN[u.t]||u.t],['Floor and size',`Floor ${u.f} · ${fmt(u.s)} sq ft`],['View',u.v],['Annual rent',`AED ${fmt(u.r)}`],['Payment',`${o.cq} cheque${o.cq>1?'s':''} of AED ${fmt(o.per)}`],['Agency fee',`5% + VAT (AED ${fmt(o.com)} + VAT)`],['Parking','1 space']];
-  off.innerHTML=`<div class="oh"><b>${A?'برج الحبتور':'Al Habtoor Tower'}</b><span>${A?'عرض إيجار · وحدة '+esc(u.u):'RENT OFFER · UNIT '+esc(u.u)}</span></div><div class="ob">
-<div class="ofoot" style="margin:0 0 6px">${o.cn?(A?'مقدّم إلى: ':'Prepared for: ')+esc(o.cn)+' · ':''}${A?'صالح لغاية ':'Valid until '}${esc(o.vs)}</div>
-<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
-${o.promo?`<div class="promo"><b>${A?'عرض الإطلاق:':'Launch offer:'}</b> ${A?'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.':'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.'}</div>`:''}
-<div class="ofoot">${A?'وحدة جديدة غير مفروشة. العرض خاضع لموافقة المالك.':'Brand-new and unfurnished. Offer subject to landlord approval.'}<br>${esc(ME?ME.name:'')} · fäm Properties · ${A?'الحبتور سيتي، الخليج التجاري، دبي':'Al Habtoor City, Business Bay, Dubai'}</div></div>`;
-  $('bwa').href='https://wa.me/?text='+encodeURIComponent(wa(o))}
-function wa(o){const u=o.u;if(o.lang==='ar')return `برج الحبتور، الحبتور سيتي، الخليج التجاري
+<button class="btn" data-u="${esc(u.u)}" ${!can&&!admin()?'disabled':''}>${can?'Make an offer':admin()?'Manage':'Unavailable'}</button></article>`}).join('')}
+let SF='available';
+$('kpis').onclick=e=>{const k=e.target.closest('[data-sf]');if(!k)return;SF=k.dataset.sf;$('fa').classList.toggle('on',SF==='available');VIEW='units';tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-units');shown=60;render()};
+let PH={};fetch('photos/photos.json').then(r=>r.json()).then(j=>{PH=j;if(UNITS.length)render()}).catch(()=>{});
+function photosFor(u){if(PH[u.u])return{unit:u.u,n:PH[u.u]};const st2=u.u.slice(2);let best=null;
+  Object.keys(PH).forEach(k=>{if(k.slice(2)===st2&&PH[k]){const d=Math.abs(+k.slice(0,2)-u.f);if(!best||d<best.d)best={k,d}}});
+  if(!best){const same=UNITS.find(x=>x.t===u.t&&PH[x.u]);if(same)best={k:same.u}}
+  return best?{unit:best.k,n:PH[best.k]}:{unit:null,n:0}}
+const planFor=u=>{const st2=+u.u.slice(2);return u.f>=9&&u.f<=46&&st2>=1&&st2<=26?`plans/plan-${String(st2).padStart(2,'0')}.jpg`:null};
+const photoUrls=u=>{const p=photosFor(u);return Array.from({length:p.n},(_,i)=>`photos/${p.unit}-${i+1}.jpg`)};
+let CQ=4,LANG='en';
+function seg(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);drawOffer()}}
+seg('cqs',v=>CQ=+v);seg('langs',v=>LANG=v);
+const DEPOSIT_PCT=5,FEE_PCT=5,VAT_PCT=5;
+const dfmt=(d,A)=>d.toLocaleDateString(A?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'});
+function schedule(u,n,A){const start=new Date();start.setHours(12,0,0,0);const base=Math.floor(u.r/n),out=[];
+  for(let i=0;i<n;i++){const d=new Date(start);d.setMonth(d.getMonth()+i*(12/n));out.push({no:i+1,amt:i===n-1?u.r-base*(n-1):base,date:dfmt(d,A)})}return out}
+const money2=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+function od(){const u=cur,v=new Date();v.setDate(v.getDate()+7);const today=new Date();const fee=Math.round(u.r*FEE_PCT)/100,vat=Math.round(fee*VAT_PCT)/100;
+  return {u,cq:CQ,lang:LANG,promo:$('cp').checked,photos:$('cph').checked,plan:$('cpl').checked&&!!planFor(u),cn:$('cn').value.trim(),per:Math.round(u.r/CQ),com:fee,
+    fee,vat,feeTotal:Math.round((fee+vat)*100)/100,dep:Math.round(u.r*DEPOSIT_PCT)/100,sched:schedule(u,CQ,LANG==='ar'),
+    vs:v.toLocaleDateString(LANG==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}),
+    today:today.toLocaleDateString(LANG==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'})}}
+function drawOffer(){const o=od();$('wapre').textContent=wa(o);$('bwa').href='https://wa.me/?text='+encodeURIComponent(wa(o))}
+function wa(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبتور* · الحبتور سيتي، الخليج التجاري، دبي
 عرض إيجار${o.cn?' لـ '+o.cn:''} · وحدة ${u.u}
 
-${ta(u.t)}، طابق ${u.f}، ${fmt(u.s)} قدم²، إطلالة ${va(u.v)}
-الإيجار السنوي: ${fmt(u.r)} درهم
-الدفع: ${o.cq} ${o.cq===1?'شيك':'شيكات'}، كل واحد ${fmt(o.per)} درهم
-عمولة الوكالة: 5% + ضريبة القيمة المضافة (${fmt(o.com)} درهم + VAT)
-${o.promo?'عرض الإطلاق: شهرين إيجار مجاناً + خصم 20% على مرافق الحبتور سيتي (للمستأجرين الأوائل وحسب التوفر)\n':''}وحدة جديدة غير مفروشة، مع موقف واحد.
-العرض صالح لغاية ${o.vs}، وخاضع لموافقة المالك.
-${ME?ME.name+' · ':''}fäm Properties`;
- return `Al Habtoor Tower, Al Habtoor City, Business Bay
-Rent offer${o.cn?' for '+o.cn:''}, unit ${u.u}
+🏠 ${ta(u.t)}
+📐 طابق ${u.f} · ${fmt(u.s)} قدم²
+🌇 إطلالة ${va(u.v)}
 
-${TYPE_EN[u.t]||u.t}, floor ${u.f}, ${fmt(u.s)} sq ft, ${u.v} view
-Annual rent: AED ${fmt(u.r)}
-Payment: ${o.cq} cheque${o.cq>1?'s':''} of AED ${fmt(o.per)}
-Agency fee: 5% + VAT (AED ${fmt(o.com)} + VAT)
-${o.promo?'Launch offer: 2 months free rent + 20% off all Al Habtoor City facilities (early tenants, subject to availability)\n':''}Brand-new, unfurnished, 1 parking space.
+💰 الإيجار السنوي: *${fmt(u.r)} درهم*
+🧾 الدفعات (${o.cq} ${o.cq===1?'شيك':'شيكات'}):
+${o.sched.map(c=>`   ${c.no}) ${fmt(c.amt)} درهم · ${c.date}`).join('\n')}
+🔐 التأمين (${DEPOSIT_PCT}%): ${money2(o.dep)} درهم
+📄 عمولة الوكالة (${FEE_PCT}%): ${money2(o.fee)} درهم + ضريبة ${money2(o.vat)} درهم = *${money2(o.feeTotal)} درهم*
+${o.promo?'🎁 عرض الإطلاق: شهرين إيجار مجاناً + خصم 20% على مرافق الحبتور سيتي (للمستأجرين الأوائل وحسب التوفر)\n':''}
+وحدة جديدة غير مفروشة مع موقف واحد.
+العرض صالح لغاية ${o.vs} وخاضع لموافقة المالك.
+
+${ag.name||''}${ag.phone?' · +'+ag.phone:''}
+fäm Properties`;
+ return `*Al Habtoor Tower* · Al Habtoor City, Business Bay, Dubai
+Rent offer${o.cn?' for '+o.cn:''} · Unit ${u.u}
+
+🏠 ${TYPE_EN[u.t]||u.t}
+📐 Floor ${u.f} · ${fmt(u.s)} sq ft
+🌇 ${u.v} view
+
+💰 Annual rent: *AED ${fmt(u.r)}*
+🧾 Payment (${o.cq} cheque${o.cq>1?'s':''}):
+${o.sched.map(c=>`   ${c.no}) AED ${fmt(c.amt)} · ${c.date}`).join('\n')}
+🔐 Security deposit (${DEPOSIT_PCT}%): AED ${money2(o.dep)}
+📄 Agency fee (${FEE_PCT}%): AED ${money2(o.fee)} + VAT AED ${money2(o.vat)} = *AED ${money2(o.feeTotal)}*
+${o.promo?'🎁 Launch offer: 2 months free rent + 20% off all Al Habtoor City facilities (early tenants, subject to availability)\n':''}
+Brand-new, unfurnished, 1 parking space.
 Valid until ${o.vs}. Subject to landlord approval.
-${ME?ME.name+', ':''}fäm Properties`}
 
-function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;$('dt').textContent='Unit '+cur.u;$('msg').textContent='';
-  const sNow=st(cur);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';
-  $('adm').hidden=!admin();if(admin()){$('ss').value=st(cur);$('sn').value=(ST[cur.u]&&ST[cur.u].note)||''}drawOffer();$('dlg').showModal()}
-function logOffer(ch){const o=od();call('logOffer',TOKEN,{unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch}).catch(()=>{})}
+${ag.name||''}${ag.phone?' · +'+ag.phone:''}
+fäm Properties`}
+function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;const u=cur;$('dt').textContent=u.u+' · '+(TYPE_EN[u.t]||u.t);$('msg').textContent='';
+  const ph=photoUrls(u);$('gal').innerHTML=ph.length?ph.map(p=>`<img loading="lazy" src="${p}" alt="">`).join(''):'<div class="none">Photos coming soon</div>';
+  $('facts').innerHTML=`<div class="fact price"><span>Annual rent</span><b>AED ${fmt(u.r)}</b><span>${LBL[st(u)]}</span></div>
+   <div class="fact"><span>Floor</span><b>${u.f}</b></div><div class="fact"><span>Size</span><b>${fmt(u.s)} sq ft</b></div>
+   <div class="fact"><span>View</span><b>${esc(u.v)}</b></div><div class="fact"><span>Reference</span><b>${esc(u.ref||'—')}</b></div>`;
+  $('cplw').hidden=!planFor(u);$('brel').hidden=!(admin()&&st(u)==='reserved');
+  const sNow=st(u);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';
+  $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
+async function imgData(url,max=1400){const b=await (await fetch(url)).blob();const bm=await createImageBitmap(b);const k=Math.min(1,max/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',0.82),w:c.width,h:c.height}}
+function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
+  const L=A?{off:'عرض إيجار',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
+   :{off:'RENT OFFER',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'};
+  const money=n=>A?`${money2(n)} ${L.aed}`:`AED ${money2(n)}`;
+  return `<div dir="${A?'rtl':'ltr'}" style="height:100%;display:flex;flex-direction:column;font-family:${A?'Cairo,':''}Inter,Arial,sans-serif">
+  <div class="pp-band"><div><div class="t1">${L.name}</div><div class="t2">${L.loc}</div></div><div class="r"><div class="k">${L.off}</div><div class="pun">${L.unit} ${esc(u.u)}</div></div></div>
+  <div class="pp-hero" style="${hero?`background-image:url('${hero}')`:''}"></div>
+  <div class="pp-body"><div><div class="pp-h">${L.det}</div><table class="pp-tbl">
+   <tr><td>${L.type}</td><td>${esc(A?ta(u.t):(TYPE_EN[u.t]||u.t))}</td></tr><tr><td>${L.floor}</td><td>${u.f}</td></tr>
+   <tr><td>${L.size}</td><td>${fmt(u.s)} ${L.sqft}</td></tr><tr><td>${L.view}</td><td>${esc(A?va(u.v):u.v)}</td></tr>
+   <tr><td>${L.park}</td><td>${L.one}</td></tr><tr><td>${L.cond}</td><td>${L.newu}</td></tr></table></div>
+   <div><div class="pp-h">${L.yours}</div><div class="pp-price"><div class="sub">${L.annual}</div><div class="big">${money(u.r)}</div>
+    <div class="ln"><span>${L.pay}</span><b>${L.ch}</b></div>
+    <div class="ln"><span>${L.dep} (${DEPOSIT_PCT}%)</span><b>${money(o.dep)}</b></div>
+    <div class="ln"><span>${L.fee} (${FEE_PCT}%)</span><b>${money(o.fee)}</b></div>
+    <div class="ln"><span>${L.vat} (${VAT_PCT}%)</span><b>${money(o.vat)}</b></div>
+    <div class="ln"><span>${L.ftot}</span><b>${money(o.feeTotal)}</b></div></div></div></div>
+  <div class="pp-sch"><div class="pp-h">${L.sch}</div><table class="pp-tbl"><tr class="hd"><td>${L.no}</td><td>${L.dt}</td><td>${L.amt}</td></tr>${o.sched.map(c=>`<tr><td>${c.no}</td><td>${esc(c.date)}</td><td>${money(c.amt)}</td></tr>`).join('')}</table></div>
+  ${o.promo?`<div class="pp-promo"><b>${L.promo}</b>${L.promoT}</div>`:''}
+  <div class="pp-for" style="margin-top:12px">${o.cn?`${L.pf}: <b style="color:#10192b">${esc(o.cn)}</b> · `:''}${L.date}: ${esc(o.today)} · ${L.valid}: <b style="color:#10192b">${esc(o.vs)}</b></div>
+  <div class="pp-foot"><div class="ag">${L.agent}<b>${esc(ag.name||'')}</b>${ag.phone?'+'+esc(ag.phone)+' · ':''}${esc(ag.email||'')}<div style="margin-top:6px;font-size:11px">${L.note}</div></div><div class="brand">fäm<br><span style="font-size:12px;font-weight:600;color:#5b6475">Properties</span></div></div></div>`}
+let PDFBUSY=false;
+async function makePdf(){const o=od(),u=o.u,urls=photoUrls(u);
+  const pics=o.photos||urls.length?await Promise.all(urls.slice(0,o.photos?7:1).map(x=>imgData(x).catch(()=>null))):[];
+  const hero=pics[0]&&pics[0].url;$('pdfpage').innerHTML=pageHtml(o,hero);
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const c=await html2canvas($('pdfpage'),{scale:1.6,backgroundColor:'#ffffff',useCORS:true,logging:false});
+  const d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});d.addImage(c.toDataURL('image/jpeg',0.88),'JPEG',0,0,595,842);
+  const rest=o.photos?pics.slice(1).filter(Boolean):[];
+  if(rest.length){d.addPage();d.setFillColor(16,25,43);d.rect(0,0,595,62,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(16);
+    d.text('Unit '+u.u+' · Photos',30,38);const gw=(595-30*2-12)/2,gh=gw*0.68;
+    rest.slice(0,6).forEach((p,i)=>{const x=30+(i%2)*(gw+12),y=80+Math.floor(i/2)*(gh+12);
+      const r=Math.max(gw/p.w,gh/p.h),w=p.w*r,h=p.h*r;d.saveGraphicsState&&d.saveGraphicsState();d.rect(x,y,gw,gh,null);d.clip&&d.clip();d.discardPath&&d.discardPath();
+      d.addImage(p.url,'JPEG',x+(gw-w)/2,y+(gh-h)/2,w,h);d.restoreGraphicsState&&d.restoreGraphicsState()});
+    d.setTextColor(91,100,117);d.setFont('helvetica','normal');d.setFontSize(9);d.text('Photos are of this unit or a unit with the same layout. fäm Properties',30,825)}
+  if(o.plan){try{const pl=await imgData(planFor(u),1800);d.addPage('a4','landscape');const W=842,H=595,r=Math.min(W/pl.w,H/pl.h);d.addImage(pl.url,'JPEG',(W-pl.w*r)/2,(H-pl.h*r)/2,pl.w*r,pl.h*r)}catch(e){}}
+  const name=`Al Habtoor Tower ${u.u} - Rent offer${o.cn?' - '+o.cn.replace(/[^\w\s-]/g,''):''}.pdf`;
+  return {blob:d.output('blob'),name,pics:o.photos?urls:[],plan:o.plan?planFor(u):null}}
+async function withPdf(btn,fn){if(PDFBUSY)return;PDFBUSY=true;btn.disabled=true;const t=btn.innerHTML;btn.innerHTML='Preparing…';$('msg').textContent='';
+  try{await fn(await makePdf())}catch(e){if(e&&e.name==='AbortError')$('msg').textContent='';else{$('msg').textContent='Could not make the PDF: '+(e.message||e)}}finally{btn.innerHTML=t;btn.disabled=false;PDFBUSY=false}}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('bpdf').onclick=()=>withPdf($('bpdf'),async r=>{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='PDF downloaded.'});
+$('bshare').onclick=()=>withPdf($('bshare'),async r=>{const f=[new File([r.blob],r.name,{type:'application/pdf'})];
+  if(r.plan){try{f.push(new File([await (await fetch(r.plan)).blob()],`Unit ${cur.u} floor plan.jpg`,{type:'image/jpeg'}))}catch(e){}}
+  if(r.pics.length){for(const [i,u] of r.pics.slice(0,6).entries()){try{f.push(new File([await (await fetch(u)).blob()],`Unit ${cur.u} photo ${i+1}.jpg`,{type:'image/jpeg'}))}catch(e){}}}
+  const data={files:f,title:r.name,text:wa(od())};
+  if(navigator.canShare&&navigator.canShare(data)){await navigator.share(data);logOffer('Shared PDF');$('msg').textContent='Shared.'}
+  else if(navigator.canShare&&navigator.canShare({files:[f[0]]})){await navigator.share({files:[f[0]],title:r.name});logOffer('Shared PDF');$('msg').textContent='Shared.'}
+  else{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='Sharing is not available on this device, so the PDF was downloaded.'}});
+function logOffer(ch){const o=od();call('logOffer',TOKEN,{unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch+(o.photos?' + photos':'')}).catch(()=>{})}
 $('bwa').addEventListener('click',()=>logOffer('WhatsApp'));
 $('bhold').onclick=async()=>{const b=$('bhold');if(!$('cn').value.trim()){$('msg').textContent='Type the client name first.';$('cn').focus();return}
   b.disabled=true;try{apply(await call('requestHold',TOKEN,cur.u,$('cn').value,+$('hh').value,$('hn').value));$('msg').textContent='Hold request sent. You will see the answer under My requests.'}
   catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
 $('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled)openU(b.dataset.u)};
 $('dx').onclick=()=>$('dlg').close();
-['cn','cq','cp','lang'].forEach(i=>$(i).addEventListener('input',drawOffer));
+['cn','cp','cph','cpl'].forEach(i=>$(i).addEventListener('input',drawOffer));
 ['q','ft','fv','ff','fr'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
-$('fa').onclick=()=>{$('fa').classList.toggle('on');shown=60;render()};
+$('fa').onclick=()=>{SF=SF==='available'?'all':'available';$('fa').classList.toggle('on',SF==='available');shown=60;render()};
 $('more').onclick=()=>{shown+=60;render()};
 $('bcp').onclick=async()=>{try{await navigator.clipboard.writeText(wa(od()));$('msg').textContent='Copied. Paste it to the client.';logOffer('Copied text')}catch(e){$('msg').textContent='Copy was blocked. Use the WhatsApp button.'}};
-$('bpdf').onclick=async()=>{const b=$('bpdf');b.disabled=true;$('msg').textContent='Preparing the PDF…';
-  try{const c=await html2canvas($('off'),{scale:2,backgroundColor:'#ffffff'});const d=new jspdf.jsPDF({unit:'pt',format:'a4'});
-    const W=595-60,H=c.height*W/c.width;d.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',30,30,W,H);
-    d.save(`Al Habtoor Tower ${cur.u} offer.pdf`);logOffer('PDF');$('msg').textContent='PDF downloaded.'}
-  catch(e){$('msg').textContent='The PDF did not work. Use WhatsApp or Copy text.'}finally{b.disabled=false}};
+$('brel').onclick=async()=>{if(!confirm('Release the hold on unit '+cur.u+'? It becomes available for everyone.'))return;const b=$('brel');b.disabled=true;
+  try{apply(await call('releaseHold',TOKEN,cur.u,''));$('msg').textContent='Hold released. The unit is available again.';$('brel').hidden=true;$('ss').value='available'}catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
 $('bsave').onclick=async()=>{const b=$('bsave');b.disabled=true;
   try{apply(await call('setStatus',TOKEN,cur.u,$('ss').value,$('sn').value));$('msg').textContent='Saved. The whole team sees it now.'}
   catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
@@ -345,12 +485,12 @@ async function loadAdmin(){try{AD=await call('adminData',TOKEN);drawAdmin()}catc
 function drawAdmin(){if(!AD)return;const A=AD;
   const pend=A.holds.filter(h=>h.state==='pending');
   $('req').innerHTML=`<div class="panel"><h2>Waiting for your answer (${pend.length})</h2>${pend.length?`<table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Hold</th><th>Note</th><th>Asked</th><th></th></tr>${pend.map(h=>`<tr><td><b>${esc(h.unit)}</b></td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${esc(h.hours)} h</td><td>${esc(h.note)}</td><td>${T(h.at)}</td><td style="white-space:nowrap"><button class="btn gold sm" data-ok="${esc(h.id)}">Approve</button> <button class="btn ghost sm" data-no="${esc(h.id)}">Decline</button></td></tr>`).join('')}</table>`:'<p class="meta">Nothing waiting.</p>'}</div>
-  <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires):''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
+  <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires)+` <button class="btn gold sm" data-rel="${esc(h.unit)}">Release</button>`:''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
   const online=A.users.filter(u=>u.last&&Date.now()-u.last<5*6e4).length,dev=A.users.reduce((n,u)=>n+u.devices.length,0);
   $('team').innerHTML=`<div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div><div><b style="color:${A.relay&&Date.now()-A.relay<120000?'var(--ok)':'var(--no)'}">${A.relay&&Date.now()-A.relay<120000?'On':'Off'}</b><span>WhatsApp code sender</span></div></div>
   <div class="panel"><h2>Team and devices</h2><table class="t"><tr><th>Name</th><th>Role</th><th>Last seen</th><th>Devices signed in</th><th>Access</th><th></th></tr>${A.users.map(u=>`<tr><td><span class="${u.last&&Date.now()-u.last<5*6e4?'on-dot':'off-dot'}"></span><b>${esc(u.name)}</b><br><small class="meta">${esc(u.email)}</small><br><small class="meta">WhatsApp: ${u.phone?'+'+esc(u.phone):'<b style="color:var(--no)">missing</b>'}</small></td><td>${u.role==='admin'?'Manager':'Agent'}</td><td>${u.pw?ago(u.last):'<span class="meta">not set up yet</span>'}</td>
    <td>${u.devices.map(d=>`<div style="margin-bottom:4px">${esc(d.dev)} <small class="meta">· since ${T(d.created)}</small> <button class="btn ghost sm" data-rev="${esc(d.id)}">Sign out</button></div>`).join('')||'<span class="meta">none</span>'}</td>
-   <td>${u.active?'On':'<b style="color:var(--no)">Off</b>'}</td><td style="white-space:nowrap">${u.role==='admin'&&u.email===''?'':`<button class="btn ghost sm" data-act="${esc(u.email)}" data-on="${u.active?0:1}">${u.active?'Turn off':'Turn on'}</button> <button class="btn ghost sm" data-pw="${esc(u.email)}">Reset password</button> <button class="btn ghost sm" data-ph="${esc(u.email)}" data-cur="${esc(u.phone)}">WhatsApp number</button>`}</td></tr>`).join('')}</table>
+   <td>${u.active?'On':'<b style="color:var(--no)">Off</b>'}</td><td style="white-space:nowrap">${u.role==='admin'&&u.email===''?'':`<button class="btn ${u.active?'ghost':'gold'} sm" data-act="${esc(u.email)}" data-on="${u.active?0:1}">${u.active?'Turn off access':'Turn access on'}</button> <button class="btn ghost sm" data-out="${esc(u.email)}">Sign out everywhere</button> <button class="btn ghost sm" data-pw="${esc(u.email)}">Reset password</button> <button class="btn ghost sm" data-ph="${esc(u.email)}" data-cur="${esc(u.phone)}">WhatsApp number</button>`}</td></tr>`).join('')}</table>
    <form class="addu" id="addu"><input id="au_n" placeholder="Full name"><input id="au_e" type="email" placeholder="name@famproperties.com"><input id="au_p" inputmode="tel" placeholder="WhatsApp e.g. 971501234567"><select id="au_r"><option value="agent">Agent</option><option value="admin">Manager</option></select><button class="btn sm">Add person</button></form></div>
   <div class="panel"><h2>Sign-in history</h2><table class="t"><tr><th>Time</th><th>Person</th><th>What happened</th><th>Device</th></tr>${A.logins.map(l=>`<tr><td>${T(l.at)}</td><td>${esc(l.user)}</td><td>${/NEW|wrong/.test(l.ev)?'<b style="color:var(--hold)">'+esc(l.ev)+'</b>':esc(l.ev)}</td><td>${esc(l.dev)}</td></tr>`).join('')}</table></div>`;
   const by={};A.offers.forEach(o=>{by[o.agent]=(by[o.agent]||0)+1});const un={};A.offers.forEach(o=>{un[o.unit]=(un[o.unit]||0)+1});
@@ -363,6 +503,8 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
   try{
    if(b=t.closest('[data-ok]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.ok,true,'');drawAdmin();refresh()}
    else if(b=t.closest('[data-no]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.no,false,'');drawAdmin();refresh()}
+   else if(b=t.closest('[data-rel]')){if(!confirm('Release the hold on unit '+b.dataset.rel+'?'))return;b.disabled=true;apply(await call('releaseHold',TOKEN,b.dataset.rel,''));loadAdmin();alertMsg('Hold released.')}
+   else if(b=t.closest('[data-out]')){if(!confirm('Sign this person out of all devices?'))return;b.disabled=true;AD=await call('signOutAll',TOKEN,b.dataset.out);drawAdmin();alertMsg('Signed out everywhere.')}
    else if(b=t.closest('[data-rev]')){b.disabled=true;AD=await call('revokeDevice',TOKEN,b.dataset.rev);drawAdmin()}
    else if(b=t.closest('[data-act]')){b.disabled=true;AD=await call('setUserActive',TOKEN,b.dataset.act,b.dataset.on==='1');drawAdmin()}
    else if(b=t.closest('[data-ph]')){const v=prompt('WhatsApp number with country code (e.g. 971501234567):',b.dataset.cur||'');if(v===null)return;b.disabled=true;AD=await call('setUserPhone',TOKEN,b.dataset.ph,v);drawAdmin();alertMsg('WhatsApp number saved.')}
