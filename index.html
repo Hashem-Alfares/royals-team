@@ -733,7 +733,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     ren.shadowMap.enabled=DAY;dl.castShadow=DAY;[BM.far,g0,facade].forEach(m=>m&&(m.material.needsUpdate=true));Object.values(FLAT).flat().forEach(m=>m.material.needsUpdate=true);SATG.children.forEach(m=>m.material.needsUpdate=true);
     facade.material.emissiveMap=DAY?null:T_LIT;facade.material.emissive.setHex(DAY?0:0xffe2b0);facade.material.emissiveIntensity=DAY?0:.8;facade.material.needsUpdate=true;
     setSun(SUN?+$('t3sr').value:15.5,true);
-    [...$('t3x').children].forEach(b=>b.classList.toggle('on',{day:DAY,sat:SAT,top:TOPV,sun:SUN,real:REAL,tour:!!TOUR}[b.dataset.x]));$('t3x').querySelector('[data-x=day]').textContent=DAY?'🌙 Night':'☀️ Day'}
+    [...$('t3x').children].forEach(b=>b.classList.toggle('on',{day:DAY,sat:SAT,top:TOPV,sun:SUN,real:REAL,tour:!!TOUR,present:PRES}[b.dataset.x]===true));$('t3x').querySelector('[data-x=day]').textContent=DAY?'🌙 Night':'☀️ Day'}
   // ---- the sun: real position for today in Dubai ----
   const defHour=()=>{const n=new Date(),h=(n.getUTCHours()+4+n.getUTCMinutes()/60)%24;return h<riseSet[0]-.3||h>riseSet[1]+.3?riseSet[1]-1:h};
   function sunAt(h){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(doy-1+(h-12)/24);
