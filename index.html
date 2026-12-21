@@ -834,7 +834,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   let TOUR=null,PRES=false;
   const endPres=()=>{if(!PRES)return;PRES=false;TOUR=null;box.classList.remove('present');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(resize,300);$('t3i').hidden=true};
   $('t3xe').onclick=endPres;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PRES)endPres()});
-  function startTour(){if(VIEWU)$('t3vb').onclick();DAY=true;SUN=true;PATH.visible=true;$('t3s').hidden=true;ctl.autoRotate=false;
+  function startTour(){if(VIEWU)$('t3vb').onclick();DAY=true;SUN=true;PATH.visible=false;$('t3s').hidden=true;ctl.autoRotate=false;
     const bz=Math.atan2(2115,1662),cands=UNITS.filter(u=>st(u)==='available'&&u.f>=28&&u.f<=44).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));let d=Math.abs(az-bz);d=Math.min(d,2*Math.PI-d);return{u,d:d-u.f/400}}).filter(Boolean).sort((a,b)=>a.d-b.d);
     const best=(cands[0]&&cands[0].u)||UNITS.find(u=>st(u)==='available');
     const uc=best&&unitCam(best);
