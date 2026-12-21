@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Al Habtoor Tower · Leasing live</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10192b">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10192b;--mut:#5b6475;--line:#e4ddd0;--bg:#f6f2ea;--gold:#c29a5b}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.top{background:#10192b;color:#fff;padding:26px 22px}.top .k{color:#e3c48f;font-size:11px;font-weight:800;letter-spacing:.16em}.top h1{margin:4px 0;font-size:28px}.top p{margin:0;color:#c9d1df;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px 40px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a07a3f;margin:24px 0 10px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.kp div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.kp b{display:block;font-size:28px}.kp span{color:var(--mut);font-size:12.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;overflow-x:auto}
+.grid{display:grid;gap:2px;font-size:10px}.grid .c{height:18px;border-radius:3px;display:grid;place-items:center;color:#fff;font-weight:700}.grid .fl{color:var(--mut);text-align:right;padding-right:4px;line-height:18px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:9px 8px;border-bottom:1px solid #eee5d6;text-align:left}th{font-size:11.5px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px inherit;cursor:pointer}.tabs button.on{background:#10192b;color:#fff;border-color:#10192b}
+.foot{color:var(--mut);font-size:12px;margin-top:24px;text-align:center}.msg{padding:80px 20px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="top"><div class="k">LEASING · LIVE</div><h1>Al Habtoor Tower</h1><p id="up">Loading…</p></div>
+<div class="wrap" id="app"><div class="msg">Loading…</div></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9lnH5oXQdfW0KOKa031BOroIcSYLXJovUSHfEaS4zVw/exec';
+const fmt=n=>Number(n).toLocaleString('en-US'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const TY={'1BR':'1 Bedroom','2BR':'2 Bedrooms','3BR':'3 Bedrooms','3BR Ultra + pool':'3 Bedroom Ultra with private pool','2BR Ultra':'2 Bedroom Ultra','3BR Ultra':'3 Bedroom Ultra'};
+const SC={available:'#1f9d55',reserved:'#e0951f',booked:'#b3121f',notready:'#8a94a8'},SL={available:'Available',reserved:'Reserved / on hold',booked:'Rented',notready:'Not ready yet'};
+let D,MODE='status';
+async function load(){const k=new URLSearchParams(location.search).get('k');
+  const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({fn:'ownerView',args:[k]})})).json();if(!r.ok)throw new Error(r.error);D=r.data;draw()}
+function draw(){const U=D.units,c=s=>U.filter(u=>u[5]===s).length,act=(o,l)=>`<div><b>${o}</b><span>${l}</span></div>`;
+  document.getElementById('up').textContent='Updated '+new Date(D.updated).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · prepared by fäm Properties, exclusive leasing agent';
+  const floors=[...new Set(U.map(u=>u[2]))].sort((a,b)=>b-a),stacks=[...new Set(U.map(u=>+u[0].slice(2)))].sort((a,b)=>a-b),by={};U.forEach(u=>by[u[0]]=u);
+  const maxD=Math.max(1,...Object.values(D.demand)),col=u=>MODE==='status'?SC[u[5]]:MODE==='demand'?`hsl(${216-216*Math.min(1,Math.log(1+(D.demand[u[0]]||0))/Math.log(1+maxD))},75%,48%)`:(()=>{const v=u[4]/u[3],L=U.map(x=>x[4]/x[3]),lo=Math.min(...L),hi=Math.max(...L);return `hsl(${216-216*(v-lo)/(hi-lo)},75%,48%)`})();
+  const types=[...new Set(U.map(u=>u[1]))].map(t=>{const a=U.filter(u=>u[1]===t);return[t,a.length,a.filter(u=>u[5]==='available').length,a.filter(u=>u[5]==='reserved').length,a.filter(u=>u[5]==='booked').length,Math.min(...a.map(u=>u[4])),Math.max(...a.map(u=>u[4]))]});
+  const top=Object.entries(D.demand).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  document.getElementById('app').innerHTML=`<h2>Units today</h2><div class="kp">${act(c('available'),'available')}${act(c('reserved'),'reserved / on hold')}${act(c('booked'),'rented')}${act(c('notready'),'not ready yet')}${act(U.length,'units in the mandate')}</div>
+  <h2>Activity</h2><div class="kp">${act(D.week.offers,'offers sent · 7 days')}${act(D.week.opened,'offer pages opened by clients · 7 days')}${act(D.week.viewings,'viewings · 7 days')}${act(D.week.deposits,'deposits · 7 days')}${act(D.month.offers,'offers sent · 30 days')}${act(D.month.contracts,'contracts · 30 days')}</div>
+  <h2>The tower, floor by floor</h2><div class="card"><div class="tabs"><button data-m="status" class="${MODE==='status'?'on':''}">Status</button><button data-m="demand" class="${MODE==='demand'?'on':''}">Demand</button><button data-m="psf" class="${MODE==='psf'?'on':''}">Rent per sq ft</button></div>
+   <div class="grid" style="grid-template-columns:34px repeat(${stacks.length},minmax(22px,1fr))"><div></div>${stacks.map(s=>`<div class="fl" style="text-align:center">${String(s).padStart(2,'0')}</div>`).join('')}
+   ${floors.map(f=>`<div class="fl">${f}</div>`+stacks.map(s=>{const u=by[String(f).padStart(2,'0')+String(s).padStart(2,'0')];return u?`<div class="c" title="${u[0]} · ${esc(TY[u[1]]||u[1])} · AED ${fmt(u[4])} · ${SL[u[5]]}${D.demand[u[0]]?' · '+D.demand[u[0]]+' offers':''}" style="background:${col(u)}"></div>`:'<div></div>'}).join('')).join('')}</div>
+   <div class="leg">${MODE==='status'?Object.entries(SL).map(([k,l])=>`<span><i style="background:${SC[k]}"></i>${l}</span>`).join(''):`<span>${MODE==='demand'?'Fewer offers':'Lower rent per sq ft'}</span><span style="flex:1;max-width:220px;height:10px;border-radius:6px;background:linear-gradient(90deg,hsl(216,75%,48%),hsl(108,75%,48%),hsl(54,80%,50%),hsl(0,75%,48%))"></span><span>${MODE==='demand'?'More offers':'Higher rent per sq ft'}</span>`}</div></div>
+  <h2>By unit type</h2><div class="card"><table><tr><th>Type</th><th>Units</th><th>Available</th><th>Reserved</th><th>Rented</th><th>Annual rent</th></tr>${types.map(t=>`<tr><td>${esc(TY[t[0]]||t[0])}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td><td>AED ${fmt(t[5])} – ${fmt(t[6])}</td></tr>`).join('')}</table></div>
+  ${top.length?`<h2>Most requested units</h2><div class="card"><table><tr><th>Unit</th><th>Type</th><th>Annual rent</th><th>Offers sent</th><th>Status</th></tr>${top.map(([k,n])=>{const u=by[k]||[k,'','','',0,''];return`<tr><td>${k}</td><td>${esc(TY[u[1]]||u[1])}</td><td>AED ${fmt(u[4])}</td><td>${n}</td><td>${SL[u[5]]||''}</td></tr>`}).join('')}</table></div>`:''}
+  <div class="foot">fäm Properties · Royals Team · this page updates by itself</div>`;
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;draw()})}
+load().catch(e=>{document.getElementById('app').innerHTML=`<div class="msg">${esc(e.message||e)}</div>`});setInterval(()=>load().catch(()=>{}),120000);
+</script>
+</body>
+</html>

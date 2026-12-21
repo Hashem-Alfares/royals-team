@@ -199,6 +199,11 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .rk{width:100%;border-collapse:collapse;font-size:13.5px}.rk td,.rk th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.rk th{color:var(--mut);font-size:11.5px;font-weight:700}.rk td:nth-child(2),.rk th:nth-child(2){text-align:start}.rk tr.rkme td{color:var(--ink);background:#c29a5b22;font-weight:700}
 .views{font-size:12px;color:#1f7a4d;font-weight:700}.views.no{color:var(--mut);font-weight:500}
 .t3play{border:0;background:#c29a5b;color:#10192b;border-radius:9px;padding:6px 10px;font:700 12px inherit}.t3rs{display:flex;justify-content:space-between;font-size:12px;color:#ffd9a0}
+.t3.present{position:fixed;inset:0;z-index:999;border-radius:0;height:100vh!important}.t3.present .t3bar,.t3.present .t3tools,.t3.present .t3hint,.t3.present .t3sun,.t3.present .t3view{display:none}.t3.present .t3leg{opacity:.85}
+.t3.present .t3info{left:32px;top:32px;font-size:16px;max-width:380px;padding:16px 18px}.t3.present .t3info b{font-size:22px}
+.t3x-exit{position:absolute;right:14px;top:14px;z-index:5;border:0;background:#0b1222aa;color:#fff;border-radius:10px;padding:8px 12px;font:600 12px inherit;display:none}.t3.present .t3x-exit{display:block}
+.mk{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden}.mk th,.mk td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}.mk th:first-child,.mk td:first-child{text-align:left}.mk th{font-size:11.5px;color:var(--mut)}.mk td b{color:var(--ink)}
+.heatbar{height:10px;border-radius:6px;background:linear-gradient(90deg,hsl(216,75%,50%),hsl(108,75%,50%),hsl(54,85%,52%),hsl(0,80%,52%));margin:4px 0}
 </style>
 </head>
 <body>
@@ -257,13 +262,13 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 </div></main>
 </div>
 <main class="view" id="v-tower" hidden><div class="wrap"><div class="t3" id="t3"><div class="t3load" id="t3l">Loading the 3D tower…</div>
-<div class="t3bar" id="t3f"><button data-t="all" class="on">All</button><button data-t="1BR">1 Bed</button><button data-t="2BR">2 Bed</button><button data-t="3BR">3 Bed</button><button data-t="avail">Available only</button><button data-t="ctx" class="on">Surroundings</button></div>
-<div class="t3leg"><span><i style="background:#2ecc8a"></i>Available</span><span><i style="background:#f0a83c"></i>Reserved / on hold</span><span><i style="background:#7d8aa5"></i>Not ready yet</span></div>
-<div class="t3tools" id="t3x"><button data-x="day">☀️ Day</button><button data-x="sat">🛰️ Satellite</button><button data-x="top">⬇️ Top view</button><button data-x="sun">🌅 Sun</button><button data-x="real">🏢 Real look</button><button data-x="tour">🎬 Tour</button></div>
+<div class="t3bar" id="t3f"><button data-t="all" class="on">All</button><button data-t="1BR">1 Bed</button><button data-t="2BR">2 Bed</button><button data-t="3BR">3 Bed</button><button data-t="avail">Available only</button><button data-t="hp">💲 Price / sq ft</button><button data-t="hd">🔥 Demand</button><button data-t="ctx" class="on">Surroundings</button></div>
+<div class="t3leg" id="t3lg"><span><i style="background:#2ecc8a"></i>Available</span><span><i style="background:#f0a83c"></i>Reserved / on hold</span><span><i style="background:#7d8aa5"></i>Not ready yet</span></div>
+<div class="t3tools" id="t3x"><button data-x="day">☀️ Day</button><button data-x="sat">🛰️ Satellite</button><button data-x="top">⬇️ Top view</button><button data-x="sun">🌅 Sun</button><button data-x="real">🏢 Real look</button><button data-x="tour">🎬 Tour</button><button data-x="present">⛶ Present</button></div>
 <div class="t3sun" id="t3s" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="t3st">Sun at 17:30</b><button id="t3sp" class="t3play">▶ Play the day</button></div><input type="range" id="t3sr" min="5" max="20" step="0.05" value="17.5"><div class="t3rs"><span id="t3sun1">🌅 Sunrise</span><span id="t3sun2">🌇 Sunset</span></div><small id="t3sd"></small></div>
 <div class="t3info" id="t3i" hidden></div>
 <div class="t3view" id="t3v" hidden><span id="t3vt"></span><button id="t3vb">Back to the tower</button></div>
-<div class="t3hint">Tap a unit or a place name · map © OpenStreetMap<span id="t3att"></span></div><div class="t3tip" id="t3t" hidden></div></div></div></main>
+<button class="t3x-exit" id="t3xe">✕ Exit presentation</button><div class="t3hint">Tap a unit or a place name · map © OpenStreetMap<span id="t3att"></span></div><div class="t3tip" id="t3t" hidden></div></div></div></main>
 <main class="view" id="v-loc" hidden><div class="wrap"><div class="loc">
 <div class="lhero" style="background-image:url(area/tower.jpg)"><div><h2>Al Habtoor Tower</h2><p>Al Habtoor City · Business Bay · on the Dubai Water Canal, right on Sheikh Zayed Road</p></div></div>
 <div class="lrow"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Al+Habtoor+Tower+Al+Habtoor+City+Dubai">Open in Google Maps</a><button class="btn ghost" id="lshare">Send location on WhatsApp</button></div>
@@ -279,6 +284,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 <div class="dcard"><b>~20 min</b><span>Dubai Marina &amp; JBR</span></div>
 <div class="dcard"><b>~40 min</b><span>Al Maktoum Airport (DWC)</span></div>
 </div></section>
+<section class="lsec" id="mkt"></section>
 <section class="lsec"><h3>Inside Al Habtoor City (walking distance)</h3><div class="alist">
 <div><b>Dubai Water Canal promenade</b>Waterfront walking and running track next to the tower</div>
 <div><b>Habtoor Palace, LXR Hotels &amp; Resorts</b>Luxury hotel with restaurants and the Winter Garden</div>
@@ -312,7 +318,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 </div></section>
 <p class="meta">Amenity details and photos from the developer's brochure.</p>
 </div></div></main>
-<main class="view" id="v-clients" hidden><div class="wrap"><div class="panel" id="rankp"><h2>This month</h2><div id="rank"><p class="meta">Loading…</p></div><button class="btn gold" id="brep" hidden style="margin-top:10px">📊 Weekly report for Al Habtoor (PDF)</button></div><input type="file" id="docin" accept="image/*" multiple hidden><div class="panel"><h2>Clients</h2><p class="meta">Every client you send an offer to is registered under your name for 30 days. Update each one after you speak to them. Clients waiting for an update are sent to you on WhatsApp every morning.</p><div id="cls"></div></div></div></main>
+<main class="view" id="v-clients" hidden><div class="wrap"><div class="panel" id="rankp"><h2>This month</h2><div id="rank"><p class="meta">Loading…</p></div><div class="lrow" style="margin-top:10px"><button class="btn gold" id="brep" hidden>📊 Weekly report for Al Habtoor (PDF)</button><button class="btn ghost" id="bown" hidden>🔗 Live page for Al Habtoor</button></div></div><input type="file" id="docin" accept="image/*" multiple hidden><div class="panel"><h2>Clients</h2><p class="meta">Every client you send an offer to is registered under your name for 30 days. Update each one after you speak to them. Clients waiting for an update are sent to you on WhatsApp every morning.</p><div id="cls"></div></div></div></main>
 <main class="view" id="v-mine" hidden><div class="wrap"><div class="panel"><h2>My hold requests</h2><div id="mine"></div></div></div></main>
 <main class="view" id="v-req" hidden><div class="wrap" id="req"></div></main>
 <main class="view" id="v-team" hidden><div class="wrap" id="team"></div></main>
@@ -662,9 +668,14 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const COL={available:0x2ecc8a,reserved:0xf0a83c,notready:0x7d8aa5},meshes=[];
   UNITS.forEach(u=>{const n=+u.u,f=Math.floor(n/100),k=n%100;if(!geoS[k])return;const m=new THREE.Mesh(geoS[k],new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x000000}));
     m.rotation.x=-Math.PI/2;m.position.y=f*FH+FH*.08;m.userData.u=u;tw.add(m);meshes.push(m)});
-  let TF='all',sel=null,REAL=false;
-  function paint(){meshes.forEach(m=>{const u=m.userData.u,s=st(u);const ok=s!=='booked'&&(TF==='all'||(TF==='avail'?s==='available':String(u.t).startsWith(TF)));
-    m.visible=ok&&!VIEWU&&!REAL;m.material.color.setHex(COL[s]||0x7d8aa5);m.material.emissive.setHex(m===sel?0x666666:0)})}
+  let TF='all',sel=null,REAL=false,HEAT=null,DEM=null;const LEG0=$('t3lg').innerHTML;
+  function paint(){let lo=1e9,hi=0;const val=u=>HEAT==='hp'?u.r/u.s:HEAT==='hd'?Math.log(1+((DEM||{})[u.u]||0)):0;
+    if(HEAT)meshes.forEach(m=>{const u=m.userData.u;if(st(u)==='booked')return;const v=val(u);lo=Math.min(lo,v);hi=Math.max(hi,v)});
+    meshes.forEach(m=>{const u=m.userData.u,s=st(u);const ok=s!=='booked'&&(HEAT||TF==='all'||(TF==='avail'?s==='available':String(u.t).startsWith(TF)));
+    m.visible=ok&&!VIEWU&&!REAL;if(HEAT){const t=hi>lo?(val(u)-lo)/(hi-lo):0;m.material.color.setHSL(.6*(1-t),.78,.5)}else m.material.color.setHex(COL[s]||0x7d8aa5);m.material.emissive.setHex(m===sel?0x666666:0)});
+    if(HEAT==='hp')$('t3lg').innerHTML=`<b>Annual rent per sq ft</b><div class="heatbar"></div><div style="display:flex;justify-content:space-between"><span>AED ${Math.round(lo)}</span><span>AED ${Math.round(hi)}</span></div>`;
+    else if(HEAT==='hd')$('t3lg').innerHTML=`<b>Demand (offers sent)</b><div class="heatbar"></div><div style="display:flex;justify-content:space-between"><span>none</span><span>${Math.round(Math.exp(hi)-1)} offers</span></div>`;
+    else $('t3lg').innerHTML=LEG0}
   // ---- the city around the tower ----
   const CTX=new THREE.Group();sc.add(CTX);const FLAT={};
   const groundMat=new THREE.MeshLambertMaterial({color:0x1b2436});const g0=new THREE.Mesh(new THREE.CircleGeometry(16000,64),groundMat);g0.rotation.x=-Math.PI/2;g0.position.y=-.5;g0.receiveShadow=true;CTX.add(g0);
@@ -758,9 +769,11 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     if(x==='sun'){SUN=!SUN;$('t3s').hidden=!SUN;PATH.visible=SUN;if(SUN){DAY=true;const h=defHour();$('t3sr').value=h;setSun(h)}else if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}
     if(x==='real'){REAL=!REAL;facade.visible=roof.visible=REAL;shell.visible=lines.visible=!REAL;slabs.forEach(m=>m.visible=!REAL);paint()}
     if(x==='tour'){if(TOUR){TOUR=null}else startTour()}
+    if(x==='present'){PRES=true;box.classList.add('present');try{(box.requestFullscreen||box.webkitRequestFullscreen||(()=>{})).call(box)}catch(e){}setTimeout(()=>{resize();startTour()},400)}
     applyMode();if(x==='sun'&&SUN)setSun(+$('t3sr').value)};
-  $('t3f').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='ctx'){const v=!CTX.visible;CTX.visible=v;SATG.visible=v&&SAT;b.classList.toggle('on',v);return}
-    TF=b.dataset.t;[...$('t3f').children].filter(x=>x.dataset.t!=='ctx').forEach(x=>x.classList.toggle('on',x===b));if(REAL){REAL=false;facade.visible=roof.visible=false;shell.visible=lines.visible=true;slabs.forEach(m=>m.visible=true);applyMode()}paint()};
+  $('t3f').onclick=async e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='ctx'){const v=!CTX.visible;CTX.visible=v;SATG.visible=v&&SAT;b.classList.toggle('on',v);return}
+    if(b.dataset.t==='hp'||b.dataset.t==='hd'){HEAT=HEAT===b.dataset.t?null:b.dataset.t;if(HEAT==='hd'&&!DEM){try{DEM=await call('unitDemand',TOKEN)}catch(x){DEM={}}}[...$('t3f').children].forEach(x=>x.dataset.t!=='ctx'&&x.classList.toggle('on',x.dataset.t===(HEAT||TF)));paint();return}
+    HEAT=null;TF=b.dataset.t;[...$('t3f').children].filter(x=>x.dataset.t!=='ctx').forEach(x=>x.classList.toggle('on',x===b));if(REAL){REAL=false;facade.visible=roof.visible=false;shell.visible=lines.visible=true;slabs.forEach(m=>m.visible=true);applyMode()}paint()};
   // ---- distances ----
   const DRIVE={'Burj Khalifa':'about 10 min by car','Burj Khalifa / Dubai Mall':'Dubai Mall: about 10 min by car','Downtown Dubai':'about 10 min by car','Financial Centre':'DIFC: about 12 min by car','Business Bay':'Business Bay Metro: 1.2 km, about 14 min walk','Sheikh Zayed Road':'right next to the tower','Dubai Water Canal':'walking distance','Safa Park':'across Sheikh Zayed Road','Al Habtoor City':'the tower is part of Al Habtoor City'};
   let dline=null;
@@ -779,7 +792,9 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     $('t3vt').textContent=`Unit ${u.u} · floor ${r.f} · facing ${dirs[(Math.round(az/(Math.PI/4))+8)%8]} · drag to look around`;$('t3v').hidden=false}
   $('t3vb').onclick=()=>{VIEWU=null;$('t3v').hidden=true;shell.visible=lines.visible=!REAL;facade.visible=roof.visible=REAL;Object.assign(ctl,{enableZoom:true,enablePan:true,minDistance:60,maxDistance:7000,maxPolarAngle:Math.PI*.49});ctl.rotateSpeed=1;if(back){cam.position.copy(back[0]);ctl.target.copy(back[1])}paint()};
   // ---- presentation tour ----
-  let TOUR=null;
+  let TOUR=null,PRES=false;
+  const endPres=()=>{if(!PRES)return;PRES=false;TOUR=null;box.classList.remove('present');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(resize,300);$('t3i').hidden=true};
+  $('t3xe').onclick=endPres;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PRES)endPres()});
   function startTour(){if(VIEWU)$('t3vb').onclick();DAY=true;SUN=true;PATH.visible=true;$('t3s').hidden=true;ctl.autoRotate=false;
     const bz=Math.atan2(2115,1662),cands=UNITS.filter(u=>st(u)==='available'&&u.f>=28&&u.f<=44).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));let d=Math.abs(az-bz);d=Math.min(d,2*Math.PI-d);return{u,d:d-u.f/400}}).filter(Boolean).sort((a,b)=>a.d-b.d);
     const best=(cands[0]&&cands[0].u)||UNITS.find(u=>st(u)==='available');
@@ -792,6 +807,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     cam.position.lerpVectors(T.from[0],new THREE.Vector3(...s.p),e);ctl.target.lerpVectors(T.from[1],new THREE.Vector3(...s.t),e);const h0=T.i?T.S[T.i-1].h:s.h;setSun(h0+(s.h-h0)*e,true);
     $('t3i').hidden=false;$('t3i').innerHTML=s.unit?`<b>View from unit ${s.unit.u}</b>Floor ${s.unit.f} · ${esc(s.unit.v)} · AED ${fmt(s.unit.r)}`:['<b>Al Habtoor Tower</b>Al Habtoor City · Business Bay','<b>345 m · 86 floors</b>3 amenity floors with infinity pools','<b>On the Dubai Water Canal</b>right on Sheikh Zayed Road','<b>10 minutes to Downtown</b>Burj Khalifa and Dubai Mall','<b>Al Habtoor City from above</b>canal, Safa Park and the metro','<b>Golden hour</b>sunset views over the city'][T.i]||'';
     if(k>=1){T.i++;T.from=[cam.position.clone(),ctl.target.clone()];T.t0=now;if(T.i>=T.S.length){TOUR=null;$('t3i').hidden=true;applyMode()}}}
+  setInterval(()=>{if(PRES&&!TOUR){if(VIEWU)$('t3vb').onclick();setTimeout(()=>PRES&&!TOUR&&startTour(),3000)}},9000);
   // ---- picking ----
   const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
   const ray=e=>{const r=ren.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,cam)};
@@ -882,7 +898,7 @@ $('blink').onclick=async()=>{if(!await gate())return;const b=$('blink'),o=od(),u
     open('https://wa.me/'+normPh($('cpn').value)+'?text='+encodeURIComponent(txt),'_blank');$('msg').textContent='Live page sent. You will get a notification when the client opens it.'}
   catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.textContent=t}};
 // ---- team ranking ----
-async function loadRank(){try{const R=await call('teamStats',TOKEN);$('brep').hidden=!admin();
+async function loadRank(){try{const R=await call('teamStats',TOKEN);$('brep').hidden=$('bown').hidden=!admin();
   $('rank').innerHTML=R.length?`<table class="rk"><tr><th>#</th><th>Agent</th><th>Offers</th><th>Opened</th><th>Deposits</th><th>Contracts</th></tr>${R.map((a,i)=>`<tr class="${ME&&a.name===ME.name?'rkme':''}"><td>${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td>${esc(a.name)}</td><td>${a.offers}</td><td>${a.opened}</td><td>${a.deposits}</td><td>${a.contracts}</td></tr>`).join('')}</table>`:'<p class="meta">No activity yet this month.</p>'}catch(e){$('rank').innerHTML='<p class="meta">Could not load the ranking.</p>'}}
 // ---- weekly report for the landlord ----
 async function pagesPdf(pages,name){const box=document.createElement('div');box.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(box);
@@ -925,11 +941,24 @@ $('docin').onchange=async()=>{const fs=[...$('docin').files];$('docin').value=''
     if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}saveBlob(blob,name)}
   catch(e){err(e)}};
 
+// ---- market comparison (Location tab) ----
+function drawMarket(){if(!UNITS.length||$('mkt').innerHTML)return;fetch('area/market.json').then(r=>r.json()).then(M=>{const med=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0};
+  const T={1:'1BR',2:'2BR',3:'3BR'},rows=M.rows.map(r=>{const us=UNITS.filter(u=>u.t===T[r.beds]);return{...r,tw:med(us.map(u=>u.r)),twPsf:med(us.map(u=>u.r/u.s)),sz:med(us.map(u=>u.s))}});
+  const pct=(a,b)=>{const p=Math.round((a/b-1)*100);return(p>0?'+':'')+p+'%'};
+  $('mkt').innerHTML=`<h3>Market check</h3><p class="meta">Median annual rents from real contracts registered with the Dubai Land Department.</p>
+  <div style="overflow-x:auto"><table class="mk"><tr><th>Bedrooms</th><th>Al Habtoor Tower<br>(our list price)</th><th>Al Habtoor City<br>(Amna, Noura, Meera) 2026</th><th>Business Bay<br>last 6 months</th><th>Rent per sq ft<br>tower vs city</th></tr>
+  ${rows.map(r=>`<tr><td><b>${r.beds} bed</b><br><small>tower median ${fmt(r.sz)} sq ft</small></td><td><b>AED ${fmt(r.tw)}</b></td><td>AED ${fmt(r.ahc)}<br><small>${fmt(r.ahcN)} contracts</small></td><td>AED ${fmt(r.bb)}<br><small>${fmt(r.bbN)} contracts</small></td><td><b>${Math.round(r.twPsf)}</b> vs ${Math.round(r.psf)}<br><small>${pct(r.twPsf,r.psf)}</small></td></tr>`).join('')}</table></div>
+  <p class="meta" style="margin-top:8px">${M.notes.map(esc).join(' ')} Source: ${esc(M.source)}, ${esc(M.asOf)}. Tower prices exclude the Ultra and Sky Villa units.</p>`}).catch(()=>{})}
+// ---- landlord live page link ----
+$('bown').onclick=async()=>{try{const k=await call('ownerLink',TOKEN,false),url=BASE+'owner.html?k='+k;
+  if(navigator.share)try{await navigator.share({title:'Al Habtoor Tower · leasing live page',url});return}catch(e){if(e.name==='AbortError')return}
+  await navigator.clipboard.writeText(url);alertMsg('Link copied. Send it to Al Habtoor.')}catch(e){err(e)}};
+
 function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','Clients'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','My clients'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
   if(!L.some(x=>x[0]===VIEW))VIEW='units';
   $('tabw').innerHTML=L.map(([k,n])=>`<button class="tab${VIEW===k?' on':''}" data-v="${k}">${n}</button>`).join('')}
 $('tabw').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VIEW=b.dataset.v;tabs();
-  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(admin()&&['req','team','offers','act'].includes(VIEW))loadAdmin();if(VIEW==='tower')tower3d();if(VIEW==='clients')loadClients()};
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(admin()&&['req','team','offers','act'].includes(VIEW))loadAdmin();if(VIEW==='tower')tower3d();if(VIEW==='clients')loadClients();if(VIEW==='loc')drawMarket()};
 function mine(){$('mine').innerHTML=HOLDS.length?`<table class="t"><tr><th>Unit</th><th>Client</th><th>Requested</th><th>Status</th><th>Manager reply</th><th></th></tr>${HOLDS.map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.client)}</td><td>${T(h.at)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span>${h.state==='approved'?'<br><small>until '+T(h.expires)+'</small>':''}</td><td>${esc(h.reply||'')}</td><td>${h.state==='pending'?`<button class="btn ghost sm" data-cancel="${esc(h.id)}">Cancel</button>`:''}</td></tr>`).join('')}</table>`:'<p class="meta">No requests yet. Open a unit and use "Send hold request".</p>'}
 $('mine').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;b.disabled=true;try{apply(await call('cancelHold',TOKEN,b.dataset.cancel))}catch(x){err(x)}};
 async function loadAdmin(){try{AD=await call('adminData',TOKEN);drawAdmin()}catch(e){err(e)}}
