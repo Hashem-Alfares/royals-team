@@ -635,10 +635,10 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,170,0);
   const MAPBTN=()=>{ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}};MAPBTN();
   Object.assign(ctl,{screenSpacePanning:false,dampingFactor:.09,panSpeed:1.1,zoomSpeed:1.15,rotateSpeed:.6});cam.position.set(-650,520,1250);
-  ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.45;ctl.minDistance=60;ctl.maxDistance=7000;ctl.maxPolarAngle=Math.PI*.49;
+  ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.45;ctl.minDistance=120;ctl.maxDistance=7000;ctl.maxPolarAngle=Math.PI*.49;
   ren.domElement.addEventListener('pointerdown',()=>{ctl.autoRotate=false;TOUR=null});
   const hemi=new THREE.HemisphereLight(0xdfe8ff,0x1a2238,.85);sc.add(hemi);const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-400,900,300);sc.add(dl);sc.add(dl.target);
-  dl.shadow.mapSize.set(MOB?2048:4096,MOB?2048:4096);Object.assign(dl.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:10,far:9000});dl.shadow.bias=-.0004;dl.shadow.normalBias=.6;
+  dl.shadow.mapSize.set(MOB?2048:4096,MOB?2048:4096);Object.assign(dl.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:10,far:9000});dl.shadow.bias=-.0008;dl.shadow.normalBias=2.2;
   // ---- sky dome (colour follows the sun) ----
   const skyU={top:{value:new THREE.Color(0x0b1222)},hor:{value:new THREE.Color(0x1b2a44)},sun:{value:new THREE.Vector3(0,1,0)},glow:{value:new THREE.Color(0xffc477)},gs:{value:0}};
   const sky=new THREE.Mesh(new THREE.SphereGeometry(20000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
@@ -843,8 +843,8 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     if(x==='sat'){SAT=!SAT;if(SAT){loadSat();DAY=true}}
     if(x==='top'){TOPV=!TOPV;ctl.autoRotate=false;if(TOPV){saved=[cam.position.clone(),ctl.target.clone()];ctl.target.set(0,0,0);cam.position.set(0,3200,1)}else if(saved){cam.position.copy(saved[0]);ctl.target.copy(saved[1])}}
     if(x==='sun'){SUN=!SUN;$('t3s').hidden=!SUN;PATH.visible=SUN;if(SUN){DAY=true;TOUR=null;if(VIEWU)$('t3vb').onclick();{const asp=box.clientWidth/Math.max(1,box.clientHeight),vf=21*Math.PI/180,hf=Math.atan(Math.tan(vf)*asp),R=6300,D=R/Math.sin(Math.min(vf,hf))*1.02,C=new THREE.Vector3(0,1900,3000),vis=2*D*Math.tan(vf);ctl.target.set(C.x,C.y-vis*.16,C.z);cam.position.set(C.x,C.y+D*.12,C.z-D)}CTX.children.forEach(o=>{if((o.isSprite&&o.userData.name!=='Al Habtoor Tower')||(o.isLine&&o.material.type==='LineBasicMaterial'))o.visible=false});sc.fog.near=9000;sc.fog.far=40000;cam.far=60000;cam.updateProjectionMatrix();ctl.maxDistance=Math.max(ctl.maxDistance,30000);const h=riseSet[0]-.3;$('t3sr').value=h;setSun(h);if(!PLAY)setTimeout(()=>$('t3sp').onclick(),700)}else{sc.fog.near=3000;sc.fog.far=11000;stopMusic();CTX.children.forEach(o=>{if(o.isSprite||(o.isLine&&o.material.type==='LineBasicMaterial'))o.visible=true});if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}}
-    if(x==='real'){REAL=!REAL;facade.visible=roof.visible=REAL;shell.visible=lines.visible=!REAL;slabs.forEach(m=>m.visible=!REAL);paint()}
-    if(x==='tour'){if(TOUR){TOUR=null;stopMusic()}else startTour()}
+    if(x==='real')setReal(!REAL)
+    if(x==='tour'){if(TOUR){TOUR=null;stopMusic();endTourLabels();$('t3i').hidden=true}else startTour()}
     if(x==='music'){MUSIC_ON=!MUSIC_ON;try{localStorage.setItem('music3d',MUSIC_ON?'1':'0')}catch(e){}if(!MUSIC_ON)stopMusic(true)}
     if(x==='present'){PRES=true;box.classList.add('present');try{(box.requestFullscreen||box.webkitRequestFullscreen||(()=>{})).call(box)}catch(e){}setTimeout(()=>{resize();startTour()},400)}
     applyMode();if(x==='sun'&&SUN)setSun(+$('t3sr').value)};
@@ -870,20 +870,45 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   $('t3vb').onclick=()=>{VIEWU=null;MAPBTN();cam.near=8;cam.updateProjectionMatrix();$('t3v').hidden=true;shell.visible=lines.visible=!REAL;facade.visible=roof.visible=REAL;Object.assign(ctl,{enableZoom:true,enablePan:true,minDistance:60,maxDistance:7000,maxPolarAngle:Math.PI*.49});ctl.rotateSpeed=.6;if(back){cam.position.copy(back[0]);ctl.target.copy(back[1])}paint()};
   // ---- presentation tour ----
   let TOUR=null,PRES=false;
-  const endPres=()=>{if(!PRES)return;PRES=false;TOUR=null;stopMusic();box.classList.remove('present');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(resize,300);$('t3i').hidden=true};
+  function setReal(v){REAL=v;facade.visible=roof.visible=REAL;shell.visible=lines.visible=!REAL;slabs.forEach(m=>m.visible=!REAL);paint();applyMode()}
+  const endPres=()=>{if(!PRES)return;PRES=false;TOUR=null;stopMusic();endTourLabels();box.classList.remove('present');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(resize,300);$('t3i').hidden=true};
   $('t3xe').onclick=endPres;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PRES)endPres()});
-  function startTour(){if(VIEWU)$('t3vb').onclick();DAY=true;SUN=true;PATH.visible=false;$('t3s').hidden=true;ctl.autoRotate=false;
-    const bz=Math.atan2(2115,1662),cands=UNITS.filter(u=>st(u)==='available'&&u.f>=28&&u.f<=44).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));let d=Math.abs(az-bz);d=Math.min(d,2*Math.PI-d);return{u,d:d-u.f/400}}).filter(Boolean).sort((a,b)=>a.d-b.d);
-    const best=(cands[0]&&cands[0].u)||UNITS.find(u=>st(u)==='available');
-    const uc=best&&unitCam(best);
-    const S=[{p:[-1900,1300,2600],t:[600,150,-500],h:10,d:6},{p:[-420,260,520],t:[0,190,0],h:11,d:6},{p:[700,420,-520],t:[0,160,0],h:13,d:6},{p:[2600,900,900],t:[1300,300,-900],h:14,d:6},
-      {p:[0,3300,2],t:[0,0,0],h:15,d:5},{p:[-1300,380,-900],t:[0,170,0],h:riseSet[1]-.35,d:7}];
-    if(uc)S.push({p:uc.lp.toArray(),t:uc.lt.toArray(),h:riseSet[1]-.5,d:7,unit:best});
-    TOUR={S,i:0,t0:performance.now(),from:[cam.position.clone(),ctl.target.clone()]};applyMode();music('tour')}
-  function tourStep(now){const T=TOUR,s=T.S[T.i];if(s.unit){TOUR=null;setTimeout(()=>{if(!TOUR)stopMusic()},7000);setSun(s.h,true);viewFrom(s.unit);$('t3i').hidden=false;$('t3i').innerHTML=`<b>View from unit ${s.unit.u}</b>Floor ${s.unit.f} · ${esc(s.unit.v)} · AED ${fmt(s.unit.r)} a year`;applyMode();setSun(s.h,true);return}const k=Math.min(1,(now-T.t0)/(s.d*1000)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-    cam.position.lerpVectors(T.from[0],new THREE.Vector3(...s.p),e);ctl.target.lerpVectors(T.from[1],new THREE.Vector3(...s.t),e);const h0=T.i?T.S[T.i-1].h:s.h;setSun(h0+(s.h-h0)*e,true);
-    $('t3i').hidden=false;$('t3i').innerHTML=s.unit?`<b>View from unit ${s.unit.u}</b>Floor ${s.unit.f} · ${esc(s.unit.v)} · AED ${fmt(s.unit.r)}`:['<b>Al Habtoor Tower</b>Al Habtoor City · Business Bay','<b>345 m · 86 floors</b>3 amenity floors with infinity pools','<b>On the Dubai Water Canal</b>right on Sheikh Zayed Road','<b>10 minutes to Downtown</b>Burj Khalifa and Dubai Mall','<b>Al Habtoor City from above</b>canal, Safa Park and the metro','<b>Golden hour</b>sunset views over the city'][T.i]||'';
-    if(k>=1){T.i++;T.from=[cam.position.clone(),ctl.target.clone()];T.t0=now;if(T.i>=T.S.length){TOUR=null;$('t3i').hidden=true;applyMode();stopMusic()}}}
+  // ---- the presentation tour: Al Habtoor City at street level, up the tower, around it, the neighbourhood, then a real unit ----
+  const HL=new THREE.Group();sc.add(HL);
+  const tag=(t,x,y,z)=>{const c=document.createElement('canvas'),g=c.getContext('2d');g.font='700 44px Inter,system-ui,sans-serif';const W=Math.ceil(g.measureText(t).width)+56;c.width=W;c.height=92;
+    g.fillStyle='rgba(16,25,43,.92)';g.beginPath();g.roundRect?g.roundRect(0,0,W,92,24):g.rect(0,0,W,92);g.fill();g.fillStyle='#e3c48f';g.fillRect(0,0,10,92);g.fillStyle='#fff';g.font='700 44px Inter,system-ui,sans-serif';g.textBaseline='middle';g.fillText(t,30,48);
+    const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,fog:false,transparent:true}));sp.renderOrder=12;sp.position.set(x,y,z);sp.userData={lbl:[W/92,1.55],name:t};LBL.push(sp);return sp};
+  const link=(x,z,col)=>{const g=new THREE.Group(),pts=[];for(let i=0;i<=40;i++){const k=i/40;pts.push(new THREE.Vector3(x*k,12+Math.sin(k*Math.PI)*Math.hypot(x,z)*.18,z*k))}
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,16,8,false),new THREE.MeshBasicMaterial({color:col,fog:false,depthTest:false,transparent:true,opacity:.9})));
+    const ring=new THREE.Mesh(new THREE.RingGeometry(60,95,48),new THREE.MeshBasicMaterial({color:col,fog:false,side:THREE.DoubleSide,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.set(x,6,z);g.add(ring);return g};
+  const POI=[['Dubai Water Canal · 430 m',-48,-430,0x3fb3ff,28.5],['Business Bay Metro · 1.2 km',728,-1010,0xff5a5a,31.2],['Burj Khalifa · 2.7 km',2115,-1662,0xe3c48f,33.9],['Arabian Gulf · 2.7 km',-1746,-2017,0x37c0c8,36.6]].map(([t,x,z,c,at])=>{const g=link(x,z,c);g.add(tag(t,x,Math.max(140,Math.hypot(x,z)*.12),z));g.visible=false;HL.add(g);return{g,at}});
+  function startTour(){if(VIEWU)$('t3vb').onclick();ctl.autoRotate=false;
+    if(SUN){SUN=false;$('t3s').hidden=true;PATH.visible=false;sc.fog.near=3000;sc.fog.far=11000;if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}
+    DAY=true;if(!REAL)setReal(true);
+    const KEEP=['Al Habtoor Tower'];CTX.children.forEach(o=>{if(o.isSprite||(o.isLine&&o.material.type==='LineBasicMaterial'))o.visible=KEEP.includes(o.userData.name)});
+    const bz=Math.atan2(2115,1662),cands=UNITS.filter(u=>st(u)==='available'&&u.f>=20&&u.f<=46).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));let d=Math.abs(az-bz);d=Math.min(d,2*Math.PI-d);return d<.95?{u,az,d:d-u.f/300}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
+    const best=(cands[0]&&cands[0].u)||null,bestAz=cands[0]?cands[0].az:0,uc=best&&unitCam(best);
+    // camera keyframes: [time s, position, look-at]
+    const K=[[0,[820,42,760],[300,60,300]],[3.5,[430,40,420],[120,70,100]],[6.5,[190,48,150],[0,150,0]],[8.5,[150,150,95],[0,230,0]],[11,[130,320,70],[0,345,0]],[13.5,[330,380,-260],[0,240,0]]];
+    const a0=Math.atan2(330,260),R=620;for(let i=1;i<=7;i++){const a=a0+i*Math.PI/4;K.push([13.5+i*1.6,[Math.sin(a)*R,350+Math.sin(i)*40,-Math.cos(a)*R],[0,230,0]])}
+    K.push([28,[-900,1500,2300],[350,0,-1000]],[39.5,[-300,1700,2500],[400,0,-1100]]);
+    if(uc){const d=uc.lt.clone().sub(uc.lp).setY(0).normalize();K.push([44,uc.lp.clone().add(d.clone().multiplyScalar(-420)).setY(uc.lp.y+160).toArray(),uc.lp.toArray()],[47.5,uc.lp.toArray(),uc.lt.toArray()])}
+    else K.push([47.5,[-1200,420,-900],[0,200,0]]);
+    const n=K.length,PC=new THREE.CatmullRomCurve3(K.map(k=>new THREE.Vector3(...k[1])),false,'centripetal'),TC=new THREE.CatmullRomCurve3(K.map(k=>new THREE.Vector3(...k[2])),false,'centripetal');
+    POI.forEach(p=>p.g.visible=false);
+    TOUR={t0:performance.now(),K,n,PC,TC,end:K[n-1][0],best,bestAz,from:[cam.position.clone(),ctl.target.clone()]};applyMode();music('tour')}
+  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  function endTourLabels(){CTX.children.forEach(o=>{if(o.isSprite||(o.isLine&&o.material.type==='LineBasicMaterial'))o.visible=true});POI.forEach(p=>p.g.visible=false)}
+  function tourStep(now){const T=TOUR,el=(now-T.t0)/1000;
+    if(el>=T.end){TOUR=null;endTourLabels();setTimeout(()=>{if(!TOUR)stopMusic()},9000);
+      if(T.best){viewFrom(T.best);$('t3i').hidden=false;$('t3i').innerHTML=`<b>View from unit ${T.best.u}</b>Floor ${T.best.f} · facing ${dirOf((T.bestAz+2*Math.PI)%(2*Math.PI))} · AED ${fmt(T.best.r)} a year`}else $('t3i').hidden=true;
+      applyMode();setSun(riseSet[1]-.45,true);return}
+    let i=0;while(i<T.n-2&&T.K[i+1][0]<=el)i++;const k=(el-T.K[i][0])/(T.K[i+1][0]-T.K[i][0]),pu=(i+Math.max(0,Math.min(1,k)))/(T.n-1);
+    const P=T.PC.getPoint(pu),Tg=T.TC.getPoint(pu),b=sm(el/2.2);cam.position.lerpVectors(T.from[0],P,b);ctl.target.lerpVectors(T.from[1],Tg,b);
+    const hs=riseSet[0]+.3+(riseSet[1]-.75-riseSet[0]-.3)*Math.min(1,el/T.end);setSun(hs,true);
+    POI.forEach(p=>p.g.visible=el>=p.at&&el<41.5);
+    const cap=[[6.5,'<b>Al Habtoor City</b>hotels, residences, La Perle and dining at your door'],[13.5,'<b>Al Habtoor Tower</b>345 m · 86 floors'],[19,'<b>3 amenity floors</b>with infinity pools'],[28.5,'<b>Exclusive leasing</b>by fäm Properties · Royals Team'],[31.2,'<b>Dubai Water Canal</b>430 m from the tower'],[33.9,'<b>Business Bay Metro</b>1.2 km · on the Red Line'],[36.6,'<b>Burj Khalifa & Downtown</b>2.7 km'],[41.5,'<b>The Arabian Gulf</b>2.7 km to the sea'],[99,'<b>Golden hour</b>your view from the tower']].find(c=>el<c[0]);
+    $('t3i').hidden=false;$('t3i').innerHTML=`${cap[1]}<div style="margin-top:6px;font-size:12px;color:#a07a3f">☀️ ${fmtH(hs)}</div>`}
   setInterval(()=>{if(PRES&&!TOUR){if(VIEWU)$('t3vb').onclick();setTimeout(()=>PRES&&!TOUR&&startTour(),3000)}},9000);
   // ---- picking ----
   const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
@@ -898,7 +923,8 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function resize(){const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();setSun(15.5,true);
   const tmp=new THREE.Vector3();
-  (function loop(now){requestAnimationFrame(loop);if(VIEW!=='tower')return;if(TOUR)tourStep(performance.now());ctl.update();if(!VIEWU&&!TOUR){const t=ctl.target,r=Math.hypot(t.x,t.z),R0=6500;if(r>R0){const k=1-R0/r;cam.position.x-=t.x*k;cam.position.z-=t.z*k;t.x-=t.x*k;t.z-=t.z*k}}sky.position.copy(cam.position);
+  (function loop(now){requestAnimationFrame(loop);if(VIEW!=='tower')return;if(TOUR)tourStep(performance.now());ctl.update();if(!VIEWU){if(cam.position.y<30)cam.position.y=30;if(!SUN&&ctl.target.y<0)ctl.target.y=0;const cr=Math.hypot(cam.position.x,cam.position.z);if(cr<85&&cam.position.y<TOP*FH+20){const k=85/Math.max(cr,1);cam.position.x*=k;cam.position.z*=k;if(cr<1)cam.position.z=85}}
+  if(!VIEWU&&!TOUR){const t=ctl.target,r=Math.hypot(t.x,t.z),R0=6500;if(r>R0){const k=1-R0/r;cam.position.x-=t.x*k;cam.position.z-=t.z*k;t.x-=t.x*k;t.z-=t.z*k}}sky.position.copy(cam.position);
     const LK=Math.min(1,.45+cam.aspect*.55);LBL.forEach(sp=>{const d=cam.position.distanceTo(tmp.copy(sp.position)),s=Math.max(12,d*.035)*sp.userData.lbl[1]*LK;sp.scale.set(s*sp.userData.lbl[0],s,1)});ren.render(sc,cam)})();
   T3={resize,paint,viewFrom,cam,ctl};return T3}
 
