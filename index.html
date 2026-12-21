@@ -131,7 +131,7 @@ table.t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:to
     </div>
     <div id="otpbox" hidden>
       <input id="lo_" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
-      <button type="button" class="link" id="lomail">Didn't get it? Send the code by email</button>
+      <button type="button" class="link" id="lomail">Didn't get it? Send the email again</button>
     </div>
     <button class="btn gold" id="lb">Continue</button>
     <div class="lrow"><button type="button" class="link" id="lback" hidden>Use another email</button><button type="button" class="link" id="lforgot" hidden>Forgot password?</button></div>
@@ -241,7 +241,7 @@ function setStep(st,msg){STEP=st;$('pwbox').hidden=st!=='password';$('codebox').
   $('lback').hidden=st==='email';$('lforgot').hidden=st!=='password';$('le').textContent='';
   $('lb').textContent=st==='email'?'Continue':st==='password'?'Sign in':st==='newpw'?'Create password and sign in':st==='otp'?'Verify and sign in':'Set password and sign in';
   if(msg)$('lt').textContent=msg;setTimeout(()=>$(st==='email'?'le_':st==='password'?'lp':st==='newpw'?'nn':st==='otp'?'lo_':'lc').focus(),50)}
-async function done(r){if(r&&r.step==='otp'){CH=r.challenge;['lp','nn','nn2','lc','ln','ln2'].forEach(i=>$(i).value='');setStep('otp',`For your security we sent a 6-digit code on WhatsApp to your number ending ${r.to.replace(/\D/g,'')}. Enter it to finish signing in.`);return}TOKEN=r.token;try{localStorage.setItem('aht_token',TOKEN)}catch(e){}['lp','lc','ln','ln2','nn','nn2','lo_'].forEach(i=>$(i).value='');await refresh()}
+async function done(r){if(r&&r.step==='otp'){CH=r.challenge;['lp','nn','nn2','lc','ln','ln2'].forEach(i=>$(i).value='');setStep('otp',`For your security we sent a 6-digit code to your WhatsApp (number ending ${r.to.replace(/\D/g,'')}) and to your company email. Enter it to finish signing in.`);return}TOKEN=r.token;try{localStorage.setItem('aht_token',TOKEN)}catch(e){}['lp','lc','ln','ln2','nn','nn2','lo_'].forEach(i=>$(i).value='');await refresh()}
 $('lf').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('le').textContent='';
   try{
     if(STEP==='email'){EMAIL=$('le_').value.trim();if(!/^\S+@\S+\.\S+$/.test(EMAIL))throw new Error('Please type your company email.');
