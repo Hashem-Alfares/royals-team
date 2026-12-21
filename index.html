@@ -169,6 +169,19 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .t3hint{position:absolute;right:12px;bottom:12px;z-index:2;color:#b9c2d3;font-size:12px}
 .t3load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd6e3;font-size:14px}
 #tabw{overflow-x:auto;white-space:nowrap;scrollbar-width:none;display:flex}#tabw::-webkit-scrollbar{display:none}#tabw .tab{flex:0 0 auto}
+.loc{display:grid;gap:16px;padding:14px 0 40px}
+.lhero{position:relative;border-radius:18px;overflow:hidden;min-height:300px;background:#10192b center/cover no-repeat;display:flex;align-items:flex-end}
+.lhero div{background:linear-gradient(transparent,#0b1222ee 55%);color:#fff;padding:60px 18px 18px;width:100%}
+.lhero h2{margin:0 0 4px;font-size:24px}.lhero p{margin:0;color:#d6dbe5;font-size:14px}
+.lmap{border-radius:18px;overflow:hidden;border:1px solid var(--line);height:340px;background:var(--card)}.lmap iframe{border:0;width:100%;height:100%}
+.lsec h3{margin:6px 0 10px;font-size:18px}.lsec .meta{margin:-4px 0 10px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.dcard b{display:block;font-size:20px}.dcard span{font-size:13px;color:var(--mut)}
+.alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.alist div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px}.alist b{display:block;margin-bottom:2px}
+.lgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.lgal figure{margin:0;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.lgal img{width:100%;height:170px;object-fit:cover;display:block;cursor:zoom-in}.lgal figcaption{padding:8px 10px;font-size:13px;font-weight:600}
+.lrow{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -229,6 +242,53 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 <div class="t3bar" id="t3f"><button data-t="all" class="on">All</button><button data-t="1BR">1 Bed</button><button data-t="2BR">2 Bed</button><button data-t="3BR">3 Bed</button><button data-t="avail">Available only</button></div>
 <div class="t3leg"><span><i style="background:#2ecc8a"></i>Available</span><span><i style="background:#f0a83c"></i>Reserved / on hold</span><span><i style="background:#7d8aa5"></i>Not ready yet</span></div>
 <div class="t3hint">Drag to turn · pinch to zoom · tap a unit</div><div class="t3tip" id="t3t" hidden></div></div></div></main>
+<main class="view" id="v-loc" hidden><div class="wrap"><div class="loc">
+<div class="lhero" style="background-image:url(area/tower.jpg)"><div><h2>Al Habtoor Tower</h2><p>Al Habtoor City · Business Bay · on the Dubai Water Canal, right on Sheikh Zayed Road</p></div></div>
+<div class="lrow"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Al+Habtoor+Tower+Al+Habtoor+City+Dubai">Open in Google Maps</a><button class="btn ghost" id="lshare">Send location on WhatsApp</button></div>
+<div class="lmap"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Al%20Habtoor%20Tower%2C%20Al%20Habtoor%20City%2C%20Dubai&z=14&output=embed" title="Map of Al Habtoor Tower"></iframe></div>
+<section class="lsec"><h3>Getting around</h3><p class="meta">Approximate times by car without traffic.</p><div class="dgrid">
+<div class="dcard"><b>1.2 km</b><span>Business Bay Metro (red line), about 14 min walk</span></div>
+<div class="dcard"><b>~10 min</b><span>Dubai Mall &amp; Burj Khalifa</span></div>
+<div class="dcard"><b>~10 min</b><span>Downtown Dubai</span></div>
+<div class="dcard"><b>~12 min</b><span>DIFC</span></div>
+<div class="dcard"><b>~15 min</b><span>Mall of the Emirates</span></div>
+<div class="dcard"><b>~15–20 min</b><span>Dubai International Airport (DXB)</span></div>
+<div class="dcard"><b>~20 min</b><span>Dubai Marina &amp; JBR</span></div>
+<div class="dcard"><b>~40 min</b><span>Al Maktoum Airport (DWC)</span></div>
+</div></section>
+<section class="lsec"><h3>Inside Al Habtoor City (walking distance)</h3><div class="alist">
+<div><b>Dubai Water Canal promenade</b>Waterfront walking and running track next to the tower</div>
+<div><b>Habtoor Palace, LXR Hotels &amp; Resorts</b>Luxury hotel with restaurants and the Winter Garden</div>
+<div><b>V Hotel · Hilton Al Habtoor City</b>Two more hotels with pools, bars and dining</div>
+<div><b>La Perle by Dragone</b>Dubai's famous permanent live water show</div>
+<div><b>The Boulevard</b>Palm-lined street with cafés, restaurants, supermarket and salons</div>
+<div><b>Al Habtoor Sports Hub</b>The UAE's first indoor air-conditioned tennis court, plus outdoor courts</div>
+<div><b>Restaurants</b>The Rose &amp; Crown, Le Patio, Neera, Sauce and more</div>
+<div><b>Safa Park</b>One of Dubai's biggest parks, across Sheikh Zayed Road</div>
+</div></section>
+<section class="lsec"><h3>Inside the tower</h3><p class="meta">Three amenity floors (8th, 47th and 70th) for residents.</p><div class="alist">
+<div><b>Infinity pools</b>On all three amenity floors, with 270° views of the Dubai skyline</div>
+<div><b>Gyms</b>Several high-tech gyms with skyline views</div>
+<div><b>Spa, sauna &amp; steam</b>Quiet indoor relaxation spaces</div>
+<div><b>Kids centre</b>Safe play areas for children</div>
+<div><b>Padel &amp; tennis courts</b>For residents</div>
+<div><b>Sky restaurant</b>On the 70th floor</div>
+<div><b>Library &amp; event rooms</b>Quiet spaces and rooms for gatherings</div>
+<div><b>Lobby &amp; 18 high-speed lifts</b>Luxury lobby and guest reception</div>
+</div></section>
+<section class="lsec"><h3>Photos</h3><div class="lgal" id="lgal">
+<figure><img src="area/pool.jpg" alt=""><figcaption>Infinity pool</figcaption></figure>
+<figure><img src="area/amenity-floors.jpg" alt=""><figcaption>The tower and its amenity floors</figcaption></figure>
+<figure><img src="area/gym.jpg" alt=""><figcaption>Gym</figcaption></figure>
+<figure><img src="area/spa.jpg" alt=""><figcaption>Sauna &amp; spa</figcaption></figure>
+<figure><img src="area/kids.jpg" alt=""><figcaption>Kids centre</figcaption></figure>
+<figure><img src="area/sky-restaurant.jpg" alt=""><figcaption>Sky restaurant, 70th floor</figcaption></figure>
+<figure><img src="area/boulevard.jpg" alt=""><figcaption>The Boulevard</figcaption></figure>
+<figure><img src="area/padel.jpg" alt=""><figcaption>Sports hub</figcaption></figure>
+<figure><img src="area/cityplan.jpg" alt=""><figcaption>Al Habtoor City plan</figcaption></figure>
+</div></section>
+<p class="meta">Amenity details and photos from the developer's brochure.</p>
+</div></div></main>
 <main class="view" id="v-mine" hidden><div class="wrap"><div class="panel"><h2>My hold requests</h2><div id="mine"></div></div></div></main>
 <main class="view" id="v-req" hidden><div class="wrap" id="req"></div></main>
 <main class="view" id="v-team" hidden><div class="wrap" id="team"></div></main>
@@ -392,6 +452,7 @@ ${o.sched.map(c=>`   ${c.no}) ${fmt(c.amt)} درهم · ${c.date}`).join('\n')}
 📄 عمولة الوكالة (${FEE_PCT}%): ${money2(o.fee)} درهم + ضريبة ${money2(o.vat)} درهم = *${money2(o.feeTotal)} درهم*
 ${o.promo?'🎁 عرض الإطلاق: شهرين إيجار مجاناً + خصم 20% على مرافق الحبتور سيتي (للمستأجرين الأوائل وحسب التوفر)\n':''}
 وحدة جديدة غير مفروشة مع موقف واحد.
+📍 الموقع: ${MAPURL}
 العرض صالح لغاية ${o.vs} وخاضع لموافقة المالك.
 
 ${ag.name||''}${ag.phone?' · +'+ag.phone:''}
@@ -410,6 +471,7 @@ ${o.sched.map(c=>`   ${c.no}) AED ${fmt(c.amt)} · ${c.date}`).join('\n')}
 📄 Agency fee (${FEE_PCT}%): AED ${money2(o.fee)} + VAT AED ${money2(o.vat)} = *AED ${money2(o.feeTotal)}*
 ${o.promo?'🎁 Launch offer: 2 months free rent + 20% off all Al Habtoor City facilities (early tenants, subject to availability)\n':''}
 Brand-new, unfurnished, 1 parking space.
+📍 Location: ${MAPURL}
 Valid until ${o.vs}. Subject to landlord approval.
 
 ${ag.name||''}${ag.phone?' · +'+ag.phone:''}
@@ -546,7 +608,11 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return}
   (function loop(){requestAnimationFrame(loop);if(VIEW!=='tower')return;ctl.update();ren.render(sc,cam)})();
   T3={resize,paint}}
 
-function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
+const MAPURL="https://www.google.com/maps/search/?api=1&query=Al+Habtoor+Tower+Al+Habtoor+City+Dubai";
+$('lshare').onclick=()=>{const t=`*Al Habtoor Tower* · Al Habtoor City, Business Bay, Dubai\nOn the Dubai Water Canal, right on Sheikh Zayed Road. About 10 min to Dubai Mall and Downtown.\n📍 ${MAPURL}`;open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+$('lgal').onclick=e=>{const i=e.target.closest('img');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000d;z-index:99;display:grid;place-items:center;padding:12px';o.innerHTML='<img style="max-width:100%;max-height:100%;border-radius:10px">';o.firstChild.src=i.src;o.onclick=()=>o.remove();document.body.appendChild(o)};
+
+function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['loc','Location'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['loc','Location'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
   if(!L.some(x=>x[0]===VIEW))VIEW='units';
   $('tabw').innerHTML=L.map(([k,n])=>`<button class="tab${VIEW===k?' on':''}" data-v="${k}">${n}</button>`).join('')}
 $('tabw').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VIEW=b.dataset.v;tabs();
