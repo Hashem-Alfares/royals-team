@@ -190,6 +190,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .clr{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:8px}.clr select,.clr input{border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
 .clc .due{color:var(--hold);font-weight:700;font-size:12px}.clc .own{color:var(--mut);font-size:12px}
 @media(max-width:520px){.clr{grid-template-columns:1fr}}
+.nbar{background:#1b2740;color:#fff;font-size:13.5px}.nbar .wrap{display:flex;gap:10px;align-items:center;padding:9px 16px}.nbar span{flex:1}.nbar .nx{background:none;border:0;color:#9aa3b5;font-size:16px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -230,6 +231,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="tabs" id="tabs"><div class="wrap" id="tabw"></div></nav>
+<div class="nbar" id="nbar" hidden><div class="wrap"><span id="ntxt">Turn on notifications to get your daily follow-ups and hold answers on this phone.</span><button class="btn gold sm" id="non">Turn on</button><button class="nx" id="nx" aria-label="Close">✕</button></div></div>
 <div class="view" id="v-units">
 <div class="filters"><div class="wrap frow">
   <input type="search" id="q" placeholder="Unit number, e.g. 2316">
@@ -374,7 +376,8 @@ async function call(fn,...args){let r;
   const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
 function logout(m){if(TOKEN)call('logout',TOKEN).catch(()=>{});TOKEN=null;UNITS=[];['ft','fv'].forEach(i=>$(i).length=1);try{localStorage.removeItem('aht_token')}catch(e){}$('app').hidden=true;$('login').hidden=false;setStep('email','Sign in with your fäm Properties email.');$('le').textContent=m||''}
 let HOLDS=[],PENDING=0,HOURS=[24,48,72],VIEW='units',AD=null;
-function apply(r){if(r.units&&!UNITS.length){UNITS=r.units;initFilters()}ME=r.me;ST=r.status;HOLDS=r.holds||[];PENDING=r.pending||0;HOURS=r.hours||HOURS;tabs();mine();$('me').innerHTML=`${esc(ME.name)} · ${ME.role==='admin'?'Manager':'Agent'}<button id="lo">Sign out</button>`;$('lo').onclick=()=>logout();render();if(admin()&&VIEW!=='units'&&VIEW!=='mine')loadAdmin()}
+let HASHDONE=false;
+function apply(r){if(r.units&&!UNITS.length){UNITS=r.units;initFilters()}ME=r.me;ST=r.status;HOLDS=r.holds||[];PENDING=r.pending||0;HOURS=r.hours||HOURS;if(!HASHDONE){HASHDONE=true;const h=location.hash.slice(1);if(['clients','req','mine','tower','loc'].includes(h)){VIEW=h;setTimeout(()=>{tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(VIEW==='clients')loadClients();if(VIEW==='tower')tower3d();history.replaceState(null,'',location.pathname)},0)}}tabs();mine();setTimeout(nbar,500);$('me').innerHTML=`${esc(ME.name)} · ${ME.role==='admin'?'Manager':'Agent'}<button id="lo">Sign out</button>`;$('lo').onclick=()=>logout();render();if(admin()&&VIEW!=='units'&&VIEW!=='mine')loadAdmin()}
 async function refresh(){if(!TOKEN)return;try{apply(await call('getStatus',TOKEN,!UNITS.length));$('login').hidden=true;$('app').hidden=false}catch(e){if(String(e.message||e).includes('SESSION')){TOKEN=null;logout('Your session ended. Please sign in again.')}}}
 
 function device(){const u=navigator.userAgent;let d='Computer',b='Browser';
@@ -667,6 +670,31 @@ function drawClients(){if(!CL)return;const open=c=>['offer sent','interested','v
 $('cls').onclick=e=>{const b=e.target.closest('[data-cf]');if(b){CLF=b.dataset.cf;drawClients()}};
 $('cls').onchange=async e=>{let s=e.target.closest('[data-cs]');const ni=e.target.closest('[data-cn]');if(ni)s=$('cls').querySelector(`[data-cs="${ni.dataset.cn}"]`);if(!s)return;s.disabled=true;const n=$('cls').querySelector(`[data-cn="${s.dataset.cs}"]`);
   try{CL=await call('setClientStatus',TOKEN,s.dataset.cs,s.value,n?n.value:'');drawClients();alertMsg('Client updated.')}catch(x){err(x)}};
+
+// ---- app notifications (Web Push) ----
+const VAPID='BKxHu7Aycm99ZCs_vyYQt9x-cngfMH2KXGQUSFZ_TV9Ut63SJu6RIlqR6syBldX6k1-h9IMcc-JlFHHzwtdkIDU';
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return isIOS&&!standalone?'ios-install':'none';
+  if(Notification.permission==='denied')return 'denied';const r=await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();
+  let mine=false;try{const c=await (await caches.open('royals-push')).match('who');mine=c&&(await c.text())===(ME&&ME.email)}catch(e){}
+  return s&&mine&&Notification.permission==='granted'?'on':'off'}
+async function nbar(){if(!ME)return;let st;try{st=await pushState()}catch(e){st='none'}let hide=false;try{hide=localStorage.getItem('nx_'+st)==='1'}catch(e){}
+  const b=$('nbar');b.hidden=st==='on'||st==='none'||hide;
+  if(st==='ios-install'){$('ntxt').textContent='To get notifications on iPhone: tap Share, then "Add to Home Screen", and open Royals Team from your home screen.';$('non').hidden=true}
+  else if(st==='denied'){$('ntxt').textContent='Notifications are blocked for this app. Allow them in your phone settings to get follow-ups.';$('non').hidden=true}
+  else{$('ntxt').textContent='Turn on notifications to get your daily follow-ups and hold answers on this phone.';$('non').hidden=false}
+  b.dataset.st=st}
+$('nx').onclick=()=>{try{localStorage.setItem('nx_'+$('nbar').dataset.st,'1')}catch(e){}$('nbar').hidden=true};
+$('non').onclick=async()=>{const b=$('non');b.disabled=true;b.textContent='…';
+  try{if(await Notification.requestPermission()!=='granted'){nbar();return}
+    const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(s)await s.unsubscribe();
+    s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    const pid=await call('savePush',TOKEN,s.endpoint,(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'');
+    const c=await caches.open('royals-push');await c.put('pid',new Response(pid));await c.put('who',new Response(ME.email));
+    const n=await call('testPush',TOKEN);alertMsg(n?'Notifications are on. A test notification is on its way.':'Notifications are on.');nbar()}
+  catch(e){alertMsg('Could not turn on notifications: '+String(e.message||e).replace(/^Error:\s*/,''))}finally{b.disabled=false;b.textContent='Turn on'}};
 
 function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','Clients'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','My clients'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
   if(!L.some(x=>x[0]===VIEW))VIEW='units';
