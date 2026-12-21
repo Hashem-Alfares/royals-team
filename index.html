@@ -196,6 +196,8 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .t3info{position:absolute;left:12px;top:58px;z-index:3;background:#fff;color:#10192b;border-radius:12px;padding:10px 12px;font-size:13px;max-width:240px;box-shadow:0 8px 24px #0006}.t3info b{display:block;font-size:15px;margin-bottom:2px}
 .t3view{position:absolute;left:50%;transform:translateX(-50%);top:58px;z-index:3;background:#0b1222e6;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:13px;max-width:92%}.t3view button{border:0;background:#c29a5b;color:#10192b;border-radius:10px;padding:8px 10px;font:700 12.5px inherit;white-space:nowrap}
 .t3.day{background:linear-gradient(#7fb6e6,#cfe6f7 55%,#e9f2f8)}
+.rk{width:100%;border-collapse:collapse;font-size:13.5px}.rk td,.rk th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.rk th{color:var(--mut);font-size:11.5px;font-weight:700}.rk td:nth-child(2),.rk th:nth-child(2){text-align:start}.rk tr.rkme td{color:var(--ink);background:#c29a5b22;font-weight:700}
+.views{font-size:12px;color:#1f7a4d;font-weight:700}.views.no{color:var(--mut);font-weight:500}
 </style>
 </head>
 <body>
@@ -309,7 +311,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 </div></section>
 <p class="meta">Amenity details and photos from the developer's brochure.</p>
 </div></div></main>
-<main class="view" id="v-clients" hidden><div class="wrap"><div class="panel"><h2>Clients</h2><p class="meta">Every client you send an offer to is registered under your name for 30 days. Update each one after you speak to them. Clients waiting for an update are sent to you on WhatsApp every morning.</p><div id="cls"></div></div></div></main>
+<main class="view" id="v-clients" hidden><div class="wrap"><div class="panel" id="rankp"><h2>This month</h2><div id="rank"><p class="meta">Loading…</p></div><button class="btn gold" id="brep" hidden style="margin-top:10px">📊 Weekly report for Al Habtoor (PDF)</button></div><input type="file" id="docin" accept="image/*" multiple hidden><div class="panel"><h2>Clients</h2><p class="meta">Every client you send an offer to is registered under your name for 30 days. Update each one after you speak to them. Clients waiting for an update are sent to you on WhatsApp every morning.</p><div id="cls"></div></div></div></main>
 <main class="view" id="v-mine" hidden><div class="wrap"><div class="panel"><h2>My hold requests</h2><div id="mine"></div></div></div></main>
 <main class="view" id="v-req" hidden><div class="wrap" id="req"></div></main>
 <main class="view" id="v-team" hidden><div class="wrap" id="team"></div></main>
@@ -338,6 +340,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
         <button class="btn big" id="bpdf">Download PDF</button>
         <a class="btn ghost" id="bwa" href="#" target="_blank" rel="noopener">WhatsApp message</a>
         <button class="btn ghost" id="bcp">Copy text</button>
+        <button class="btn gold" id="blink" style="grid-column:1/-1">🔗 Send live offer page (you see when it is opened)</button>
       </div>
       <div class="msg" id="msg" role="status"></div>
       <details class="prev"><summary>Preview the message</summary><pre id="wapre"></pre></details>
@@ -761,7 +764,7 @@ async function gate(){const m=$('msg'),n=$('cn').value.trim(),p=normPh($('cpn').
 const CLS=['offer sent','interested','viewing','deposit','contract','commission received','not interested'];
 const CLN={'offer sent':'Offer sent','interested':'Interested','viewing':'Viewing','deposit':'Deposit paid','contract':'Contract with Al Habtoor','commission received':'Commission received','not interested':'Not interested'};
 let CL=null,CLF='open';
-async function loadClients(){try{CL=await call('myClients',TOKEN);drawClients()}catch(e){$('cls').innerHTML='<p class="meta">Could not load clients.</p>'}}
+async function loadClients(){loadRank();try{CL=await call('myClients',TOKEN);drawClients()}catch(e){$('cls').innerHTML='<p class="meta">Could not load clients.</p>'}}
 function drawClients(){if(!CL)return;const open=c=>['offer sent','interested','viewing'].includes(c.status);
   const cnt=k=>k==='open'?CL.filter(open).length:k==='all'?CL.length:CL.filter(c=>c.status===k).length;
   const F=[['open','To follow up'],['deposit','Deposit'],['contract','Contract'],['commission received','Commission'],['not interested','Not interested'],['all','All']];
@@ -771,8 +774,8 @@ function drawClients(){if(!CL)return;const open=c=>['offer sent','interested','v
    <a class="btn ghost sm" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
    <div class="clr"><select data-cs="${esc(c.id)}">${CLS.map(k=>`<option value="${k}"${k===c.status?' selected':''}>${CLN[k]}</option>`).join('')}</select>
    <input data-cn="${esc(c.id)}" placeholder="Note, e.g. viewing Thursday 5 pm" value="${esc(c.note||'')}"></div>
-   ${stale?'<small class="due">Needs an update today</small>':''}${open(c)?`<small class="own">Registered to ${admin()?esc(c.agent):'you'} until ${T(c.until).split(',')[0]}</small>`:''}</div>`}).join(''):'<p class="meta">No clients here yet. Clients are added when you send an offer with their mobile number.</p>'}`}
-$('cls').onclick=e=>{const b=e.target.closest('[data-cf]');if(b){CLF=b.dataset.cf;drawClients()}};
+   ${c.views?`<small class="views">👁 Offer page opened ${c.views}× · last ${T(c.last)}</small>`:''}${['deposit','contract','commission received'].includes(c.status)?`<button class="btn ghost sm" data-doc="${esc(c.id)}">📄 Tenant documents pack (PDF)</button>`:''}${stale?'<small class="due">Needs an update today</small>':''}${open(c)?`<small class="own">Registered to ${admin()?esc(c.agent):'you'} until ${T(c.until).split(',')[0]}</small>`:''}</div>`}).join(''):'<p class="meta">No clients here yet. Clients are added when you send an offer with their mobile number.</p>'}`}
+$('cls').onclick=e=>{const b=e.target.closest('[data-cf]');if(b){CLF=b.dataset.cf;drawClients()}const dc=e.target.closest('[data-doc]');if(dc){DOCC=CL.find(x=>x.id===dc.dataset.doc);alertMsg('Choose photos: Emirates ID, passport, visa and cheques');$('docin').click()}};
 $('cls').onchange=async e=>{let s=e.target.closest('[data-cs]');const ni=e.target.closest('[data-cn]');if(ni)s=$('cls').querySelector(`[data-cs="${ni.dataset.cn}"]`);if(!s)return;s.disabled=true;const n=$('cls').querySelector(`[data-cn="${s.dataset.cs}"]`);
   try{CL=await call('setClientStatus',TOKEN,s.dataset.cs,s.value,n?n.value:'');drawClients();alertMsg('Client updated.')}catch(x){err(x)}};
 
@@ -800,6 +803,60 @@ $('non').onclick=async()=>{const b=$('non');b.disabled=true;b.textContent='…';
     const c=await caches.open('royals-push');await c.put('pid',new Response(pid));await c.put('who',new Response(ME.email));
     const n=await call('testPush',TOKEN);alertMsg(n?'Notifications are on. A test notification is on its way.':'Notifications are on.');nbar()}
   catch(e){alertMsg('Could not turn on notifications: '+String(e.message||e).replace(/^Error:\s*/,''))}finally{b.disabled=false;b.textContent='Turn on'}};
+
+// ---- live offer page ----
+const BASE=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
+$('blink').onclick=async()=>{if(!await gate())return;const b=$('blink'),o=od(),u=o.u,A=o.lang==='ar',ph=photosFor(u);b.disabled=true;const t=b.textContent;b.textContent='Creating the page…';
+  try{const data={unit:u.u,type:u.t,typeL:A?ta(u.t):(TYPE_EN[u.t]||u.t),floor:u.f,size:u.s,viewL:A?va(u.v):u.v,rent:u.r,cq:o.cq,lang:o.lang,promo:o.promo,client:o.cn,phone:$('cpn').value,
+      sched:o.sched,dep:o.dep,fee:o.fee,vat:o.vat,feeTotal:o.feeTotal,depPct:DEPOSIT_PCT,feePct:FEE_PCT,vatPct:VAT_PCT,vs:o.vs,
+      photos:ph.unit?Array.from({length:Math.min(ph.n,10)},(_,i)=>BASE+`photos/${ph.unit}-${i+1}.jpg`):[],plan:planFor(u)?BASE+planFor(u):''};
+    const r=await call('createLink',TOKEN,data);if(!r.ok){$('msg').textContent=`This client is already registered to ${r.owner} until ${r.until}.`;return}
+    const url=BASE+'offer.html?o='+r.id,txt=(A?`مرحبا ${o.cn}، هذا عرض الإيجار للوحدة ${u.u} في برج الحبتور:\n`:`Hello ${o.cn}, here is your rent offer for unit ${u.u} at Al Habtoor Tower:\n`)+url;
+    open('https://wa.me/'+normPh($('cpn').value)+'?text='+encodeURIComponent(txt),'_blank');$('msg').textContent='Live page sent. You will get a notification when the client opens it.'}
+  catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.textContent=t}};
+// ---- team ranking ----
+async function loadRank(){try{const R=await call('teamStats',TOKEN);$('brep').hidden=!admin();
+  $('rank').innerHTML=R.length?`<table class="rk"><tr><th>#</th><th>Agent</th><th>Offers</th><th>Opened</th><th>Deposits</th><th>Contracts</th></tr>${R.map((a,i)=>`<tr class="${ME&&a.name===ME.name?'rkme':''}"><td>${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td>${esc(a.name)}</td><td>${a.offers}</td><td>${a.opened}</td><td>${a.deposits}</td><td>${a.contracts}</td></tr>`).join('')}</table>`:'<p class="meta">No activity yet this month.</p>'}catch(e){$('rank').innerHTML='<p class="meta">Could not load the ranking.</p>'}}
+// ---- weekly report for the landlord ----
+async function pagesPdf(pages,name){const box=document.createElement('div');box.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(box);
+  const d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});
+  try{for(let i=0;i<pages.length;i++){box.innerHTML=`<div style="width:794px;height:1123px;background:#fff;font-family:Inter,system-ui,sans-serif;color:#10192b;position:relative;overflow:hidden">${pages[i]}</div>`;
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;const c=await html2canvas(box.firstChild,{scale:1.5,backgroundColor:'#ffffff',useCORS:true,logging:false});
+    if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,595,842)}}finally{box.remove()}
+  const blob=d.output('blob'),f=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}
+  saveBlob(blob,name)}
+$('brep').onclick=async()=>{const b=$('brep');b.disabled=true;b.textContent='Preparing the report…';
+  try{const S=await call('ownerStats',TOKEN),cnt=k=>UNITS.filter(u=>st(u)===k).length,now=new Date(),from=new Date(now-6*864e5),D=x=>x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    const types=[...new Set(UNITS.map(u=>u.t))].map(t=>{const L=UNITS.filter(u=>u.t===t&&st(u)==='available');return [t,L.length,L.length?Math.min(...L.map(u=>u.r)):0,L.length?Math.max(...L.map(u=>u.r)):0]}).filter(x=>x[1]);
+    const top=Object.entries(S.offersAll).sort((a,b)=>b[1]-a[1]).slice(0,12),none=UNITS.filter(u=>st(u)==='available'&&!S.offersAll[u.u]);
+    const H=`<div style="background:#10192b;color:#fff;padding:34px 44px"><div style="color:#e3c48f;font-size:12px;font-weight:800;letter-spacing:.16em">WEEKLY LEASING REPORT</div><div style="font-size:30px;font-weight:800;margin-top:4px">Al Habtoor Tower</div><div style="color:#c9d1df;font-size:14px;margin-top:2px">${D(from)} – ${D(now)} · prepared by fäm Properties</div></div>`;
+    const kp=(n,l)=>`<div style="background:#f6f2ea;border-radius:12px;padding:14px"><div style="font-size:28px;font-weight:800">${n}</div><div style="font-size:12.5px;color:#5b6475">${l}</div></div>`;
+    const tb=(head,rows)=>`<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${head.map(h=>`<td style="padding:7px 4px;color:#a07a3f;font-weight:700;border-bottom:1px solid #e4ddd0">${h}</td>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding:6px 4px;border-bottom:1px solid #eee5d6">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    const h2=t=>`<div style="color:#a07a3f;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:22px 0 10px">${t}</div>`;
+    const p1=H+`<div style="padding:10px 44px">${h2('Units today')}<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${kp(cnt('available'),'available')}${kp(cnt('reserved'),'reserved / on hold')}${kp(cnt('booked'),'rented')}${kp(cnt('notready'),'not ready yet')}</div>
+      ${h2('Activity this week')}<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${kp(S.offersWeekTotal,'offers sent')}${kp(S.linkOpensWeek,'offer pages opened by clients')}${kp(S.viewingsWeek,'viewings')}${kp(S.holdsWeek,'hold requests')}${kp(S.depositsWeek,'deposits')}${kp(S.contractsWeek,'contracts')}${kp(S.rentedWeek.length,'units rented')}${kp(UNITS.length,'units in the mandate')}</div>
+      ${S.rentedWeek.length?h2('Rented this week')+`<div style="font-size:14px">${S.rentedWeek.join(', ')}</div>`:''}
+      ${h2('Available units by type')}${tb(['Type','Available','Rent from','Rent to'],types.map(t=>[TYPE_EN[t[0]]||t[0],t[1],'AED '+fmt(t[2]),'AED '+fmt(t[3])]))}</div>
+      <div style="position:absolute;bottom:26px;left:44px;right:44px;font-size:11px;color:#5b6475;border-top:1px solid #e4ddd0;padding-top:8px">fäm Properties · Royals Team · exclusive leasing agent for Al Habtoor Tower</div>`;
+    const p2=H+`<div style="padding:10px 44px">${h2('Most requested units (offers sent, all time)')}${tb(['Unit','Type','Floor','Annual rent','Offers','Status'],top.map(([k,n])=>{const u=UNITS.find(x=>x.u===k)||{};return[k,TYPE_EN[u.t]||u.t||'',u.f||'','AED '+fmt(u.r||0),n,LBL[st(u)]||'']}))}
+      ${h2(`Available units with no offer yet (${none.length})`)}<div style="font-size:13px;line-height:1.7">${none.slice(0,90).map(u=>u.u).join(' · ')}${none.length>90?' …':''}</div>
+      <div style="margin-top:16px;font-size:12.5px;color:#5b6475">Units with no offer for a long time may need a price review or more marketing. We will share our recommendations separately.</div></div>
+      <div style="position:absolute;bottom:26px;left:44px;right:44px;font-size:11px;color:#5b6475;border-top:1px solid #e4ddd0;padding-top:8px">fäm Properties · Royals Team · exclusive leasing agent for Al Habtoor Tower</div>`;
+    await pagesPdf([p1,p2],`Al Habtoor Tower - weekly leasing report - ${now.toISOString().slice(0,10)}.pdf`)}
+  catch(e){err(e)}finally{b.disabled=false;b.textContent='📊 Weekly report for Al Habtoor (PDF)'}};
+// ---- tenant documents pack ----
+let DOCC=null;
+$('docin').onchange=async()=>{const fs=[...$('docin').files];$('docin').value='';if(!fs.length||!DOCC)return;const c=DOCC;alertMsg('Preparing the documents pack…');
+  try{const imgs=[];for(const f of fs){const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=bm.width*k;cv.height=bm.height*k;cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);imgs.push({url:cv.toDataURL('image/jpeg',.8),w:cv.width,h:cv.height,name:f.name})}
+    const d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});d.setFillColor(16,25,43);d.rect(0,0,595,90,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(20);d.text('Tenant documents',30,45);
+    d.setFontSize(11);d.setFont('helvetica','normal');d.text('Al Habtoor Tower · Unit '+c.unit,30,68);d.setTextColor(16,25,43);d.setFontSize(12);
+    [['Tenant',c.client||''],['Mobile','+'+c.phone],['Unit',c.unit],['Status',CLN[c.status]||c.status],['Agent',c.agent||(ME&&ME.name)||''],['Prepared',new Date().toLocaleDateString('en-GB')],['Pages',String(imgs.length)]].forEach((r,i)=>{d.setFont('helvetica','bold');d.text(r[0],30,130+i*24);d.setFont('helvetica','normal');d.text(String(r[1]),140,130+i*24)});
+    d.setFontSize(10);d.setTextColor(91,100,117);d.text('Prepared by fäm Properties for Al Habtoor property management.',30,820);
+    imgs.forEach(p=>{d.addPage();const m=24,W=595-2*m,Hh=842-2*m,r=Math.min(W/p.w,Hh/p.h),w=p.w*r,h=p.h*r;d.addImage(p.url,'JPEG',(595-w)/2,(842-h)/2,w,h)});
+    const name=`Tenant documents - ${c.client||'client'} - unit ${c.unit}.pdf`,blob=d.output('blob'),f=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}saveBlob(blob,name)}
+  catch(e){err(e)}};
 
 function tabs(){const L=admin()?[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','Clients'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['tower','3D Tower'],['loc','Location'],['clients','My clients'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
   if(!L.some(x=>x[0]===VIEW))VIEW='units';

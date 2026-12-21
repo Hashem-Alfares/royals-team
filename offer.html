@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Al Habtoor Tower · Rent offer</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10192b">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10192b;--mut:#5b6475;--line:#e4ddd0;--bg:#f6f2ea;--gold:#c29a5b;--navy:#10192b;--red:#b3121f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+[dir=rtl] body,[dir=rtl]{font-family:Cairo,system-ui,sans-serif}
+.top{background:var(--navy);color:#fff;padding:18px 18px 16px}.top .k{color:#e3c48f;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.top h1{margin:4px 0 2px;font-size:26px}.top p{margin:0;color:#c9d1df;font-size:13px}
+.wrap{max-width:760px;margin:0 auto}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;background:#0b1222;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 92%;height:280px;object-fit:cover;scroll-snap-align:center;border-radius:0}
+.sec{background:#fff;margin:12px;border-radius:16px;padding:16px;border:1px solid var(--line)}
+.sec h2{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a07a3f}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.facts div{background:var(--bg);border-radius:12px;padding:10px}.facts small{display:block;color:var(--mut);font-size:12px}.facts b{font-size:15px}
+.big{font-size:30px;font-weight:800;margin:2px 0 8px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #eee5d6;font-size:14px}.ln b{white-space:nowrap}
+.to{margin-top:12px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#a07a3f;text-transform:uppercase}
+.due{background:var(--navy);color:#fff;border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:4px;font-size:14px}.due>b{color:#e3c48f;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.promo{background:var(--red);color:#fff;border-radius:14px;padding:12px 14px;margin:12px;font-size:14px}.promo b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.plan{width:100%;border-radius:10px;border:1px solid var(--line)}
+.map{width:100%;height:240px;border:0;border-radius:12px}
+.am{display:grid;grid-template-columns:1fr 1fr;gap:8px}.am figure{margin:0}.am img{width:100%;height:110px;object-fit:cover;border-radius:10px}.am figcaption{font-size:12px;font-weight:600;margin-top:3px}
+.ag{display:flex;gap:12px;align-items:center}.ag .av{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btn{display:block;text-align:center;border-radius:12px;padding:12px;font-weight:700;text-decoration:none;font-size:14px}
+.btn.wa{background:#1f9d55;color:#fff}.btn.call{background:var(--navy);color:#fff}
+.note{color:var(--mut);font-size:12px;margin:0 16px 24px}.dl{list-style:none;padding:0;margin:0;font-size:14px}.dl li{padding:5px 0;border-top:1px solid #eee5d6;display:flex;justify-content:space-between;gap:8px}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 30px}.foot b{color:var(--ink);font-size:16px;letter-spacing:.06em}
+.msg{padding:60px 20px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">Loading the offer…</div></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9lnH5oXQdfW0KOKa031BOroIcSYLXJovUSHfEaS4zVw/exec';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const T={en:{off:'Rent offer',unit:'Unit',for:'Prepared for',det:'The residence',type:'Type',floor:'Floor',size:'Size',view:'View',sqft:'sq ft',price:'Your offer',annual:'Annual rent',pay:'Payment',ch:n=>n===1?'1 cheque':n+' cheques',toH:'Payable to Al Habtoor (landlord & property management)',toF:'Payable to fäm Properties',dep:'Security deposit',chq:'Rent cheque',fee:'Agency fee',vat:'VAT',ftot:'Agency fee total',due:'Due at signing',first:'1st cheque',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',plan:'Floor plan',loc:'Location',locT:'Al Habtoor City, Business Bay, on the Dubai Water Canal, right on Sheikh Zayed Road.',d:[['Dubai Mall & Burj Khalifa','~10 min'],['Downtown Dubai','~10 min'],['DIFC','~12 min'],['Business Bay Metro','1.2 km'],['Dubai Airport (DXB)','~15–20 min']],am:'Life at the tower',amT:[['pool','Infinity pools'],['gym','Gyms'],['spa','Spa & sauna'],['sky-restaurant','Sky restaurant']],ag:'Your property consultant',wa:'WhatsApp',call:'Call',valid:'Valid until',note:'This offer is subject to landlord approval and availability at signing. The tenancy contract, rent cheques and security deposit are handled directly by Al Habtoor property management.',aed:n=>'AED '+n,bad:'This offer link is not valid.',mgmt:'Contract and payments with Al Habtoor'},
+ ar:{off:'عرض إيجار',unit:'وحدة',for:'مقدّم إلى',det:'الوحدة',type:'النوع',floor:'الطابق',size:'المساحة',view:'الإطلالة',sqft:'قدم²',price:'العرض',annual:'الإيجار السنوي',pay:'الدفع',ch:n=>n===1?'شيك واحد':n+' شيكات',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',dep:'التأمين',chq:'شيك الإيجار',fee:'عمولة الوكالة',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',due:'المطلوب عند التوقيع',first:'الشيك الأول',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',plan:'المخطط',loc:'الموقع',locT:'الحبتور سيتي، الخليج التجاري، على قناة دبي المائية وشارع الشيخ زايد.',d:[['دبي مول وبرج خليفة','~10 دقائق'],['داون تاون دبي','~10 دقائق'],['مركز دبي المالي','~12 دقيقة'],['مترو الخليج التجاري','1.2 كم'],['مطار دبي','~15–20 دقيقة']],am:'الحياة في البرج',amT:[['pool','مسابح إنفينيتي'],['gym','نوادي رياضية'],['spa','سبا وساونا'],['sky-restaurant','مطعم في السماء']],ag:'المستشار العقاري',wa:'واتساب',call:'اتصال',valid:'صالح لغاية',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع. العقد وشيكات الإيجار والتأمين مع إدارة الحبتور مباشرة.',aed:n=>n+' درهم',bad:'رابط العرض غير صالح.',mgmt:'العقد والدفعات مع الحبتور'}};
+const m2=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+(async()=>{const id=new URLSearchParams(location.search).get('o');const app=document.getElementById('app');
+  try{const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({fn:'getOffer',args:[id]})})).json();if(!r.ok)throw new Error(r.error);
+    const d=r.data,A=d.lang==='ar',L=T[A?'ar':'en'],M=n=>L.aed(m2(n));document.documentElement.lang=A?'ar':'en';document.documentElement.dir=A?'rtl':'ltr';
+    document.title=(A?'برج الحبتور · ':'Al Habtoor Tower · ')+L.unit+' '+d.unit;const ag=d.agent||{},ph=String(ag.phone||'').replace(/[^0-9]/g,'');
+    app.innerHTML=`<div class="top"><div class="k">${L.off}</div><h1>${A?'برج الحبتور':'Al Habtoor Tower'} · ${L.unit} ${esc(d.unit)}</h1><p>${d.client?L.for+': <b style="color:#fff">'+esc(d.client)+'</b> · ':''}${L.valid} ${esc(d.vs)}</p></div>
+    ${(d.photos||[]).length?`<div class="gal">${d.photos.map(p=>`<img loading="lazy" src="${esc(p)}" alt="">`).join('')}</div>`:''}
+    <div class="sec"><h2>${L.det}</h2><div class="facts"><div><small>${L.type}</small><b>${esc(d.typeL)}</b></div><div><small>${L.floor}</small><b>${esc(d.floor)}</b></div><div><small>${L.size}</small><b>${m2(d.size)} ${L.sqft}</b></div><div><small>${L.view}</small><b>${esc(d.viewL)}</b></div></div></div>
+    <div class="sec"><h2>${L.price}</h2><small style="color:var(--mut)">${L.annual}</small><div class="big">${M(d.rent)}</div>
+     <div class="ln"><span>${L.pay}</span><b>${L.ch(d.cq)}</b></div>
+     <div class="to">${L.toH}</div>${(d.sched||[]).map(c=>`<div class="ln"><span>${L.chq} ${c.no} · ${esc(c.date)}</span><b>${M(c.amt)}</b></div>`).join('')}
+     <div class="ln"><span>${L.dep} (${d.depPct}%)</span><b>${M(d.dep)}</b></div>
+     <div class="to">${L.toF}</div><div class="ln"><span>${L.fee} (${d.feePct}%)</span><b>${M(d.fee)}</b></div><div class="ln"><span>${L.vat} (${d.vatPct}%)</span><b>${M(d.vat)}</b></div><div class="ln"><span>${L.ftot}</span><b>${M(d.feeTotal)}</b></div>
+     <div class="due"><b>${L.due}</b><span>${A?'الحبتور':'Al Habtoor'}: ${L.first} + ${L.dep} = <b>${M(Math.round((d.sched[0].amt+d.dep)*100)/100)}</b></span><span>${A?'فام العقارية':'fäm Properties'}: ${L.ftot} = <b>${M(d.feeTotal)}</b></span></div></div>
+    ${d.promo?`<div class="promo"><b>${L.promo}</b>${L.promoT}</div>`:''}
+    ${d.plan?`<div class="sec"><h2>${L.plan}</h2><img class="plan" src="${esc(d.plan)}" alt=""></div>`:''}
+    <div class="sec"><h2>${L.loc}</h2><p style="margin:0 0 10px;font-size:14px">${L.locT}</p><iframe class="map" loading="lazy" src="https://maps.google.com/maps?q=Al%20Habtoor%20Tower%2C%20Al%20Habtoor%20City%2C%20Dubai&z=14&output=embed" title="map"></iframe>
+     <ul class="dl" style="margin-top:8px">${L.d.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></div>
+    <div class="sec"><h2>${L.am}</h2><div class="am">${L.amT.map(x=>`<figure><img loading="lazy" src="area/${x[0]}.jpg" alt=""><figcaption>${x[1]}</figcaption></figure>`).join('')}</div></div>
+    <div class="sec"><h2>${L.ag}</h2><div class="ag"><div class="av">${esc((ag.name||'?').split(' ').map(w=>w[0]).slice(0,2).join(''))}</div><div><b>${esc(ag.name)}</b><br><small style="color:var(--mut)">fäm Properties · ${esc(ag.email||'')}</small></div></div>
+     ${ph?`<div class="btns"><a class="btn wa" href="https://wa.me/${ph}?text=${encodeURIComponent((A?'مرحبا، بخصوص عرض الوحدة ':'Hello, about the offer for unit ')+d.unit)}">${L.wa}</a><a class="btn call" href="tel:+${ph}">${L.call}</a></div>`:''}</div>
+    <p class="note">${L.note}</p><div class="foot"><b>fäm</b><br>Properties</div>`;
+  }catch(e){app.innerHTML=`<div class="msg">${esc(String(e.message||e)==='This offer link was not found.'||String(e.message||e).includes('not valid')?T.en.bad+'<br>'+T.ar.bad:'Could not load the offer. Please try again.')}</div>`}})();
+</script>
+</body>
+</html>
