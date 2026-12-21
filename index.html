@@ -60,7 +60,7 @@ main{padding:14px 16px}
 .lg input{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
 .err{color:var(--no);font-size:14px;min-height:20px}
 .brand{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
-.lg #pwbox,.lg #codebox,.lg #newbox{display:grid;gap:12px}.lg [hidden]{display:none!important}
+.lg #pwbox,.lg #codebox,.lg #newbox,.lg #otpbox{display:grid;gap:12px}.lg [hidden]{display:none!important}
 .hint{font-size:13px!important}
 .lrow{display:flex;justify-content:space-between;gap:8px}
 .link{background:none;border:0;color:var(--gold);padding:6px 0;font-size:14px;min-height:36px}
@@ -128,6 +128,10 @@ table.t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:to
       <input id="ln" type="password" placeholder="New password" autocomplete="new-password">
       <input id="ln2" type="password" placeholder="Repeat new password" autocomplete="new-password">
       <p class="hint">At least 8 characters, with letters and numbers.</p>
+    </div>
+    <div id="otpbox" hidden>
+      <input id="lo_" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+      <button type="button" class="link" id="lomail">Didn't get it? Send the code by email</button>
     </div>
     <button class="btn gold" id="lb">Continue</button>
     <div class="lrow"><button type="button" class="link" id="lback" hidden>Use another email</button><button type="button" class="link" id="lforgot" hidden>Forgot password?</button></div>
@@ -230,22 +234,26 @@ function device(){const u=navigator.userAgent;let d='Computer',b='Browser';
   if(/SamsungBrowser/.test(u))b='Samsung Internet';else if(/Edg\//.test(u))b='Edge';else if(/CriOS|Chrome\//.test(u))b='Chrome';else if(/FxiOS|Firefox/.test(u))b='Firefox';else if(/Safari/.test(u))b='Safari';
   return d+' · '+b}
 const DEV=device();
+let DID='';try{DID=localStorage.getItem('aht_did')||'';if(!DID){DID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('aht_did',DID)}}catch(e){}
+let CH='';
 let STEP='email',EMAIL='';
-function setStep(st,msg){STEP=st;$('pwbox').hidden=st!=='password';$('codebox').hidden=st!=='code';$('newbox').hidden=st!=='newpw';$('le_').disabled=st!=='email';
+function setStep(st,msg){STEP=st;$('pwbox').hidden=st!=='password';$('codebox').hidden=st!=='code';$('newbox').hidden=st!=='newpw';$('otpbox').hidden=st!=='otp';$('le_').disabled=st!=='email';
   $('lback').hidden=st==='email';$('lforgot').hidden=st!=='password';$('le').textContent='';
-  $('lb').textContent=st==='email'?'Continue':st==='password'?'Sign in':st==='newpw'?'Create password and sign in':'Set password and sign in';
-  if(msg)$('lt').textContent=msg;setTimeout(()=>$(st==='email'?'le_':st==='password'?'lp':st==='newpw'?'nn':'lc').focus(),50)}
-async function done(r){TOKEN=r.token;try{localStorage.setItem('aht_token',TOKEN)}catch(e){}['lp','lc','ln','ln2','nn','nn2'].forEach(i=>$(i).value='');await refresh()}
+  $('lb').textContent=st==='email'?'Continue':st==='password'?'Sign in':st==='newpw'?'Create password and sign in':st==='otp'?'Verify and sign in':'Set password and sign in';
+  if(msg)$('lt').textContent=msg;setTimeout(()=>$(st==='email'?'le_':st==='password'?'lp':st==='newpw'?'nn':st==='otp'?'lo_':'lc').focus(),50)}
+async function done(r){if(r&&r.step==='otp'){CH=r.challenge;['lp','nn','nn2','lc','ln','ln2'].forEach(i=>$(i).value='');setStep('otp',`For your security we sent a 6-digit code on WhatsApp to your number ending ${r.to.replace(/\D/g,'')}. Enter it to finish signing in.`);return}TOKEN=r.token;try{localStorage.setItem('aht_token',TOKEN)}catch(e){}['lp','lc','ln','ln2','nn','nn2','lo_'].forEach(i=>$(i).value='');await refresh()}
 $('lf').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('le').textContent='';
   try{
     if(STEP==='email'){EMAIL=$('le_').value.trim();if(!/^\S+@\S+\.\S+$/.test(EMAIL))throw new Error('Please type your company email.');
       const r=await call('startLogin',EMAIL);
       setStep(r.step,r.step==='password'?`Welcome back, ${r.name.split(' ')[0]}.`:`Welcome, ${r.name.split(' ')[0]}. Choose your password to finish setting up your access.`)}
-    else if(STEP==='password'){await done(await call('login',EMAIL,$('lp').value,DEV))}
-    else if(STEP==='newpw'){if($('nn').value!==$('nn2').value)throw new Error('The two passwords do not match.');await done(await call('firstPassword',EMAIL,$('nn').value,DEV))}
+    else if(STEP==='otp'){await done(await call('verifyOtp',CH,$('lo_').value))}
+    else if(STEP==='password'){await done(await call('login',EMAIL,$('lp').value,DEV,DID))}
+    else if(STEP==='newpw'){if($('nn').value!==$('nn2').value)throw new Error('The two passwords do not match.');await done(await call('firstPassword',EMAIL,$('nn').value,DEV,DID))}
     else{if($('ln').value!==$('ln2').value)throw new Error('The two passwords do not match.');
-      await done(await call('setPassword',EMAIL,$('lc').value,$('ln').value,DEV))}
+      await done(await call('setPassword',EMAIL,$('lc').value,$('ln').value,DEV,DID))}
   }catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
+$('lomail').onclick=async()=>{try{await call('otpByEmail',CH);$('le').style.color='var(--ok)';$('le').textContent='Sent to your email. Check your inbox.';setTimeout(()=>$('le').style.color='',4000)}catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}};
 $('lback').onclick=()=>{setStep('email','Sign in with your fäm Properties email.')};
 $('lforgot').onclick=async()=>{try{await call('resetPassword',EMAIL);setStep('code',`We sent a 6-digit code to ${EMAIL}. Enter it and choose a new password.`)}catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}};
 
@@ -339,11 +347,11 @@ function drawAdmin(){if(!AD)return;const A=AD;
   $('req').innerHTML=`<div class="panel"><h2>Waiting for your answer (${pend.length})</h2>${pend.length?`<table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Hold</th><th>Note</th><th>Asked</th><th></th></tr>${pend.map(h=>`<tr><td><b>${esc(h.unit)}</b></td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${esc(h.hours)} h</td><td>${esc(h.note)}</td><td>${T(h.at)}</td><td style="white-space:nowrap"><button class="btn gold sm" data-ok="${esc(h.id)}">Approve</button> <button class="btn ghost sm" data-no="${esc(h.id)}">Decline</button></td></tr>`).join('')}</table>`:'<p class="meta">Nothing waiting.</p>'}</div>
   <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires):''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
   const online=A.users.filter(u=>u.last&&Date.now()-u.last<5*6e4).length,dev=A.users.reduce((n,u)=>n+u.devices.length,0);
-  $('team').innerHTML=`<div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div></div>
-  <div class="panel"><h2>Team and devices</h2><table class="t"><tr><th>Name</th><th>Role</th><th>Last seen</th><th>Devices signed in</th><th>Access</th><th></th></tr>${A.users.map(u=>`<tr><td><span class="${u.last&&Date.now()-u.last<5*6e4?'on-dot':'off-dot'}"></span><b>${esc(u.name)}</b><br><small class="meta">${esc(u.email)}</small></td><td>${u.role==='admin'?'Manager':'Agent'}</td><td>${u.pw?ago(u.last):'<span class="meta">not set up yet</span>'}</td>
+  $('team').innerHTML=`<div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div><div><b style="color:${A.relay&&Date.now()-A.relay<120000?'var(--ok)':'var(--no)'}">${A.relay&&Date.now()-A.relay<120000?'On':'Off'}</b><span>WhatsApp code sender</span></div></div>
+  <div class="panel"><h2>Team and devices</h2><table class="t"><tr><th>Name</th><th>Role</th><th>Last seen</th><th>Devices signed in</th><th>Access</th><th></th></tr>${A.users.map(u=>`<tr><td><span class="${u.last&&Date.now()-u.last<5*6e4?'on-dot':'off-dot'}"></span><b>${esc(u.name)}</b><br><small class="meta">${esc(u.email)}</small><br><small class="meta">WhatsApp: ${u.phone?'+'+esc(u.phone):'<b style="color:var(--no)">missing</b>'}</small></td><td>${u.role==='admin'?'Manager':'Agent'}</td><td>${u.pw?ago(u.last):'<span class="meta">not set up yet</span>'}</td>
    <td>${u.devices.map(d=>`<div style="margin-bottom:4px">${esc(d.dev)} <small class="meta">· since ${T(d.created)}</small> <button class="btn ghost sm" data-rev="${esc(d.id)}">Sign out</button></div>`).join('')||'<span class="meta">none</span>'}</td>
-   <td>${u.active?'On':'<b style="color:var(--no)">Off</b>'}</td><td style="white-space:nowrap">${u.role==='admin'&&u.email===''?'':`<button class="btn ghost sm" data-act="${esc(u.email)}" data-on="${u.active?0:1}">${u.active?'Turn off':'Turn on'}</button> <button class="btn ghost sm" data-pw="${esc(u.email)}">Reset password</button>`}</td></tr>`).join('')}</table>
-   <form class="addu" id="addu"><input id="au_n" placeholder="Full name"><input id="au_e" type="email" placeholder="name@famproperties.com"><select id="au_r"><option value="agent">Agent</option><option value="admin">Manager</option></select><button class="btn sm">Add person</button></form></div>
+   <td>${u.active?'On':'<b style="color:var(--no)">Off</b>'}</td><td style="white-space:nowrap">${u.role==='admin'&&u.email===''?'':`<button class="btn ghost sm" data-act="${esc(u.email)}" data-on="${u.active?0:1}">${u.active?'Turn off':'Turn on'}</button> <button class="btn ghost sm" data-pw="${esc(u.email)}">Reset password</button> <button class="btn ghost sm" data-ph="${esc(u.email)}" data-cur="${esc(u.phone)}">WhatsApp number</button>`}</td></tr>`).join('')}</table>
+   <form class="addu" id="addu"><input id="au_n" placeholder="Full name"><input id="au_e" type="email" placeholder="name@famproperties.com"><input id="au_p" inputmode="tel" placeholder="WhatsApp e.g. 971501234567"><select id="au_r"><option value="agent">Agent</option><option value="admin">Manager</option></select><button class="btn sm">Add person</button></form></div>
   <div class="panel"><h2>Sign-in history</h2><table class="t"><tr><th>Time</th><th>Person</th><th>What happened</th><th>Device</th></tr>${A.logins.map(l=>`<tr><td>${T(l.at)}</td><td>${esc(l.user)}</td><td>${/NEW|wrong/.test(l.ev)?'<b style="color:var(--hold)">'+esc(l.ev)+'</b>':esc(l.ev)}</td><td>${esc(l.dev)}</td></tr>`).join('')}</table></div>`;
   const by={};A.offers.forEach(o=>{by[o.agent]=(by[o.agent]||0)+1});const un={};A.offers.forEach(o=>{un[o.unit]=(un[o.unit]||0)+1});
   const topU=Object.entries(un).sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -357,10 +365,11 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
    else if(b=t.closest('[data-no]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.no,false,'');drawAdmin();refresh()}
    else if(b=t.closest('[data-rev]')){b.disabled=true;AD=await call('revokeDevice',TOKEN,b.dataset.rev);drawAdmin()}
    else if(b=t.closest('[data-act]')){b.disabled=true;AD=await call('setUserActive',TOKEN,b.dataset.act,b.dataset.on==='1');drawAdmin()}
+   else if(b=t.closest('[data-ph]')){const v=prompt('WhatsApp number with country code (e.g. 971501234567):',b.dataset.cur||'');if(v===null)return;b.disabled=true;AD=await call('setUserPhone',TOKEN,b.dataset.ph,v);drawAdmin();alertMsg('WhatsApp number saved.')}
    else if(b=t.closest('[data-pw]')){b.disabled=true;AD=await call('resetUserPassword',TOKEN,b.dataset.pw);drawAdmin();alertMsg('Password cleared. They will choose a new one at next sign-in.')}
   }catch(x){err(x);if(b)b.disabled=false}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='addu')return;e.preventDefault();
-  try{AD=await call('addUser',TOKEN,$('au_n').value,$('au_e').value,$('au_r').value);drawAdmin();alertMsg('Added. They can sign in and choose a password.')}catch(x){err(x)}});
+  try{AD=await call('addUser',TOKEN,$('au_n').value,$('au_e').value,$('au_r').value,$('au_p').value);drawAdmin();alertMsg('Added. They can sign in and choose a password.')}catch(x){err(x)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 refresh();setInterval(()=>{if(TOKEN&&!document.hidden)refresh()},30000);
 </script>
