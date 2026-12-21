@@ -144,18 +144,20 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .pp-band .t1{font-size:34px;font-weight:700;letter-spacing:1px}.pp-band .t2{font-size:14px;color:#c8cdd8;margin-top:4px}
 .pp-band .r{text-align:end}.pp-band .r .k{font-size:13px;letter-spacing:3px;color:#c29a5b;font-weight:700}.pp-band .r .pun{font-size:30px;font-weight:700}
 #pdfpage [dir=rtl] *{letter-spacing:0!important}
-.pp-hero{height:200px;background:#ddd center/cover no-repeat}
+.pp-hero{flex-shrink:0;height:72px;background:#ddd center/cover no-repeat}
 .pp-body{padding:24px 44px 14px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
 .pp-h{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#a07a3f;font-weight:700;margin-bottom:10px}
-.pp-tbl{width:100%;border-collapse:collapse;font-size:14px}.pp-tbl td{padding:7px 0;border-bottom:1px solid #eee5d6}.pp-tbl td:last-child{text-align:end;font-weight:700}
-.pp-price{background:#f6f2ea;border-radius:14px;padding:18px 20px}
-.pp-price .big{font-size:34px;font-weight:800;margin:4px 0 2px}.pp-price .sub{font-size:13px;color:#5b6475}
-.pp-price .ln{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid #e4ddd0;margin-top:8px}
-.pp-promo{margin:0 44px 6px;background:#b3121f;color:#fff;border-radius:12px;padding:14px 18px;font-size:15px}
+.pp-tbl{width:100%;border-collapse:collapse;font-size:14px}.pp-tbl td{padding:5px 0;border-bottom:1px solid #eee5d6}.pp-tbl td:last-child{text-align:end;font-weight:700}
+.pp-price{background:#f6f2ea;border-radius:14px;padding:12px 16px}
+.pp-price .big{font-size:30px;font-weight:800;margin:4px 0 2px}.pp-price .sub{font-size:13px;color:#5b6475}
+.pp-price .ln{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-top:1px solid #e4ddd0;margin-top:8px}
+.pp-promo{margin:0 44px 6px;background:#b3121f;color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px}
 .pp-promo b{display:block;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;color:#ffd9dc}
 .pp-foot{margin:auto 44px 28px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-top:2px solid #10192b;padding-top:14px;font-size:13px;color:#5b6475}
 .pp-foot .ag b{display:block;font-size:17px;color:#10192b}.pp-foot .brand{font-size:20px;font-weight:800;color:#10192b;text-align:end}
-.pp-sch{padding:0 44px 14px}.pp-sch .pp-tbl td{padding:5px 0;font-size:13px}.pp-sch .pp-tbl tr.hd td{color:#a07a3f;font-weight:700;font-size:12px}.pp-sch .pp-tbl td:nth-child(2){text-align:center}
+.pp-to{margin-top:10px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#a07a3f;text-transform:uppercase}.pp-bk{font-size:11px;color:#5b6475;padding-top:3px}
+.pp-due{display:grid;gap:3px;margin-top:8px;background:#10192b;color:#fff;border-radius:10px;padding:9px 12px;font-size:12.5px}.pp-due>b{color:#e3c48f;font-size:11px;letter-spacing:.05em;text-transform:uppercase}.pp-mg{font-size:11px;color:#5b6475;margin-top:6px}
+.pp-sch{padding:0 44px 14px}.pp-sch .pp-tbl td{padding:3px 0;font-size:12.5px}.pp-sch .pp-tbl tr.hd td{color:#a07a3f;font-weight:700;font-size:12px}.pp-sch .pp-tbl td:nth-child(2){text-align:center}
 .pp-for{padding:0 44px;font-size:14px;color:#5b6475;margin-top:-8px}
 #v-tower .wrap{padding-top:10px}
 .t3{position:relative;height:calc(100vh - 190px);min-height:440px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d2c4a,#0a101d 70%);touch-action:none}
@@ -449,7 +451,12 @@ function wa(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبت
 🧾 الدفعات (${o.cq} ${o.cq===1?'شيك':'شيكات'}):
 ${o.sched.map(c=>`   ${c.no}) ${fmt(c.amt)} درهم · ${c.date}`).join('\n')}
 🔐 التأمين (${DEPOSIT_PCT}%): ${money2(o.dep)} درهم
+↳ الشيكات والتأمين باسم *الحبتور* (المالك وإدارة العقار)${bankLn(PAYEE.hab,true)?'\n   '+bankLn(PAYEE.hab,true):''}
+
 📄 عمولة الوكالة (${FEE_PCT}%): ${money2(o.fee)} درهم + ضريبة ${money2(o.vat)} درهم = *${money2(o.feeTotal)} درهم*
+↳ باسم *فام العقارية*${bankLn(PAYEE.fam,true)?'\n   '+bankLn(PAYEE.fam,true):''}
+
+✅ المطلوب عند التوقيع: للحبتور ${money2(Math.round((o.sched[0].amt+o.dep)*100)/100)} درهم (الشيك الأول + التأمين)، ولفام ${money2(o.feeTotal)} درهم (العمولة)
 ${o.promo?'🎁 عرض الإطلاق: شهرين إيجار مجاناً + خصم 20% على مرافق الحبتور سيتي (للمستأجرين الأوائل وحسب التوفر)\n':''}
 وحدة جديدة غير مفروشة مع موقف واحد.
 📍 الموقع: ${MAPURL}
@@ -468,7 +475,12 @@ Rent offer${o.cn?' for '+o.cn:''} · Unit ${u.u}
 🧾 Payment (${o.cq} cheque${o.cq>1?'s':''}):
 ${o.sched.map(c=>`   ${c.no}) AED ${fmt(c.amt)} · ${c.date}`).join('\n')}
 🔐 Security deposit (${DEPOSIT_PCT}%): AED ${money2(o.dep)}
+↳ Cheques and deposit payable to *Al Habtoor* (landlord & property management)${bankLn(PAYEE.hab,false)?'\n   '+bankLn(PAYEE.hab,false):''}
+
 📄 Agency fee (${FEE_PCT}%): AED ${money2(o.fee)} + VAT AED ${money2(o.vat)} = *AED ${money2(o.feeTotal)}*
+↳ Payable to *fäm Properties*${bankLn(PAYEE.fam,false)?'\n   '+bankLn(PAYEE.fam,false):''}
+
+✅ Due at signing: Al Habtoor AED ${money2(Math.round((o.sched[0].amt+o.dep)*100)/100)} (1st cheque + deposit), fäm Properties AED ${money2(o.feeTotal)} (agency fee)
 ${o.promo?'🎁 Launch offer: 2 months free rent + 20% off all Al Habtoor City facilities (early tenants, subject to availability)\n':''}
 Brand-new, unfurnished, 1 parking space.
 📍 Location: ${MAPURL}
@@ -487,8 +499,8 @@ function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;const u=cur;$('dt'
 async function imgData(url,max=1400){const b=await (await fetch(url)).blob();const bm=await createImageBitmap(b);const k=Math.min(1,max/Math.max(bm.width,bm.height));
   const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',0.82),w:c.width,h:c.height}}
 function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
-  const L=A?{off:'عرض إيجار',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
-   :{off:'RENT OFFER',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'};
+  const L=A?{off:'عرض إيجار',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',schH:'شيكات الإيجار · باسم الحبتور',due:'المطلوب عند التوقيع',first:'الشيك الأول',mgmt:'العقد والدفعات والتأمين كلها مع إدارة الحبتور مباشرة. فام العقارية بتستلم عمولة الوكالة بس.',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
+   :{off:'RENT OFFER',toH:'Payable to Al Habtoor (landlord & property management)',toF:'Payable to fäm Properties',schH:'Rent cheques · payable to Al Habtoor',due:'Due at signing',first:'1st cheque',mgmt:'The tenancy contract, rent cheques and security deposit are handled directly by Al Habtoor property management. fäm Properties receives the agency fee only.',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'};
   const money=n=>A?`${money2(n)} ${L.aed}`:`AED ${money2(n)}`;
   return `<div dir="${A?'rtl':'ltr'}" style="height:100%;display:flex;flex-direction:column;font-family:${A?'Cairo,':''}Inter,Arial,sans-serif">
   <div class="pp-band"><div><div class="t1">${L.name}</div><div class="t2">${L.loc}</div></div><div class="r"><div class="k">${L.off}</div><div class="pun">${L.unit} ${esc(u.u)}</div></div></div>
@@ -499,11 +511,17 @@ function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
    <tr><td>${L.park}</td><td>${L.one}</td></tr><tr><td>${L.cond}</td><td>${L.newu}</td></tr></table></div>
    <div><div class="pp-h">${L.yours}</div><div class="pp-price"><div class="sub">${L.annual}</div><div class="big">${money(u.r)}</div>
     <div class="ln"><span>${L.pay}</span><b>${L.ch}</b></div>
+    <div class="pp-to">${L.toH}</div>
     <div class="ln"><span>${L.dep} (${DEPOSIT_PCT}%)</span><b>${money(o.dep)}</b></div>
+    ${bankLn(PAYEE.hab,A)?`<div class="pp-bk">${esc(bankLn(PAYEE.hab,A))}</div>`:''}
+    <div class="pp-to">${L.toF}</div>
     <div class="ln"><span>${L.fee} (${FEE_PCT}%)</span><b>${money(o.fee)}</b></div>
     <div class="ln"><span>${L.vat} (${VAT_PCT}%)</span><b>${money(o.vat)}</b></div>
-    <div class="ln"><span>${L.ftot}</span><b>${money(o.feeTotal)}</b></div></div></div></div>
-  <div class="pp-sch"><div class="pp-h">${L.sch}</div><table class="pp-tbl"><tr class="hd"><td>${L.no}</td><td>${L.dt}</td><td>${L.amt}</td></tr>${o.sched.map(c=>`<tr><td>${c.no}</td><td>${esc(c.date)}</td><td>${money(c.amt)}</td></tr>`).join('')}</table></div>
+    <div class="ln"><span>${L.ftot}</span><b>${money(o.feeTotal)}</b></div>
+    ${bankLn(PAYEE.fam,A)?`<div class="pp-bk">${esc(bankLn(PAYEE.fam,A))}</div>`:''}</div></div></div>
+  <div class="pp-sch"><div class="pp-h">${L.schH}</div><table class="pp-tbl"><tr class="hd"><td>${L.no}</td><td>${L.dt}</td><td>${L.amt}</td></tr>${o.sched.map(c=>`<tr><td>${c.no}</td><td>${esc(c.date)}</td><td>${money(c.amt)}</td></tr>`).join('')}</table>
+  <div class="pp-due"><b>${L.due}</b><span>${A?PAYEE.hab.ar:PAYEE.hab.en}: ${L.first} + ${L.dep} = <b>${money(Math.round((o.sched[0].amt+o.dep)*100)/100)}</b></span><span>${A?PAYEE.fam.ar:PAYEE.fam.en}: ${L.ftot} = <b>${money(o.feeTotal)}</b></span></div>
+  <div class="pp-mg">${L.mgmt}</div></div>
   ${o.promo?`<div class="pp-promo"><b>${L.promo}</b>${L.promoT}</div>`:''}
   <div class="pp-for" style="margin-top:12px">${o.cn?`${L.pf}: <b style="color:#10192b">${esc(o.cn)}</b> · `:''}${L.date}: ${esc(o.today)} · ${L.valid}: <b style="color:#10192b">${esc(o.vs)}</b></div>
   <div class="pp-foot"><div class="ag">${L.agent}<b>${esc(ag.name||'')}</b>${ag.phone?'+'+esc(ag.phone)+' · ':''}${esc(ag.email||'')}<div style="margin-top:6px;font-size:11px">${L.note}</div></div><div class="brand">fäm<br><span style="font-size:12px;font-weight:600;color:#5b6475">Properties</span></div></div></div>`}
@@ -608,6 +626,8 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return}
   (function loop(){requestAnimationFrame(loop);if(VIEW!=='tower')return;ctl.update();ren.render(sc,cam)})();
   T3={resize,paint}}
 
+const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
+const bankLn=(p,A)=>p.iban?(A?`${p.bank} · آيبان ${p.iban}`:`${p.bank} · IBAN ${p.iban}`):'';
 const MAPURL="https://www.google.com/maps/search/?api=1&query=Al+Habtoor+Tower+Al+Habtoor+City+Dubai";
 $('lshare').onclick=()=>{const t=`*Al Habtoor Tower* · Al Habtoor City, Business Bay, Dubai\nOn the Dubai Water Canal, right on Sheikh Zayed Road. About 10 min to Dubai Mall and Downtown.\n📍 ${MAPURL}`;open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
 $('lgal').onclick=e=>{const i=e.target.closest('img');if(!i)return;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000d;z-index:99;display:grid;place-items:center;padding:12px';o.innerHTML='<img style="max-width:100%;max-height:100%;border-radius:10px">';o.firstChild.src=i.src;o.onclick=()=>o.remove();document.body.appendChild(o)};
