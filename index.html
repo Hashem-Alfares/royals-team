@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Royals Team</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#10192b">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Royals Team">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2ea;--card:#fff;--ink:#10192b;--mut:#5b6475;--line:#e4ddd0;--navy:#10192b;--gold:#c29a5b;--ok:#1f7a4d;--hold:#a8660b;--no:#9b2c2c}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1422;--card:#151f33;--ink:#eef0f4;--mut:#9aa3b5;--line:#263149;--ok:#4fc28a;--hold:#f0a83c;--no:#f07b7b}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--navy);color:#f6f2ea;padding:calc(22px + env(safe-area-inset-top)) 16px 22px}
+.top h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.2}
+.top p{margin:4px 0 0;color:#c8cdd8;font-size:14px}
+.tr{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.me{font-size:14px;color:#c8cdd8}.me button{background:none;border:1px solid #445;color:#fff;border-radius:8px;padding:4px 10px;margin-inline-start:8px;min-height:36px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.kpi{background:#1b2740;border-radius:12px;padding:8px 14px;min-width:110px}
+.kpi b{display:block;font-size:26px;color:#fff;line-height:1.2}.kpi span{font-size:13px;color:#c8cdd8}.kpi.g b{color:var(--gold)}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.frow select,.frow input{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px}
+.frow input{flex:1 1 150px}
+.chip{height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:0 14px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(max-width:600px){.filters{position:static}.frow select{flex:1 1 45%}}
+.count{font-size:14px;color:var(--mut);margin-inline-start:auto}
+main{padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.u{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.u.booked{opacity:.55}
+.uh{display:flex;justify-content:space-between;align-items:center}
+.un{font-size:24px;font-weight:700}
+.st{font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px}
+.st.available{color:var(--ok);background:#1f7a4d1f}.st.reserved{color:var(--hold);background:#a8660b22}.st.booked{color:var(--no);background:#9b2c2c1f}.st.notready{color:var(--mut);background:#5b647522}
+.meta{font-size:14px;color:var(--mut)}
+.rent{font-size:19px;font-weight:700}.rent small{font-size:13px;color:var(--mut);font-weight:400}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;padding:0 14px}
+.btn.gold{background:var(--gold);color:#10192b}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.more{display:block;margin:18px auto;width:240px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
+.lg{background:var(--card);border-radius:18px;padding:26px;width:min(380px,100%);display:grid;gap:12px}
+.lg h2{margin:0;font-size:26px}.lg p{margin:0;color:var(--mut);font-size:14px}
+.lg input{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.err{color:var(--no);font-size:14px;min-height:20px}
+.brand{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.lg #pwbox,.lg #codebox,.lg #newbox{display:grid;gap:12px}.lg [hidden]{display:none!important}
+.hint{font-size:13px!important}
+.lrow{display:flex;justify-content:space-between;gap:8px}
+.link{background:none;border:0;color:var(--gold);padding:6px 0;font-size:14px;min-height:36px}
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,96vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dh{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.dh h2{margin:0;font-size:24px}
+.x{background:none;border:0;color:#fff;font-size:28px;width:44px;height:44px}
+.db{padding:16px 18px;display:grid;gap:12px}
+.db label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+.db input,.db select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr 1fr}}
+.chk{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important}.chk input{width:22px;height:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1 1 140px}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.msg{font-size:14px;color:var(--ok);min-height:20px}
+.adm,.hold{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+.hold h3,.adm h3{margin:0;font-size:16px}
+.tabs{background:var(--navy);padding:0 16px}.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;color:#c8cdd8;padding:12px 14px;min-height:44px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}
+.tab.on{color:#fff;border-bottom-color:var(--gold)}
+.badge{background:var(--gold);color:#10192b;border-radius:10px;padding:0 7px;font-size:12px;margin-inline-start:6px}
+.view[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;overflow-x:auto}
+.panel h2{margin:0 0 10px;font-size:20px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:start;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.sm{min-height:36px;padding:0 10px;font-size:14px;border-radius:8px}
+.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.pill.pending{background:#a8660b22;color:var(--hold)}.pill.approved{background:#1f7a4d1f;color:var(--ok)}.pill.declined,.pill.expired,.pill.cancelled{background:#5b647522;color:var(--mut)}
+.on-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-inline-end:6px}
+.off-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-inline-end:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.cards div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.cards b{display:block;font-size:24px}.cards span{font-size:13px;color:var(--mut)}
+.addu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.addu input,.addu select{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+/* offer sheet (also rendered to PDF) */
+.offer{background:#fff;color:#10192b;border:1px solid #e4ddd0;border-radius:12px;overflow:hidden;font-family:Cairo,Tahoma,sans-serif}
+.oh{background:#10192b;color:#f6f2ea;padding:16px 18px}.oh b{display:block;font-size:24px}.oh span{font-size:13px;color:#c29a5b}
+.ob{padding:14px 18px}
+.offer table{width:100%;border-collapse:collapse;font-size:15px}
+.offer td{padding:7px 0;border-bottom:1px solid #eee5d6}.offer td:last-child{text-align:end;font-weight:700}
+.promo{margin-top:10px;background:#c29a5b;color:#10192b;border-radius:10px;padding:10px 12px;font-size:14px}
+.ofoot{margin-top:10px;font-size:13px;color:#5b6475}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="lg" id="lf" novalidate>
+    <div class="brand">fäm Properties · Royals Team</div>
+    <h2>Al Habtoor Tower</h2>
+    <p id="lt">Sign in with your fäm Properties email.</p>
+    <input id="le_" type="email" placeholder="name@famproperties.com" autocomplete="username" required>
+    <div id="pwbox" hidden><input id="lp" type="password" placeholder="Password" autocomplete="current-password"></div>
+    <div id="newbox" hidden>
+      <input id="nn" type="password" placeholder="Choose a password" autocomplete="new-password">
+      <input id="nn2" type="password" placeholder="Repeat the password" autocomplete="new-password">
+      <p class="hint">At least 8 characters, with letters and numbers.</p>
+    </div>
+    <div id="codebox" hidden>
+      <input id="lc" inputmode="numeric" maxlength="6" placeholder="6-digit code from your email" autocomplete="one-time-code">
+      <input id="ln" type="password" placeholder="New password" autocomplete="new-password">
+      <input id="ln2" type="password" placeholder="Repeat new password" autocomplete="new-password">
+      <p class="hint">At least 8 characters, with letters and numbers.</p>
+    </div>
+    <button class="btn gold" id="lb">Continue</button>
+    <div class="lrow"><button type="button" class="link" id="lback" hidden>Use another email</button><button type="button" class="link" id="lforgot" hidden>Forgot password?</button></div>
+    <div class="err" id="le" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header class="top"><div class="wrap">
+  <div class="tr"><div><h1>Al Habtoor Tower · Availability</h1>
+  <p>Al Habtoor City, Business Bay · exclusive leasing by fäm Properties · annual rents in AED, unfurnished</p></div>
+  <div class="me" id="me"></div></div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+<nav class="tabs" id="tabs"><div class="wrap" id="tabw"></div></nav>
+<div class="view" id="v-units">
+<div class="filters"><div class="wrap frow">
+  <input type="search" id="q" placeholder="Unit number, e.g. 2316">
+  <select id="ft"><option value="">All types</option></select>
+  <select id="fv"><option value="">All views</option></select>
+  <select id="ff"><option value="">All floors</option><option value="8-25">Floors 8–25</option><option value="26-46">Floors 26–46</option><option value="47-99">Floors 47+</option></select>
+  <select id="fr"><option value="">Any rent</option><option value="130000">Up to 130,000</option><option value="150000">Up to 150,000</option><option value="200000">Up to 200,000</option><option value="260000">Up to 260,000</option><option value="350000">Up to 350,000</option></select>
+  <button class="chip on" id="fa">Available only</button>
+  <span class="count" id="cnt"></span>
+</div></div>
+<main><div class="wrap">
+  <div class="grid" id="grid"></div>
+  <button class="btn ghost more" id="more" hidden>Show more</button>
+  <p class="empty" id="empty" hidden>No units match these filters.</p>
+</div></main>
+</div>
+<main class="view" id="v-mine" hidden><div class="wrap"><div class="panel"><h2>My hold requests</h2><div id="mine"></div></div></div></main>
+<main class="view" id="v-req" hidden><div class="wrap" id="req"></div></main>
+<main class="view" id="v-team" hidden><div class="wrap" id="team"></div></main>
+<main class="view" id="v-offers" hidden><div class="wrap" id="offers"></div></main>
+<main class="view" id="v-act" hidden><div class="wrap" id="act"></div></main>
+</div>
+
+<dialog id="dlg">
+  <div class="dh"><h2 id="dt">Unit</h2><button class="x" id="dx" aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="two">
+      <label>Client name<input id="cn" autocomplete="off"></label>
+      <label>Cheques<select id="cq"><option>1</option><option>2</option><option>4</option></select></label>
+      <label>Offer language<select id="lang"><option value="en">English</option><option value="ar">Arabic</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="cp" checked> Include launch offer (2 months free + 20% off Al Habtoor City facilities)</label>
+    <div class="offer" id="off"></div>
+    <div class="row">
+      <button class="btn gold" id="bpdf">Download PDF</button>
+      <a class="btn" id="bwa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button class="btn ghost" id="bcp">Copy text</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="hold" id="hold" hidden>
+      <h3>Request a hold for this client</h3>
+      <div class="two"><label>Hold for<select id="hh"></select></label><label style="grid-column:span 2">Note to manager<input id="hn" placeholder="e.g. client viewing on Friday"></label></div>
+      <button class="btn" id="bhold">Send hold request</button>
+    </div>
+    <div class="adm" id="adm" hidden>
+      <label>Unit status (managers only)
+        <select id="ss"><option value="available">Available</option><option value="reserved">Reserved / on hold</option><option value="booked">Rented, remove from list</option><option value="notready">Not ready yet</option></select></label>
+      <label>Note<input id="sn" placeholder="e.g. deposit received, tenant name"></label>
+      <button class="btn" id="bsave">Save status</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let UNITS=[];
+const $=i=>document.getElementById(i);
+const fmt=n=>Number(n).toLocaleString('en-US');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL={available:'Available',reserved:'Reserved',booked:'Rented',notready:'Not ready'};
+const TYPE_AR={'1BR':'غرفة وصالة','2BR':'غرفتين وصالة','3BR':'3 غرف وصالة','3BR Ultra + pool':'3 غرف ألترا مع مسبح خاص','2BR Ultra':'غرفتين ألترا','3BR Ultra':'3 غرف ألترا'};
+const TYPE_EN={'1BR':'1 Bedroom','2BR':'2 Bedrooms','3BR':'3 Bedrooms','3BR Ultra + pool':'3 Bedroom Ultra with private pool','2BR Ultra':'2 Bedroom Ultra','3BR Ultra':'3 Bedroom Ultra'};
+const VIEW_AR={'Canal and Business Bay':'القناة والخليج التجاري','Meydan':'ميدان','Sea and Canal':'البحر والقناة','City skyline (Abu Dhabi side)':'أفق المدينة (جهة أبوظبي)','Sea and Al Safa':'البحر والصفا','Business Bay and Meydan':'الخليج التجاري وميدان','City skyline (Sheikh Zayed Road side)':'أفق المدينة (جهة شارع الشيخ زايد)','Habtoor City':'الحبتور سيتي'};
+const ta=t=>TYPE_AR[t]||t, va=v=>VIEW_AR[v]||v;
+let TOKEN=null,ME=null,ST={},cur=null,shown=60;
+try{TOKEN=localStorage.getItem('aht_token')}catch(e){}
+const defSt=u=>u.f>46?'notready':'available';
+const st=u=>(ST[u.u]&&ST[u.u].s)||defSt(u);
+const admin=()=>ME&&ME.role==='admin';
+
+const API='https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9lnH5oXQdfW0KOKa031BOroIcSYLXJovUSHfEaS4zVw/exec';
+async function call(fn,...args){let r;
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})}catch(e){throw new Error('No internet connection. Please try again.')}
+  const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
+function logout(m){if(TOKEN)call('logout',TOKEN).catch(()=>{});TOKEN=null;UNITS=[];['ft','fv'].forEach(i=>$(i).length=1);try{localStorage.removeItem('aht_token')}catch(e){}$('app').hidden=true;$('login').hidden=false;setStep('email','Sign in with your fäm Properties email.');$('le').textContent=m||''}
+let HOLDS=[],PENDING=0,HOURS=[24,48,72],VIEW='units',AD=null;
+function apply(r){if(r.units&&!UNITS.length){UNITS=r.units;initFilters()}ME=r.me;ST=r.status;HOLDS=r.holds||[];PENDING=r.pending||0;HOURS=r.hours||HOURS;tabs();mine();$('me').innerHTML=`${esc(ME.name)} · ${ME.role==='admin'?'Manager':'Agent'}<button id="lo">Sign out</button>`;$('lo').onclick=()=>logout();render();if(admin()&&VIEW!=='units'&&VIEW!=='mine')loadAdmin()}
+async function refresh(){if(!TOKEN)return;try{apply(await call('getStatus',TOKEN,!UNITS.length));$('login').hidden=true;$('app').hidden=false}catch(e){if(String(e.message||e).includes('SESSION')){TOKEN=null;logout('Your session ended. Please sign in again.')}}}
+
+function device(){const u=navigator.userAgent;let d='Computer',b='Browser';
+  if(/iPhone/.test(u))d='iPhone';else if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))d='iPad';
+  else if(/Android/.test(u)){const m=u.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);d='Android'+(m&&m[1]&&m[1]!=='K'?' '+m[1].trim():'')}
+  else if(/Windows/.test(u))d='Windows computer';else if(/Mac OS X/.test(u))d='Mac';
+  if(/SamsungBrowser/.test(u))b='Samsung Internet';else if(/Edg\//.test(u))b='Edge';else if(/CriOS|Chrome\//.test(u))b='Chrome';else if(/FxiOS|Firefox/.test(u))b='Firefox';else if(/Safari/.test(u))b='Safari';
+  return d+' · '+b}
+const DEV=device();
+let STEP='email',EMAIL='';
+function setStep(st,msg){STEP=st;$('pwbox').hidden=st!=='password';$('codebox').hidden=st!=='code';$('newbox').hidden=st!=='newpw';$('le_').disabled=st!=='email';
+  $('lback').hidden=st==='email';$('lforgot').hidden=st!=='password';$('le').textContent='';
+  $('lb').textContent=st==='email'?'Continue':st==='password'?'Sign in':st==='newpw'?'Create password and sign in':'Set password and sign in';
+  if(msg)$('lt').textContent=msg;setTimeout(()=>$(st==='email'?'le_':st==='password'?'lp':st==='newpw'?'nn':'lc').focus(),50)}
+async function done(r){TOKEN=r.token;try{localStorage.setItem('aht_token',TOKEN)}catch(e){}['lp','lc','ln','ln2','nn','nn2'].forEach(i=>$(i).value='');await refresh()}
+$('lf').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$('le').textContent='';
+  try{
+    if(STEP==='email'){EMAIL=$('le_').value.trim();if(!/^\S+@\S+\.\S+$/.test(EMAIL))throw new Error('Please type your company email.');
+      const r=await call('startLogin',EMAIL);
+      setStep(r.step,r.step==='password'?`Welcome back, ${r.name.split(' ')[0]}.`:`Welcome, ${r.name.split(' ')[0]}. Choose your password to finish setting up your access.`)}
+    else if(STEP==='password'){await done(await call('login',EMAIL,$('lp').value,DEV))}
+    else if(STEP==='newpw'){if($('nn').value!==$('nn2').value)throw new Error('The two passwords do not match.');await done(await call('firstPassword',EMAIL,$('nn').value,DEV))}
+    else{if($('ln').value!==$('ln2').value)throw new Error('The two passwords do not match.');
+      await done(await call('setPassword',EMAIL,$('lc').value,$('ln').value,DEV))}
+  }catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
+$('lback').onclick=()=>{setStep('email','Sign in with your fäm Properties email.')};
+$('lforgot').onclick=async()=>{try{await call('resetPassword',EMAIL);setStep('code',`We sent a 6-digit code to ${EMAIL}. Enter it and choose a new password.`)}catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}};
+
+function initFilters(){[...new Set(UNITS.map(u=>u.t))].forEach(t=>$('ft').insertAdjacentHTML('beforeend',`<option value="${esc(t)}">${esc(TYPE_EN[t]||t)}</option>`));
+[...new Set(UNITS.map(u=>u.v))].forEach(v=>$('fv').insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`))}
+
+function kpis(){const c={available:0,reserved:0,booked:0,notready:0};UNITS.forEach(u=>c[st(u)]++);
+  $('kpis').innerHTML=`<div class="kpi g"><b>${c.available}</b><span>available now</span></div><div class="kpi"><b>${c.reserved}</b><span>reserved</span></div><div class="kpi"><b>${c.booked}</b><span>rented</span></div><div class="kpi"><b>${c.notready}</b><span>not ready yet</span></div><div class="kpi"><b>${UNITS.length}</b><span>units in total</span></div>`}
+function list(){const q=$('q').value.trim(),t=$('ft').value,v=$('fv').value,f=$('ff').value,r=+$('fr').value||0,ao=$('fa').classList.contains('on');
+  const [a,b]=f?f.split('-').map(Number):[0,999];
+  return UNITS.filter(u=>(!q||u.u.includes(q))&&(!t||u.t===t)&&(!v||u.v===v)&&u.f>=a&&u.f<=b&&(!r||u.r<=r)&&(!ao||st(u)==='available'))}
+function render(){kpis();const L=list();$('cnt').textContent=`${L.length} unit${L.length===1?'':'s'}`;$('empty').hidden=!!L.length;$('more').hidden=L.length<=shown;
+  $('grid').innerHTML=L.slice(0,shown).map(u=>{const s=st(u),can=s==='available'||s==='reserved';return `<article class="u ${s}">
+<div class="uh"><span class="un">${esc(u.u)}</span><span class="st ${s}">${LBL[s]}</span></div>
+<div class="meta">${esc(TYPE_EN[u.t]||u.t)} · floor ${u.f} · ${fmt(u.s)} sq ft</div>
+<div class="meta">${esc(u.v)} view${u.ref?' · '+esc(u.ref):''}</div>
+<div class="rent">AED ${fmt(u.r)} <small>/ year</small></div>
+<button class="btn" data-u="${esc(u.u)}" ${!can&&!admin()?'disabled':''}>${can?'Rent offer':admin()?'Manage':'Unavailable'}</button></article>`}).join('')}
+
+function od(){const u=cur,cq=+$('cq').value,lang=$('lang').value,v=new Date();v.setDate(v.getDate()+7);
+  return {u,cq,lang,promo:$('cp').checked,cn:$('cn').value.trim(),per:Math.round(u.r/cq),com:Math.round(u.r*0.05),
+    vs:v.toLocaleDateString(lang==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'})}}
+function drawOffer(){const o=od(),u=o.u,A=o.lang==='ar',off=$('off');off.dir=A?'rtl':'ltr';
+  const rows=A?[['نوع الوحدة',ta(u.t)],['الطابق والمساحة',`طابق ${u.f} · ${fmt(u.s)} قدم²`],['الإطلالة',va(u.v)],['الإيجار السنوي',`${fmt(u.r)} درهم`],['الدفع',`${o.cq} ${o.cq===1?'شيك':'شيكات'} كل واحد ${fmt(o.per)} درهم`],['عمولة الوكالة','5% + ضريبة القيمة المضافة ('+fmt(o.com)+' درهم + VAT)'],['المواقف','موقف واحد']]
+   :[['Residence',TYPE_EN[u.t]||u.t],['Floor and size',`Floor ${u.f} · ${fmt(u.s)} sq ft`],['View',u.v],['Annual rent',`AED ${fmt(u.r)}`],['Payment',`${o.cq} cheque${o.cq>1?'s':''} of AED ${fmt(o.per)}`],['Agency fee',`5% + VAT (AED ${fmt(o.com)} + VAT)`],['Parking','1 space']];
+  off.innerHTML=`<div class="oh"><b>${A?'برج الحبتور':'Al Habtoor Tower'}</b><span>${A?'عرض إيجار · وحدة '+esc(u.u):'RENT OFFER · UNIT '+esc(u.u)}</span></div><div class="ob">
+<div class="ofoot" style="margin:0 0 6px">${o.cn?(A?'مقدّم إلى: ':'Prepared for: ')+esc(o.cn)+' · ':''}${A?'صالح لغاية ':'Valid until '}${esc(o.vs)}</div>
+<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+${o.promo?`<div class="promo"><b>${A?'عرض الإطلاق:':'Launch offer:'}</b> ${A?'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.':'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.'}</div>`:''}
+<div class="ofoot">${A?'وحدة جديدة غير مفروشة. العرض خاضع لموافقة المالك.':'Brand-new and unfurnished. Offer subject to landlord approval.'}<br>${esc(ME?ME.name:'')} · fäm Properties · ${A?'الحبتور سيتي، الخليج التجاري، دبي':'Al Habtoor City, Business Bay, Dubai'}</div></div>`;
+  $('bwa').href='https://wa.me/?text='+encodeURIComponent(wa(o))}
+function wa(o){const u=o.u;if(o.lang==='ar')return `برج الحبتور، الحبتور سيتي، الخليج التجاري
+عرض إيجار${o.cn?' لـ '+o.cn:''} · وحدة ${u.u}
+
+${ta(u.t)}، طابق ${u.f}، ${fmt(u.s)} قدم²، إطلالة ${va(u.v)}
+الإيجار السنوي: ${fmt(u.r)} درهم
+الدفع: ${o.cq} ${o.cq===1?'شيك':'شيكات'}، كل واحد ${fmt(o.per)} درهم
+عمولة الوكالة: 5% + ضريبة القيمة المضافة (${fmt(o.com)} درهم + VAT)
+${o.promo?'عرض الإطلاق: شهرين إيجار مجاناً + خصم 20% على مرافق الحبتور سيتي (للمستأجرين الأوائل وحسب التوفر)\n':''}وحدة جديدة غير مفروشة، مع موقف واحد.
+العرض صالح لغاية ${o.vs}، وخاضع لموافقة المالك.
+${ME?ME.name+' · ':''}fäm Properties`;
+ return `Al Habtoor Tower, Al Habtoor City, Business Bay
+Rent offer${o.cn?' for '+o.cn:''}, unit ${u.u}
+
+${TYPE_EN[u.t]||u.t}, floor ${u.f}, ${fmt(u.s)} sq ft, ${u.v} view
+Annual rent: AED ${fmt(u.r)}
+Payment: ${o.cq} cheque${o.cq>1?'s':''} of AED ${fmt(o.per)}
+Agency fee: 5% + VAT (AED ${fmt(o.com)} + VAT)
+${o.promo?'Launch offer: 2 months free rent + 20% off all Al Habtoor City facilities (early tenants, subject to availability)\n':''}Brand-new, unfurnished, 1 parking space.
+Valid until ${o.vs}. Subject to landlord approval.
+${ME?ME.name+', ':''}fäm Properties`}
+
+function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;$('dt').textContent='Unit '+cur.u;$('msg').textContent='';
+  const sNow=st(cur);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';
+  $('adm').hidden=!admin();if(admin()){$('ss').value=st(cur);$('sn').value=(ST[cur.u]&&ST[cur.u].note)||''}drawOffer();$('dlg').showModal()}
+function logOffer(ch){const o=od();call('logOffer',TOKEN,{unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch}).catch(()=>{})}
+$('bwa').addEventListener('click',()=>logOffer('WhatsApp'));
+$('bhold').onclick=async()=>{const b=$('bhold');if(!$('cn').value.trim()){$('msg').textContent='Type the client name first.';$('cn').focus();return}
+  b.disabled=true;try{apply(await call('requestHold',TOKEN,cur.u,$('cn').value,+$('hh').value,$('hn').value));$('msg').textContent='Hold request sent. You will see the answer under My requests.'}
+  catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
+$('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled)openU(b.dataset.u)};
+$('dx').onclick=()=>$('dlg').close();
+['cn','cq','cp','lang'].forEach(i=>$(i).addEventListener('input',drawOffer));
+['q','ft','fv','ff','fr'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
+$('fa').onclick=()=>{$('fa').classList.toggle('on');shown=60;render()};
+$('more').onclick=()=>{shown+=60;render()};
+$('bcp').onclick=async()=>{try{await navigator.clipboard.writeText(wa(od()));$('msg').textContent='Copied. Paste it to the client.';logOffer('Copied text')}catch(e){$('msg').textContent='Copy was blocked. Use the WhatsApp button.'}};
+$('bpdf').onclick=async()=>{const b=$('bpdf');b.disabled=true;$('msg').textContent='Preparing the PDF…';
+  try{const c=await html2canvas($('off'),{scale:2,backgroundColor:'#ffffff'});const d=new jspdf.jsPDF({unit:'pt',format:'a4'});
+    const W=595-60,H=c.height*W/c.width;d.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',30,30,W,H);
+    d.save(`Al Habtoor Tower ${cur.u} offer.pdf`);logOffer('PDF');$('msg').textContent='PDF downloaded.'}
+  catch(e){$('msg').textContent='The PDF did not work. Use WhatsApp or Copy text.'}finally{b.disabled=false}};
+$('bsave').onclick=async()=>{const b=$('bsave');b.disabled=true;
+  try{apply(await call('setStatus',TOKEN,cur.u,$('ss').value,$('sn').value));$('msg').textContent='Saved. The whole team sees it now.'}
+  catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
+
+const T=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const ago=t=>{if(!t)return 'never';const m=Math.round((Date.now()-t)/6e4);return m<2?'online now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const err=e=>alertMsg(String(e.message||e).replace(/^Error:\s*/,''));
+function alertMsg(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#10192b;color:#fff;padding:10px 16px;border-radius:10px;z-index:99';document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function tabs(){const L=admin()?[['units','Units'],['req','Requests'+(PENDING?`<span class="badge">${PENDING}</span>`:'')],['team','Team & devices'],['offers','Offers'],['act','Activity']]:[['units','Units'],['mine','My requests'+(HOLDS.some(h=>h.state==='pending')?`<span class="badge">${HOLDS.filter(h=>h.state==='pending').length}</span>`:'')]];
+  if(!L.some(x=>x[0]===VIEW))VIEW='units';
+  $('tabw').innerHTML=L.map(([k,n])=>`<button class="tab${VIEW===k?' on':''}" data-v="${k}">${n}</button>`).join('')}
+$('tabw').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VIEW=b.dataset.v;tabs();
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(admin()&&['req','team','offers','act'].includes(VIEW))loadAdmin()};
+function mine(){$('mine').innerHTML=HOLDS.length?`<table class="t"><tr><th>Unit</th><th>Client</th><th>Requested</th><th>Status</th><th>Manager reply</th><th></th></tr>${HOLDS.map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.client)}</td><td>${T(h.at)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span>${h.state==='approved'?'<br><small>until '+T(h.expires)+'</small>':''}</td><td>${esc(h.reply||'')}</td><td>${h.state==='pending'?`<button class="btn ghost sm" data-cancel="${esc(h.id)}">Cancel</button>`:''}</td></tr>`).join('')}</table>`:'<p class="meta">No requests yet. Open a unit and use "Send hold request".</p>'}
+$('mine').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;b.disabled=true;try{apply(await call('cancelHold',TOKEN,b.dataset.cancel))}catch(x){err(x)}};
+async function loadAdmin(){try{AD=await call('adminData',TOKEN);drawAdmin()}catch(e){err(e)}}
+function drawAdmin(){if(!AD)return;const A=AD;
+  const pend=A.holds.filter(h=>h.state==='pending');
+  $('req').innerHTML=`<div class="panel"><h2>Waiting for your answer (${pend.length})</h2>${pend.length?`<table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Hold</th><th>Note</th><th>Asked</th><th></th></tr>${pend.map(h=>`<tr><td><b>${esc(h.unit)}</b></td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${esc(h.hours)} h</td><td>${esc(h.note)}</td><td>${T(h.at)}</td><td style="white-space:nowrap"><button class="btn gold sm" data-ok="${esc(h.id)}">Approve</button> <button class="btn ghost sm" data-no="${esc(h.id)}">Decline</button></td></tr>`).join('')}</table>`:'<p class="meta">Nothing waiting.</p>'}</div>
+  <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires):''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
+  const online=A.users.filter(u=>u.last&&Date.now()-u.last<5*6e4).length,dev=A.users.reduce((n,u)=>n+u.devices.length,0);
+  $('team').innerHTML=`<div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div></div>
+  <div class="panel"><h2>Team and devices</h2><table class="t"><tr><th>Name</th><th>Role</th><th>Last seen</th><th>Devices signed in</th><th>Access</th><th></th></tr>${A.users.map(u=>`<tr><td><span class="${u.last&&Date.now()-u.last<5*6e4?'on-dot':'off-dot'}"></span><b>${esc(u.name)}</b><br><small class="meta">${esc(u.email)}</small></td><td>${u.role==='admin'?'Manager':'Agent'}</td><td>${u.pw?ago(u.last):'<span class="meta">not set up yet</span>'}</td>
+   <td>${u.devices.map(d=>`<div style="margin-bottom:4px">${esc(d.dev)} <small class="meta">· since ${T(d.created)}</small> <button class="btn ghost sm" data-rev="${esc(d.id)}">Sign out</button></div>`).join('')||'<span class="meta">none</span>'}</td>
+   <td>${u.active?'On':'<b style="color:var(--no)">Off</b>'}</td><td style="white-space:nowrap">${u.role==='admin'&&u.email===''?'':`<button class="btn ghost sm" data-act="${esc(u.email)}" data-on="${u.active?0:1}">${u.active?'Turn off':'Turn on'}</button> <button class="btn ghost sm" data-pw="${esc(u.email)}">Reset password</button>`}</td></tr>`).join('')}</table>
+   <form class="addu" id="addu"><input id="au_n" placeholder="Full name"><input id="au_e" type="email" placeholder="name@famproperties.com"><select id="au_r"><option value="agent">Agent</option><option value="admin">Manager</option></select><button class="btn sm">Add person</button></form></div>
+  <div class="panel"><h2>Sign-in history</h2><table class="t"><tr><th>Time</th><th>Person</th><th>What happened</th><th>Device</th></tr>${A.logins.map(l=>`<tr><td>${T(l.at)}</td><td>${esc(l.user)}</td><td>${/NEW|wrong/.test(l.ev)?'<b style="color:var(--hold)">'+esc(l.ev)+'</b>':esc(l.ev)}</td><td>${esc(l.dev)}</td></tr>`).join('')}</table></div>`;
+  const by={};A.offers.forEach(o=>{by[o.agent]=(by[o.agent]||0)+1});const un={};A.offers.forEach(o=>{un[o.unit]=(un[o.unit]||0)+1});
+  const topU=Object.entries(un).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('offers').innerHTML=`<div class="cards"><div><b>${A.offers.length}</b><span>offers sent (latest 300)</span></div>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<div><b>${c}</b><span>${esc(n)}</span></div>`).join('')}</div>
+  ${topU.length?`<div class="panel"><h2>Most offered units</h2>${topU.map(([u,c])=>`<span class="pill approved" style="margin:3px;display:inline-block">${esc(u)} · ${c} offers</span>`).join('')}</div>`:''}
+  <div class="panel"><h2>Every offer</h2><table class="t"><tr><th>Time</th><th>Agent</th><th>Unit</th><th>Client</th><th>Rent</th><th>Cheques</th><th>Launch offer</th><th>Language</th><th>Sent by</th></tr>${A.offers.map(o=>`<tr><td>${T(o.at)}</td><td>${esc(o.agent)}</td><td>${esc(o.unit)}</td><td>${esc(o.client)}</td><td>${o.rent?fmt(o.rent):''}</td><td>${esc(o.cq)}</td><td>${esc(o.promo)}</td><td>${esc(o.lang)}</td><td>${esc(o.ch)}</td></tr>`).join('')}</table></div>`;
+  $('act').innerHTML=`<div class="panel"><h2>Everything that happened</h2><table class="t"><tr><th>Time</th><th>Person</th><th>Action</th><th>Unit</th><th>Details</th></tr>${A.log.map(l=>`<tr><td>${T(l.at)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.unit)}</td><td>${esc([l.status,l.note].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table></div>`}
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;let b;
+  try{
+   if(b=t.closest('[data-ok]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.ok,true,'');drawAdmin();refresh()}
+   else if(b=t.closest('[data-no]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.no,false,'');drawAdmin();refresh()}
+   else if(b=t.closest('[data-rev]')){b.disabled=true;AD=await call('revokeDevice',TOKEN,b.dataset.rev);drawAdmin()}
+   else if(b=t.closest('[data-act]')){b.disabled=true;AD=await call('setUserActive',TOKEN,b.dataset.act,b.dataset.on==='1');drawAdmin()}
+   else if(b=t.closest('[data-pw]')){b.disabled=true;AD=await call('resetUserPassword',TOKEN,b.dataset.pw);drawAdmin();alertMsg('Password cleared. They will choose a new one at next sign-in.')}
+  }catch(x){err(x);if(b)b.disabled=false}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='addu')return;e.preventDefault();
+  try{AD=await call('addUser',TOKEN,$('au_n').value,$('au_e').value,$('au_r').value);drawAdmin();alertMsg('Added. They can sign in and choose a password.')}catch(x){err(x)}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+refresh();setInterval(()=>{if(TOKEN&&!document.hidden)refresh()},30000);
+</script>
+</body>
+</html>
