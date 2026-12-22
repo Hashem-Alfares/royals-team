@@ -193,7 +193,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .clc .due{color:var(--hold);font-weight:700;font-size:12px}.clc .own{color:var(--mut);font-size:12px}
 @media(max-width:520px){.clr{grid-template-columns:1fr}}
 .nbar{background:#1b2740;color:#fff;font-size:13.5px}.nbar .wrap{display:flex;gap:10px;align-items:center;padding:9px 16px}.nbar span{flex:1}.nbar .nx{background:none;border:0;color:#9aa3b5;font-size:16px;cursor:pointer}
-.t3tools{position:absolute;right:10px;top:58px;z-index:2;display:grid;gap:6px}.t3tools button{border:1px solid #ffffff33;background:#0b1222cc;color:#fff;border-radius:12px;padding:8px 10px;font:600 12.5px/1 inherit;text-align:left;backdrop-filter:blur(6px)}.t3tools button.on{background:#c29a5b;color:#10192b;border-color:#c29a5b}
+.t3tools{position:absolute;right:10px;top:58px;z-index:2;display:grid;gap:6px;max-height:calc(100% - 68px);overflow-y:auto;scrollbar-width:none}.t3tools button{border:1px solid #ffffff33;background:#0b1222cc;color:#fff;border-radius:12px;padding:7px 10px;font:600 14px/1.25 Inter,system-ui,sans-serif;text-align:left;backdrop-filter:blur(6px)}.t3tools button.on{background:#c29a5b;color:#10192b;border-color:#c29a5b}
 .t3.sunmode .t3leg{display:none}
 .t3sun{position:absolute;left:12px;bottom:12px;z-index:3;background:#0b1222d9;color:#fff;border-radius:14px;padding:8px 12px;display:grid;gap:4px;width:min(340px,72%);font-size:12px}.t3sun input{width:100%}.t3sun small{color:#c9d1df}
 .t3info{position:absolute;left:12px;top:58px;z-index:3;background:#fff;color:#10192b;border-radius:12px;padding:10px 12px;font-size:13px;max-width:240px;box-shadow:0 8px 24px #0006}.t3info b{display:block;font-size:15px;margin-bottom:2px}
@@ -208,7 +208,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .t3x-exit{position:absolute;right:14px;top:14px;z-index:5;border:0;background:#0b1222aa;color:#fff;border-radius:10px;padding:8px 12px;font:600 12px inherit;display:none}.t3.present .t3x-exit{display:block}
 .mk{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden}.mk th,.mk td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}.mk th:first-child,.mk td:first-child{text-align:left}.mk th{font-size:11.5px;color:var(--mut)}.mk td b{color:var(--ink)}
 .heatbar{height:10px;border-radius:6px;background:linear-gradient(90deg,hsl(216,75%,50%),hsl(108,75%,50%),hsl(54,85%,52%),hsl(0,80%,52%));margin:4px 0}
-@media(max-width:640px){.t3tools{top:auto;bottom:10px;left:10px;right:10px;display:flex;overflow-x:auto;scrollbar-width:none;gap:6px}.t3tools button{flex:0 0 auto;padding:8px 10px;font-size:12px}
+@media(max-width:640px){.t3tools{top:auto;bottom:10px;left:10px;right:10px;display:flex;max-height:none;overflow-y:visible;overflow-x:auto;scrollbar-width:none;gap:6px}.t3tools button{flex:0 0 auto;padding:11px 11px;font-size:12.5px}
 .t3leg{bottom:58px;font-size:11px;padding:6px 8px}.t3hint{display:none}.t3sun{bottom:58px;left:10px;right:10px;width:auto}.t3info{max-width:62%}}
 .t3:has(#t3s:not([hidden])) .t3leg{display:none}
 </style>
