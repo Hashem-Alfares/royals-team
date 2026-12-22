@@ -63,6 +63,12 @@ main{padding:14px 16px}
 .lg #pwbox,.lg #codebox,.lg #newbox,.lg #otpbox{display:grid;gap:12px}.lg [hidden]{display:none!important}
 .hint{font-size:13px!important}
 .lrow{display:flex;justify-content:space-between;gap:8px}
+/* maintenance */
+#maint{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
+.mtc{text-align:center;justify-items:center;padding:34px 26px;gap:14px}.mtc p{font-size:15px;line-height:1.5;max-width:300px}.mti{width:66px;height:66px;animation:mspin 16s linear infinite}@keyframes mspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mti{animation:none}}
+.mbar{background:#8a5a14;color:#fff;font-size:13.5px}.mbar .wrap{display:flex;gap:10px;align-items:center;padding:9px 16px}.mbar span{flex:1}
+html.guest #maint,html.guest .mbar{display:none!important}
 .link{background:none;border:0;color:var(--gold);padding:6px 0;font-size:14px;min-height:36px}
 /* dialog */
 dialog{border:0;border-radius:16px;padding:0;width:min(640px,96vw);background:var(--card);color:var(--ink)}
@@ -262,6 +268,16 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
   </form>
 </section>
 
+<section id="maint" hidden>
+  <div class="lg mtc">
+    <div class="brand">fäm Properties · Royals Team</div>
+    <svg class="mti" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#c29a5b"><circle cx="32" cy="32" r="21" stroke-width="8" stroke-dasharray="8.25 8.25"/><circle cx="32" cy="32" r="15" stroke-width="5"/><circle cx="32" cy="32" r="5" stroke-width="4"/></g></svg>
+    <h2>Under maintenance</h2>
+    <p id="mtxt">The site is under maintenance by Hashem. Please check back later.</p>
+    <button type="button" class="link" id="mgo">Manager sign-in</button>
+  </div>
+</section>
+
 <div id="app" hidden>
 <header class="top"><div class="wrap">
   <div class="tr"><div><h1>Al Habtoor Tower · Availability</h1>
@@ -270,6 +286,7 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="tabs" id="tabs"><div class="wrap" id="tabw"></div></nav>
+<div class="mbar" id="mbar" hidden><div class="wrap"><span>🛠 Maintenance mode is ON: every agent is signed out and sees the maintenance page. Only you can use the app.</span><button class="btn gold sm" data-mt="0">Reopen to the team</button></div></div>
 <div class="nbar" id="nbar" hidden><div class="wrap"><span id="ntxt">Turn on notifications to get your daily follow-ups and hold answers on this phone.</span><button class="btn gold sm" id="non">Turn on</button><button class="nx" id="nx" aria-label="Close">✕</button></div></div>
 <div class="view" id="v-units">
 <div class="filters"><div class="wrap frow">
@@ -417,7 +434,7 @@ const TYPE_AR={'1BR':'غرفة وصالة','2BR':'غرفتين وصالة','3BR'
 const TYPE_EN={'1BR':'1 Bedroom','2BR':'2 Bedrooms','3BR':'3 Bedrooms','3BR Ultra + pool':'3 Bedroom Ultra with private pool','2BR Ultra':'2 Bedroom Ultra','3BR Ultra':'3 Bedroom Ultra'};
 const VIEW_AR={'Canal and Business Bay':'القناة والخليج التجاري','Meydan':'ميدان','Sea and Canal':'البحر والقناة','City skyline (Abu Dhabi side)':'أفق المدينة (جهة أبوظبي)','Sea and Al Safa':'البحر والصفا','Business Bay and Meydan':'الخليج التجاري وميدان','City skyline (Sheikh Zayed Road side)':'أفق المدينة (جهة شارع الشيخ زايد)','Habtoor City':'الحبتور سيتي'};
 const ta=t=>TYPE_AR[t]||t, va=v=>VIEW_AR[v]||v;
-let TOKEN=null,ME=null,ST={},cur=null,shown=60;
+let TOKEN=null,ME=null,ST={},cur=null,shown=60,MAINT=false,MGR=false;
 try{TOKEN=localStorage.getItem('aht_token')}catch(e){}
 const GID=(()=>{try{const o=new URLSearchParams(location.search).get('o')||'';return /^[0-9a-f]{14}$/.test(o)?o:''}catch(e){return ''}})();let GUEST=null;const AGN=()=>(GUEST&&GUEST.d.agent&&GUEST.d.agent.name)||(ME&&ME.name)||'';
 const defSt=u=>u.f>46?'notready':'available';
@@ -428,10 +445,13 @@ const API='https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9ln
 async function call(fn,...args){let r;
   try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})}catch(e){throw new Error('No internet connection. Please try again.')}
   const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
-function logout(m){if(TOKEN)call('logout',TOKEN).catch(()=>{});TOKEN=null;UNITS=[];['ft','fv'].forEach(i=>$(i).length=1);try{localStorage.removeItem('aht_token')}catch(e){}$('app').hidden=true;$('login').hidden=false;setStep('email','Sign in with your fäm Properties email.');$('le').textContent=m||''}
+function logout(m){if(TOKEN)call('logout',TOKEN).catch(()=>{});TOKEN=null;UNITS=[];['ft','fv'].forEach(i=>$(i).length=1);try{localStorage.removeItem('aht_token')}catch(e){}$('app').hidden=true;$('login').hidden=false;setStep('email','Sign in with your fäm Properties email.');$('le').textContent=m||'';MGR=false;maintShow();maintCheck()}
+// maintenance mode (set by the manager): everyone else sees one page; the manager can still sign in
+function maintShow(){if(GID)return;const on=MAINT&&!TOKEN&&!MGR;$('maint').hidden=!on;if(on){$('login').hidden=true;$('app').hidden=true}else if(!TOKEN)$('login').hidden=false}
+async function maintCheck(){if(GID)return;try{const q=await call('appState');MAINT=!!(q&&q.maint);if(q&&q.msg)$('mtxt').textContent=q.msg;try{localStorage.setItem('aht_maint',MAINT?'1':'0')}catch(e){}}catch(e){}maintShow()}
 let HOLDS=[],PENDING=0,HOURS=[24,48,72],VIEW='units',AD=null;
 let HASHDONE=false;
-function apply(r){if(r.units&&!UNITS.length){UNITS=r.units;initFilters()}ME=r.me;ST=r.status;HOLDS=r.holds||[];PENDING=r.pending||0;HOURS=r.hours||HOURS;if(!HASHDONE){HASHDONE=true;const h=location.hash.slice(1);if(['clients','req','mine','tower','loc'].includes(h)){VIEW=h;setTimeout(()=>{tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(VIEW==='clients')loadClients();if(VIEW==='tower')tower3d();else if(window.stopMusic3D)stopMusic3D();history.replaceState(null,'',location.pathname)},0)}}tabs();mine();setTimeout(nbar,500);$('me').innerHTML=`${esc(ME.name)} · ${ME.role==='admin'?'Manager':'Agent'}<button id="lo">Sign out</button>`;$('lo').onclick=()=>logout();render();if(admin()&&VIEW!=='units'&&VIEW!=='mine')loadAdmin()}
+function apply(r){if(r.units&&!UNITS.length){UNITS=r.units;initFilters()}ME=r.me;ST=r.status;MAINT=!!r.maint;$('mbar').hidden=!(MAINT&&ME&&ME.role==='admin');$('maint').hidden=true;HOLDS=r.holds||[];PENDING=r.pending||0;HOURS=r.hours||HOURS;if(!HASHDONE){HASHDONE=true;const h=location.hash.slice(1);if(['clients','req','mine','tower','loc'].includes(h)){VIEW=h;setTimeout(()=>{tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);if(VIEW==='clients')loadClients();if(VIEW==='tower')tower3d();else if(window.stopMusic3D)stopMusic3D();history.replaceState(null,'',location.pathname)},0)}}tabs();mine();setTimeout(nbar,500);$('me').innerHTML=`${esc(ME.name)} · ${ME.role==='admin'?'Manager':'Agent'}<button id="lo">Sign out</button>`;$('lo').onclick=()=>logout();render();if(admin()&&VIEW!=='units'&&VIEW!=='mine')loadAdmin()}
 async function refresh(){if(!TOKEN)return;try{apply(await call('getStatus',TOKEN,!UNITS.length));$('login').hidden=true;$('app').hidden=false}catch(e){if(String(e.message||e).includes('SESSION')){TOKEN=null;logout('Your session ended. Please sign in again.')}}}
 
 function device(){const u=navigator.userAgent;let d='Computer',b='Browser';
@@ -459,7 +479,8 @@ $('lf').onsubmit=async e=>{e.preventDefault();const b=$('lb');b.disabled=true;$(
     else if(STEP==='newpw'){if($('nn').value!==$('nn2').value)throw new Error('The two passwords do not match.');await done(await call('firstPassword',EMAIL,$('nn').value,DEV,DID))}
     else{if($('ln').value!==$('ln2').value)throw new Error('The two passwords do not match.');
       await done(await call('setPassword',EMAIL,$('lc').value,$('ln').value,DEV,DID))}
-  }catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
+  }catch(err){const m=String(err.message||err).replace(/^Error:\s*/,'');$('le').textContent=m;if(/under maintenance/i.test(m)){MAINT=true;MGR=false;$('mtxt').textContent=m;setStep('email','Sign in with your fäm Properties email.');maintShow()}}finally{b.disabled=false}};
+$('mgo').onclick=()=>{MGR=true;maintShow();setStep('email','Manager sign-in.')};
 $('lomail').onclick=async()=>{try{await call('otpByEmail',CH);$('le').style.color='var(--ok)';$('le').textContent='Sent to your email. Check your inbox.';setTimeout(()=>$('le').style.color='',4000)}catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}};
 $('lback').onclick=()=>{setStep('email','Sign in with your fäm Properties email.')};
 $('lforgot').onclick=async()=>{try{await call('resetPassword',EMAIL);setStep('code',`We sent a 6-digit code to ${EMAIL}. Enter it and choose a new password.`)}catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}};
@@ -1911,7 +1932,7 @@ function drawAdmin(){if(!AD)return;const A=AD;
   $('req').innerHTML=`<div class="panel"><h2>Waiting for your answer (${pend.length})</h2>${pend.length?`<table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Deposit</th><th>Hold</th><th>Note</th><th>Asked</th><th></th></tr>${pend.map(h=>`<tr><td><b>${esc(h.unit)}</b></td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${h.da?'AED '+money2(h.da)+'<br><small>'+esc(h.dm)+'</small>':'—'}${h.proof?` <button class="btn ghost sm" data-pf="${esc(h.id)}">View proof</button>`:''}</td><td>${esc(h.hours)} h</td><td>${esc(h.note)}</td><td>${T(h.at)}</td><td style="white-space:nowrap"><button class="btn gold sm" data-ok="${esc(h.id)}">Approve</button> <button class="btn ghost sm" data-no="${esc(h.id)}">Decline</button></td></tr>`).join('')}</table>`:'<p class="meta">Nothing waiting.</p>'}</div>
   <div class="panel"><h2>All requests</h2><table class="t"><tr><th>Unit</th><th>Agent</th><th>Client</th><th>Deposit</th><th>Status</th><th>Handled by</th><th>Hold ends</th><th>Asked</th></tr>${A.holds.filter(h=>h.state!=='pending').map(h=>`<tr><td>${esc(h.unit)}</td><td>${esc(h.agent)}</td><td>${esc(h.client)}</td><td>${h.da?'AED '+money2(h.da)+' · '+esc(h.dm):'—'}${h.proof?` <button class="btn ghost sm" data-pf="${esc(h.id)}">Proof</button>`:''}</td><td><span class="pill ${esc(h.state)}">${esc(h.state)}</span></td><td>${esc(h.by||'')}</td><td>${h.state==='approved'?T(h.expires)+` <button class="btn gold sm" data-rel="${esc(h.unit)}">Release</button>`:''}</td><td>${T(h.at)}</td></tr>`).join('')}</table></div>`;
   const online=A.users.filter(u=>u.last&&Date.now()-u.last<5*6e4).length,dev=A.users.reduce((n,u)=>n+u.devices.length,0);
-  $('team').innerHTML=`<div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div><div><b style="color:${A.relay&&Date.now()-A.relay<120000?'var(--ok)':'var(--no)'}">${A.relay&&Date.now()-A.relay<120000?'On':'Off'}</b><span>WhatsApp code sender</span></div></div>
+  $('team').innerHTML=`<div class="panel"><h2>Maintenance mode: ${MAINT?'<span style="color:var(--hold)">ON</span>':'off'}</h2><p class="meta" style="margin:0 0 10px">${MAINT?'Every agent is signed out and sees "The site is under maintenance by Hashem". Only you can use the app. Client offer links stay open.':'The team can sign in as usual. Locking the app signs every agent out at once and shows them a maintenance page.'}</p><button class="btn ${MAINT?'gold':'ghost'} sm" data-mt="${MAINT?0:1}">${MAINT?'Reopen the app to the team':'Lock the app for maintenance'}</button></div><div class="cards"><div><b>${A.users.length}</b><span>people with access</span></div><div><b>${online}</b><span>online now</span></div><div><b>${dev}</b><span>signed-in devices</span></div><div><b>${A.users.filter(u=>!u.pw&&u.active).length}</b><span>not set up yet</span></div><div><b style="color:${A.relay&&Date.now()-A.relay<120000?'var(--ok)':'var(--no)'}">${A.relay&&Date.now()-A.relay<120000?'On':'Off'}</b><span>WhatsApp code sender</span></div></div>
   <div class="panel"><h2>Team and devices</h2><table class="t"><tr><th>Name</th><th>Role</th><th>Last seen</th><th>Devices signed in</th><th>Access</th><th></th></tr>${A.users.map(u=>`<tr><td><span class="${u.last&&Date.now()-u.last<5*6e4?'on-dot':'off-dot'}"></span><b>${esc(u.name)}</b><br><small class="meta">${esc(u.email)}</small><br><small class="meta">WhatsApp: ${u.phone?'+'+esc(u.phone):'<b style="color:var(--no)">missing</b>'}</small></td><td>${u.role==='admin'?'Manager':'Agent'}</td><td>${u.pw?ago(u.last):'<span class="meta">not set up yet</span>'}</td>
    <td>${u.devices.map(d=>`<div style="margin-bottom:4px">${esc(d.dev)} <small class="meta">· since ${T(d.created)}</small> <button class="btn ghost sm" data-rev="${esc(d.id)}">Sign out</button></div>`).join('')||'<span class="meta">none</span>'}</td>
    <td>${u.active?'On':'<b style="color:var(--no)">Off</b>'}</td><td style="white-space:nowrap">${u.role==='admin'&&u.email===''?'':`<button class="btn ${u.active?'ghost':'gold'} sm" data-act="${esc(u.email)}" data-on="${u.active?0:1}">${u.active?'Turn off access':'Turn access on'}</button> <button class="btn ghost sm" data-out="${esc(u.email)}">Sign out everywhere</button> <button class="btn ghost sm" data-pw="${esc(u.email)}">Reset password</button> <button class="btn ghost sm" data-ph="${esc(u.email)}" data-cur="${esc(u.phone)}">WhatsApp number</button>`}</td></tr>`).join('')}</table>
@@ -1925,7 +1946,8 @@ function drawAdmin(){if(!AD)return;const A=AD;
   $('act').innerHTML=`<div class="panel"><h2>Everything that happened</h2><table class="t"><tr><th>Time</th><th>Person</th><th>Action</th><th>Unit</th><th>Details</th></tr>${A.log.map(l=>`<tr><td>${T(l.at)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.unit)}</td><td>${esc([l.status,l.note].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table></div>`}
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;let b;
   try{
-   if(b=t.closest('[data-ok]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.ok,true,'');drawAdmin();refresh()}
+   if(b=t.closest('[data-mt]')){const on=b.dataset.mt==='1';if(!confirm(on?'Lock the app for maintenance?\n\nEvery agent is signed out now and sees: "The site is under maintenance by Hashem." Only you keep access.':'Reopen the app to the whole team?'))return;b.disabled=true;const r=await call('setMaintenance',TOKEN,on);b.disabled=false;MAINT=!!r.maint;$('mbar').hidden=!MAINT;if(AD)drawAdmin();alertMsg(on?'Maintenance is on. '+r.signedOut+' device(s) signed out.':'The app is open to the team again.')}
+   else if(b=t.closest('[data-ok]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.ok,true,'');drawAdmin();refresh()}
    else if(b=t.closest('[data-no]')){b.disabled=true;AD=await call('decideHold',TOKEN,b.dataset.no,false,'');drawAdmin();refresh()}
    else if(b=t.closest('[data-pf]')){b.disabled=true;const w=await call('adminProof',TOKEN,b.dataset.pf);b.disabled=false;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000c;z-index:99;display:grid;place-items:center;padding:16px';o.innerHTML='<img style="max-width:100%;max-height:100%;border-radius:10px">';o.firstChild.src=w;o.onclick=()=>o.remove();document.body.appendChild(o)}
    else if(b=t.closest('[data-rel]')){if(!confirm('Release the hold on unit '+b.dataset.rel+'?'))return;b.disabled=true;apply(await call('releaseHold',TOKEN,b.dataset.rel,''));loadAdmin();alertMsg('Hold released.')}
@@ -1952,7 +1974,7 @@ function guestUI(){const G=GUEST,A=G.A,u=G.u,box=$('t3'),ag=G.d.agent||{},ph=Str
   const go=document.createElement('div');go.className='gstart';go.dir=A?'rtl':'ltr';
   go.innerHTML=`<div><small>fäm Properties · Royals Team</small><h2>AL HABTOOR TOWER</h2><p>${A?'جولة إلى بيتك · وحدة '+esc(u.u):'A tour to your home · Unit '+esc(u.u)}</p><button>▶ ${A?'ابدأ الجولة':'Start the tour'}</button><a>${A?'أو تجوّل بحرية':'or explore freely'}</a></div>`;box.appendChild(go);
   go.querySelector('button').onclick=()=>{go.remove();T3.startTour()};go.querySelector('a').onclick=()=>go.remove()}
-if(GID)guestBoot();else refresh();setInterval(()=>{if(TOKEN&&!GID&&!document.hidden)refresh()},30000);
+if(GID)guestBoot();else{try{MAINT=localStorage.getItem('aht_maint')==='1'}catch(e){}maintShow();refresh();maintCheck()}setInterval(()=>{if(GID||document.hidden)return;if(TOKEN)refresh();else if(MAINT&&!MGR)maintCheck()},30000);
 </script>
 </body>
 </html>
