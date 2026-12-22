@@ -270,7 +270,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 <main class="view" id="v-tower" hidden><div class="wrap"><div class="t3" id="t3"><div class="t3load" id="t3l">Loading the 3D tower…</div>
 <div class="t3bar" id="t3f"><button data-t="all" class="on">All</button><button data-t="1BR">1 Bed</button><button data-t="2BR">2 Bed</button><button data-t="3BR">3 Bed</button><button data-t="avail">Available only</button><button data-t="hp">💲 Price / sq ft</button><button data-t="hd">🔥 Demand</button><button data-t="ctx" class="on">Surroundings</button></div>
 <div class="t3leg" id="t3lg"><span><i style="background:#2ecc8a"></i>Available</span><span><i style="background:#f0a83c"></i>Reserved / on hold</span><span><i style="background:#7d8aa5"></i>Not ready yet</span></div>
-<div class="t3tools" id="t3x"><button data-x="day">☀️ Day</button><button data-x="sat">🛰️ Satellite</button><button data-x="top">⬇️ Top view</button><button data-x="sun">🌅 Sun</button><button data-x="real">🏢 Real look</button><button data-x="tour">🎬 Tour</button><button data-x="music">🎵 Music</button><button data-x="present">⛶ Present</button></div>
+<div class="t3tools" id="t3x"><button data-x="day">☀️ Day</button><button data-x="sat">🛰️ Satellite</button><button data-x="top">⬇️ Top view</button><button data-x="access">🚗 Access</button><button data-x="sun">🌅 Sun</button><button data-x="real">🏢 Real look</button><button data-x="tour">🎬 Tour</button><button data-x="music">🎵 Music</button><button data-x="present">⛶ Present</button></div>
 <div class="t3sun" id="t3s" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="t3st">Sun at 17:30</b><button id="t3sp" class="t3play">▶ Play the day</button></div><input type="range" id="t3sr" min="5" max="20" step="0.05" value="17.5"><div class="t3rs"><span id="t3sun1">🌅 Sunrise</span><span id="t3sun2">🌇 Sunset</span></div><small id="t3sd"></small></div>
 <div class="t3fade" id="t3k"></div><div class="t3info" id="t3i" hidden></div>
 <div class="t3view" id="t3v" hidden><span id="t3vt"></span><button id="t3vb">Back to the tower</button></div>
@@ -636,7 +636,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const MAPBTN=()=>{ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}};MAPBTN();
   Object.assign(ctl,{screenSpacePanning:false,dampingFactor:.09,panSpeed:1.1,zoomSpeed:1.15,rotateSpeed:.6});cam.position.set(-650,520,1250);
   ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.45;ctl.minDistance=120;ctl.maxDistance=7000;ctl.maxPolarAngle=Math.PI*.49;
-  ren.domElement.addEventListener('pointerdown',()=>{ctl.autoRotate=false;FLY=null;if(TOUR)stopTour()});
+  ren.domElement.addEventListener('pointerdown',()=>{ctl.autoRotate=false;FLY=null;if(SUN&&SUNCAM){SUNCAM=false;ctl.target.set(0,170,0)}if(TOUR)stopTour()});
   const hemi=new THREE.HemisphereLight(0xdfe8ff,0x1a2238,.85);sc.add(hemi);const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-400,900,300);sc.add(dl);sc.add(dl.target);
   dl.shadow.mapSize.set(MOB?2048:4096,MOB?2048:4096);Object.assign(dl.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:10,far:9000});dl.shadow.bias=-.0008;dl.shadow.normalBias=2.2;
   // ---- sky dome (colour follows the sun) ----
@@ -819,6 +819,9 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
       const bx=(cx,cz,w,d,h0,h1,mat)=>{const ge=new THREE.BoxGeometry(w,h1-h0,d),uv=ge.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/16,uv.getY(i)*(h1-h0)/16);const m=new THREE.Mesh(ge,mat);m.position.set(cx,(h0+h1)/2,cz);m.rotation.y=rot;m.castShadow=m.receiveShadow=true;SG.add(m)};
       bx(-92,62,30,30,26,218,mG);bx(-92,62,24,24,218,230,mC);bx(-120,112,30,30,26,198,mG);bx(-120,112,24,24,198,208,mC);
       [[70,82],[134,146],[184,194]].forEach(([a,b])=>bx(-106,87,30,13,a,b,mG));CTX.add(SG)}
+    // the two footbridges over the canal beside Al Habtoor City (stairs and lifts at each end)
+    {const mB=new THREE.MeshLambertMaterial({color:0xe6e9ee});[[96,-275,266,-479],[48,-337,184,-494]].forEach(([x0,z0,x1,z1])=>{const L=Math.hypot(x1-x0,z1-z0),d=new THREE.Mesh(new THREE.BoxGeometry(L,1.4,5),mB);d.position.set((x0+x1)/2,9.5,(z0+z1)/2);d.rotation.y=-Math.atan2(z1-z0,x1-x0);d.castShadow=true;CTX.add(d);
+      [[x0,z0],[x1,z1]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.BoxGeometry(5,12,5),mB);t.position.set(x,6,z);t.castShadow=true;CTX.add(t)})})}
     // trees along the boulevard, in the gardens and around the blocks
     {const P=[];for(let x=600;x<=1160;x+=40){P.push([x,541],[x+20,574])}for(let y=250;y<=500;y+=36)P.push([578,y],[1150,y+10]);
       [[352,262],[395,300],[450,250],[505,235],[380,400],[430,455],[500,470],[340,480],[465,340],[520,390],[560,300],[560,440]].forEach(p=>P.push(p));
@@ -834,7 +837,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  fetch('area/ctx.json?v=26').then(r=>r.json()).then(D=>{GEO=D.G;SEAP=D.SEA;loadMapGround();
+  fetch('area/ctx.json?v=28').then(r=>r.json()).then(D=>{GEO=D.G;SEAP=D.SEA;loadMapGround();
     flat('sea',[D.SEA],0x17496e,.6);flat('water',D.W,0x1f6aa0,2.2);flat('park',D.K,0x1f4a35,1.4);
     ribbon('water',D.R.filter(r=>r[0]===3).map(r=>[70,r.slice(1)]),0x1f6aa0,2.2);
     ribbon('road',D.R.filter(r=>r[0]<3).map(r=>[[26,18,12][r[0]],r.slice(1)]),0x46557a,3);
@@ -864,7 +867,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     label('Al Habtoor Tower',0,TOP*FH+45,0,true);applyMode();
   }).catch(()=>{});
   // ---- modes ----
-  let DAY=false,SAT=false,TOPV=false,SUN=false,HOUR=null,NK=0,SUNSET=false,FLY=null,SEAP=null;const SATG=new THREE.Group();SATG.visible=false;sc.add(SATG);let satLoaded=false;
+  let DAY=false,SAT=false,TOPV=false,SUN=false,HOUR=null,NK=0,SUNSET=false,FLY=null,SEAP=null,SUNCAM=false,ACC_ON=false,ACCK=null;const SATG=new THREE.Group();SATG.visible=false;sc.add(SATG);let satLoaded=false;
   // ---- the ground as a real, complete street map: drawn once from open map data into three sheets (the whole city, the district, around the tower) ----
   const MAPG=new THREE.Group();MAPG.visible=false;sc.add(MAPG);let mapOK=false,mapBusy=false;
   async function loadMapGround(){if(mapOK||mapBusy||!GEO)return;mapBusy=true;let map,div;
@@ -907,7 +910,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     ren.shadowMap.enabled=DAY;dl.castShadow=DAY;[BM.low,BM.tall,g0,facade].forEach(m=>m&&(m.material.needsUpdate=true));Object.values(FLAT).flat().forEach(m=>m.material.needsUpdate=true);SATG.children.forEach(m=>m.material.needsUpdate=true);
     facade.material.emissiveMap=T_LIT;facade.material.emissive.setHex(0xffe2b0);facade.material.emissiveIntensity=DAY?0:.8;facade.material.needsUpdate=true;
     setSun(SUN?+$('t3sr').value:15.5,true);
-    [...$('t3x').children].forEach(b=>b.classList.toggle('on',{day:DAY,sat:SAT,top:TOPV,sun:SUN,real:REAL,tour:!!TOUR,present:PRES,music:MUSIC_ON}[b.dataset.x]===true));$('t3x').querySelector('[data-x=day]').textContent=DAY?'🌙 Night':'☀️ Day'}
+    [...$('t3x').children].forEach(b=>b.classList.toggle('on',{day:DAY,sat:SAT,top:TOPV,sun:SUN,real:REAL,tour:!!TOUR,present:PRES,music:MUSIC_ON,access:ACC_ON}[b.dataset.x]===true));$('t3x').querySelector('[data-x=day]').textContent=DAY?'🌙 Night':'☀️ Day'}
   // ---- the sun: real position for today in Dubai ----
   const defHour=()=>{const n=new Date(),h=(n.getUTCHours()+4+n.getUTCMinutes()/60)%24;return h<riseSet[0]-.3||h>riseSet[1]+.3?riseSet[1]-1:h};
   function sunAt(h){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(doy-1+(h-12)/24);
@@ -936,13 +939,13 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const arc=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),300,24,8,false),new THREE.MeshBasicMaterial({color:0xffc04d,fog:false,transparent:true,opacity:.9}));PATH.add(arc);
     // ground line under the arc so the direction reads clearly
     const gp=pts.map(v=>new THREE.Vector3(v.x,2,v.z));PATH.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(gp),new THREE.LineDashedMaterial({color:0xffc04d,dashSize:160,gapSize:110,transparent:true,opacity:.7})));PATH.children[1].computeLineDistances();
-    const dot=new THREE.SphereGeometry(70,16,10),dm=new THREE.MeshBasicMaterial({color:0xffe6a8,fog:false});
+    const dot=new THREE.SphereGeometry(40,16,10),dm=new THREE.MeshBasicMaterial({color:0xffe6a8,fog:false});
     // the moving sun on the arc, with a glow, and its ray down to the tower
     const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d'),gr=gx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,236,170,1)');gr.addColorStop(.25,'rgba(255,205,90,.85)');gr.addColorStop(1,'rgba(255,170,60,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);
     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),depthWrite:false,fog:false,transparent:true,blending:THREE.AdditiveBlending}));glow.scale.set(950,950,1);glow.material.opacity=.75;
     SB.add(new THREE.Mesh(new THREE.SphereGeometry(150,24,16),new THREE.MeshBasicMaterial({color:0xffd75e,fog:false})),glow);PATH.add(SB);
     const ray=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,170,0)]),new THREE.LineDashedMaterial({color:0xffd75e,dashSize:120,gapSize:80,fog:false,transparent:true,opacity:.75}));ray.name='ray';PATH.add(ray);
-    const mk=(h,t,sz=1.6,R=RS+520)=>{const v=sunVec(h,R);v.y=Math.max(v.y,sz>1.1?650:120);const c=document.createElement('canvas'),x=c.getContext('2d');x.font='700 42px Inter,system-ui,sans-serif';const W=Math.ceil(x.measureText(t).width)+44;c.width=W;c.height=90;x.fillStyle='rgba(11,18,34,.85)';x.beginPath();x.roundRect?x.roundRect(0,0,W,90,22):x.rect(0,0,W,90);x.fill();
+    const mk=(h,t,sz=1.6,R=RS+520)=>{const v=sunVec(h,R);v.y=Math.max(v.y,sz>1.1?190:60);const c=document.createElement('canvas'),x=c.getContext('2d');x.font='700 42px Inter,system-ui,sans-serif';const W=Math.ceil(x.measureText(t).width)+44;c.width=W;c.height=90;x.fillStyle='rgba(11,18,34,.85)';x.beginPath();x.roundRect?x.roundRect(0,0,W,90,22):x.rect(0,0,W,90);x.fill();
       x.fillStyle='#ffd27a';x.font='700 42px Inter,system-ui,sans-serif';x.textBaseline='middle';x.fillText(t,22,46);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,fog:false,transparent:true}));sp.position.copy(v);sp.userData.lbl=[c.width/90,sz];sp.userData.name=t;PATH.add(sp);LBL.push(sp)};
     for(let h=Math.ceil(riseSet[0]);h<riseSet[1];h++){const d=new THREE.Mesh(dot,dm);d.userData.hour=h;DOTS.push(d);d.position.copy(sunVec(h,RS));PATH.add(d);if(h%2===0||h===12)mk(h,`${h}:00`,.85,RS+430)}
@@ -959,23 +962,33 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function sunsetView(on){if(SUNSET===on)return;SUNSET=on;PATH.visible=SUN&&!on;setLabels(on?'tour':'sun');if(!on){sunFrame();return}
     const azS=sunAt(riseSet[1]).az,land=cam.aspect>=1,dl_=(land?26:0)*Math.PI/180,be=azS-Math.PI+dl_,R=land?700:420,lb=azS+dl_/2,P=new THREE.Vector3(Math.sin(be)*R,land?250:420,-Math.cos(be)*R),TD=land?3000:1200;
     flyTo(P,new THREE.Vector3(P.x+Math.sin(lb)*TD,land?190:273,P.z-Math.cos(lb)*TD),2600)}
-  function setSun(h,quiet){HOUR=h;const{alt,az}=sunAt(h),aL=Math.max(alt,.26);dl.position.set(Math.sin(az)*Math.cos(aL)*3500,Math.sin(aL)*3500,-Math.cos(az)*Math.cos(aL)*3500);dl.target.position.set(0,0,0);sunDisc.position.copy(sunVec(h,SUNSET?26000:9000));sunDisc.scale.setScalar(SUNSET?5.2:1);sunDisc.material.color.setHex(0xfff2c8).lerp(C_RED,1-S01(alt/.22));SB.position.copy(sunVec(h,RS));SB.visible=alt>-.02;{const ry=PATH.getObjectByName('ray');ry.geometry.setFromPoints([SB.position,new THREE.Vector3(0,170/SK,0)]);ry.computeLineDistances();ry.visible=alt>0}sunDisc.visible=DAY&&alt>-.03&&(!SUN||SUNSET);NK=DAY?1-S01((alt+.125)/.175):0;skyU.sun.value.copy(sunVec(h,1)).normalize();
-    {const t=Math.max(0,Math.min(1,alt/.3));if(DAY){dl.color.setHex(0xffb070).lerp(C_DAY,t).lerp(C_MOON,NK);dl.intensity=(.3+.85*t)*(1-NK)+.1*NK;hemi.intensity=(.62-.07*t)*(1-NK)+.27*NK;hemi.color.setHex(0xe8f1ff).lerp(C_NH,NK);hemi.groundColor.setHex(0x9c8f74).lerp(C_NG,NK);ren.toneMappingExposure=.82+.2*NK;dusk(NK)}else{dl.color.setHex(0x9fb6ff);dl.intensity=.35}}setColors(alt);
+  // the camera for the sun's day: always where the sun and the tower are both in the picture.
+  // Wide screens: north-west of the tower at sunrise, low and looking up at midday, east of it at sunset. Phones: behind the tower, opposite the sun.
+  function sunPose(h){const land=cam.aspect>=1,D=Math.PI/180,R0=riseSet[0],S0=riseSet[1],q=Math.max(0,Math.min(1,(h-R0)/(S0-R0))),{alt,az}=sunAt(h);let be,R,H;
+    const key=K=>{let i=0;while(i<K.length-2&&K[i+1][0]<=q)i++;const a=K[i],b=K[i+1],t=S01((q-a[0])/(b[0]-a[0]));return a.map((v,j)=>v+(b[j]-v)*t)};
+    if(land){const bR=Math.max(sunAt(R0).az/D-180+26,-82),bS=sunAt(S0).az/D-180+26,L=f=>bR+(bS-bR)*f,k=key([[0,bR,700,250],[.14,bR+8,720,200],[.32,bR+28,800,90],[.5,L(.36),820,60],[.64,L(.53),640,200],[.72,L(.6),560,120],[.8,L(.695),460,240],[.86,L(.797),520,335],[.93,bS-4,640,290],[1,bS,700,250]]);be=k[1]*D;R=k[2];H=k[3]}
+    else{const k=key([[0,0,420,420],[.14,0,440,380],[.32,0,500,150],[.5,0,520,50],[.68,0,500,170],[.86,0,440,380],[1,0,420,420]]);be=az-Math.PI;R=k[2];H=k[3]}
+    const P=new THREE.Vector3(Math.sin(be)*R,H,-Math.cos(be)*R),toT=Math.atan2(-P.x,P.z);let dA=az-toT;dA=Math.atan2(Math.sin(dA),Math.cos(dA));
+    const yaw=toT+dA*.5,a=Math.max(alt,0),up=S01((a-6*D)/(14*D)),pitch=(land?-1.1:-7)*D*(1-up)+(a-(land?14:17)*D)*up;
+    return[P,new THREE.Vector3(P.x+Math.sin(yaw)*Math.cos(pitch)*1500,P.y+Math.sin(pitch)*1500,P.z-Math.cos(yaw)*Math.cos(pitch)*1500)]}
+  function setSun(h,quiet){HOUR=h;const{alt,az}=sunAt(h),aL=Math.max(alt,.26);dl.position.set(Math.sin(az)*Math.cos(aL)*3500,Math.sin(aL)*3500,-Math.cos(az)*Math.cos(aL)*3500);dl.target.position.set(0,0,0);sunDisc.position.copy(sunVec(h,SUN?26000:9000));sunDisc.scale.setScalar(SUN?5.2:1);sunDisc.material.color.setHex(0xfff2c8).lerp(C_RED,1-S01(alt/.22));SB.position.copy(sunVec(h,RS));SB.visible=false;{const ry=PATH.getObjectByName('ray');ry.geometry.setFromPoints([SB.position,new THREE.Vector3(0,170/SK,0)]);ry.computeLineDistances();ry.visible=false}sunDisc.visible=DAY&&alt>-.03;NK=DAY?1-S01((alt+.125)/.175):0;skyU.sun.value.copy(sunVec(h,1)).normalize();
+    {const t=Math.max(0,Math.min(1,alt/.3));if(DAY){dl.color.setHex(0xffb070).lerp(C_DAY,t).lerp(C_MOON,NK);dl.intensity=(.3+.85*t)*(1-NK)+.1*NK;hemi.intensity=(.62-.07*t)*(1-NK)+.27*NK;hemi.color.setHex(0xe8f1ff).lerp(C_NH,NK);hemi.groundColor.setHex(0x9c8f74).lerp(C_NG,NK);ren.toneMappingExposure=.82+.2*NK;dusk(NK)}else{dl.color.setHex(0x9fb6ff);dl.intensity=.35}}setColors(alt);if(SUN&&SUNCAM&&!TOUR){const[p,t]=sunPose(h);cam.position.copy(p);ctl.target.copy(t)}
     // the sun's path of light on the sea, at sunset
-    {const on=SUNSET&&DAY&&alt<.22&&alt>-.04;GLIT.visible=on;if(on){const d0=seaStart(az),Lg=25500-d0,sx=Math.sin(az),sz=-Math.cos(az);GLIT.scale.set(2800,Lg,1);GLIT.position.set(sx*(d0+Lg/2),2.4,sz*(d0+Lg/2));GLIT.rotation.set(-Math.PI/2,-az,0,'YXZ');GLIT.material.opacity=S01((.22-alt)/.14)*S01((alt+.04)/.05)}}
+    {const on=SUN&&DAY&&h>13&&alt<.22&&alt>-.04;GLIT.visible=on;if(on){const d0=seaStart(az),Lg=25500-d0,sx=Math.sin(az),sz=-Math.cos(az);GLIT.scale.set(2800,Lg,1);GLIT.position.set(sx*(d0+Lg/2),2.4,sz*(d0+Lg/2));GLIT.rotation.set(-Math.PI/2,-az,0,'YXZ');GLIT.material.opacity=S01((.22-alt)/.14)*S01((alt+.04)/.05)}}
     if(quiet)return;$('t3st').textContent=`Sun at ${fmtH(h)} today`;
     $('t3sd').textContent=alt<0?(h<12?'Before sunrise.':'After sunset.'):`The sun is in the ${dirOf(az)}, ${Math.round(alt*180/Math.PI)}° high. Units facing ${dirOf(az)} get the light${h>=riseSet[1]-1.5?' (sunset side)':h<=riseSet[0]+1.5?' (morning sun)':''}.`}
-  let PLAY=null;$('t3sr').oninput=e=>{const h=+e.target.value;if(SUNSET&&h<riseSet[1]-1.3)sunsetView(false);setSun(h)};
-  $('t3sp').onclick=()=>{if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day';stopMusic();return}music('sun');$('t3sp').textContent='⏸ Pause';let h=Math.max(riseSet[0]-.3,+$('t3sr').value);if(h>riseSet[1]+.2)h=riseSet[0]-.3;if(h<riseSet[1]-1.3)sunsetView(false);
-    PLAY=setInterval(()=>{const end=riseSet[1]+.72;h+=h>riseSet[1]-1?.0075:.025;if(h>riseSet[1]-1.25)sunsetView(true);if(h>end){clearInterval(PLAY);PLAY=null;setTimeout(()=>{if(!PLAY)stopMusic()},2500);$('t3sp').textContent='▶ Play the day';h=end}$('t3sr').value=h;setSun(h)},40)};
+  let PLAY=null;$('t3sr').oninput=e=>setSun(+e.target.value);
+  $('t3sp').onclick=()=>{if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day';stopMusic();return}music('sun');$('t3sp').textContent='⏸ Pause';SUNCAM=true;let h=Math.max(riseSet[0]-.75,+$('t3sr').value);if(h>riseSet[1]+.2)h=riseSet[0]-.75;
+    PLAY=setInterval(()=>{const end=riseSet[1]+.72;h+=(h<riseSet[0]+.9||h>riseSet[1]-1)?.0075:.03;if(h>end){clearInterval(PLAY);PLAY=null;setTimeout(()=>{if(!PLAY)stopMusic()},2500);$('t3sp').textContent='▶ Play the day';h=end}$('t3sr').value=h;setSun(h)},40)};
   let saved=null;
   $('t3x').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
     if(x==='day')DAY=!DAY;
     if(x==='sat'){SAT=!SAT;if(SAT){loadSat();DAY=true}}
     if(x==='top'){TOPV=!TOPV;ctl.autoRotate=false;if(TOPV){saved=[cam.position.clone(),ctl.target.clone()];ctl.target.set(0,0,0);cam.position.set(0,3200,1)}else if(saved){cam.position.copy(saved[0]);ctl.target.copy(saved[1])}}
-    if(x==='sun'){SUN=!SUN;SUNSET=false;FLY=null;$('t3s').hidden=!SUN;PATH.visible=SUN;if(SUN){DAY=true;ctl.autoRotate=false;if(!REAL)setReal(true);if(VIEWU)$('t3vb').onclick();sunFrame();if(TOUR)stopTour();setLabels('sun');sc.fog.near=9000;sc.fog.far=40000;cam.far=60000;cam.updateProjectionMatrix();ctl.maxDistance=Math.max(ctl.maxDistance,30000);const h=riseSet[0]-.3;$('t3sr').value=h;setSun(h);if(!PLAY)setTimeout(()=>$('t3sp').onclick(),700)}else{sc.fog.near=3000;sc.fog.far=11000;stopMusic();setLabels('all');if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}}
+    if(x==='sun'){SUN=!SUN;SUNSET=false;FLY=null;$('t3s').hidden=!SUN;PATH.visible=SUN;if(SUN){DAY=true;ctl.autoRotate=false;SUNCAM=true;if(ACC_ON)$('t3x').querySelector('[data-x=access]').click();if(!REAL)setReal(true);if(VIEWU)$('t3vb').onclick();SK=26000/RS;PATH.scale.setScalar(SK);PATH.children[0].visible=PATH.children[1].visible=false;if(TOUR)stopTour();setLabels('tour');sc.fog.near=9000;sc.fog.far=40000;cam.far=60000;cam.updateProjectionMatrix();ctl.maxDistance=Math.max(ctl.maxDistance,30000);const h=riseSet[0]-.75;$('t3sr').value=h;setSun(h);if(!PLAY)setTimeout(()=>$('t3sp').onclick(),700)}else{SUNCAM=false;cam.position.set(-650,520,1250);ctl.target.set(0,170,0);sc.fog.near=3000;sc.fog.far=11000;stopMusic();setLabels('all');if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}}
     if(x==='real')setReal(!REAL)
     if(x==='tour'){if(TOUR)stopTour();else startTour()}
+    if(x==='access'){ACC_ON=!ACC_ON;ACCG.visible=ACC_ON;ACCK=null;if(ACC_ON){if(TOUR)stopTour();if(SUN)$('t3x').querySelector('[data-x=sun]').click();if(VIEWU)$('t3vb').onclick();DAY=true;const o=overPose(ACCP,0,1,100,1.22);flyTo(o.pos,o.tgt,1600);setLabels('tour');$('t3i').hidden=false;$('t3i').innerHTML=ACCTXT}else{setLabels('all');$('t3i').hidden=true}}
     if(x==='music'){MUSIC_ON=!MUSIC_ON;try{localStorage.setItem('music3d',MUSIC_ON?'1':'0')}catch(e){}if(!MUSIC_ON)stopMusic(true)}
     if(x==='present'){PRES=true;box.classList.add('present');try{(box.requestFullscreen||box.webkitRequestFullscreen||(()=>{})).call(box)}catch(e){}setTimeout(()=>{resize();startTour()},400)}
     applyMode();if(x==='sun'&&SUN)setSun(+$('t3sr').value)};
@@ -983,7 +996,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     if(b.dataset.t==='hp'||b.dataset.t==='hd'){HEAT=HEAT===b.dataset.t?null:b.dataset.t;if(HEAT==='hd'&&!DEM){try{DEM=await call('unitDemand',TOKEN)}catch(x){DEM={}}}[...$('t3f').children].forEach(x=>x.dataset.t!=='ctx'&&x.classList.toggle('on',x.dataset.t===(HEAT||TF)));paint();return}
     HEAT=null;TF=b.dataset.t;[...$('t3f').children].filter(x=>x.dataset.t!=='ctx').forEach(x=>x.classList.toggle('on',x===b));if(REAL){REAL=false;facade.visible=roof.visible=false;shell.visible=lines.visible=true;slabs.forEach(m=>m.visible=true);applyMode()}paint()};
   // ---- distances ----
-  const DRIVE={'Burj Khalifa':'4.8 km by road, about 7 min by car without traffic','Burj Khalifa / Dubai Mall':'Dubai Mall: about 7 to 10 min by car','Downtown Dubai':'about 7 to 10 min by car','Financial Centre':'DIFC: about 12 min by car','Business Bay':'Business Bay Metro: 2.6 km by road, about 4 min by car','Business Bay Metro':'Red Line · 2.6 km by road, about 4 min by car','Canal walkway':'walking and cycling track along both banks of the canal','Meera Tower':'Al Habtoor City residences · 52 floors, 213 m','Noora Tower':'Al Habtoor City residences · 75 floors, 307 m','Amna Tower':'Al Habtoor City residences · 75 floors, 307 m','Hilton Dubai':'Hilton Dubai Al Habtoor City · 44 floors','V Hotel':'V Hotel, Curio Collection by Hilton · 33 floors · The Atrium and La Perle','Habtoor Palace':'Habtoor Palace, LXR Hotels & Resorts','La Perle':'La Perle by Dragone, in The Atrium','Al Habtoor City':'Amna, Noora and Meera towers, 3 hotels and La Perle','Sheikh Zayed Road':'right next to the tower','Dubai Water Canal':'430 m from the tower · walking distance','JW Marriott Marquis':'twin hotel towers across the canal','Al Wasl · villas':'villa district between Sheikh Zayed Road and Jumeirah','Safa Park':'across Sheikh Zayed Road','Al Habtoor City':'the tower is part of Al Habtoor City'};
+  const DRIVE={'Burj Khalifa':'4.8 km by road, about 7 min by car without traffic','Burj Khalifa / Dubai Mall':'Dubai Mall: about 7 to 10 min by car','Downtown Dubai':'about 7 to 10 min by car','Financial Centre':'DIFC: about 12 min by car','Business Bay':'Business Bay Metro: 2.6 km by road, about 4 min by car','Business Bay Metro':'Red Line · 2.6 km by road, about 4 min by car','Canal walkway':'walking and cycling track along both banks of the canal','Meera Tower':'Al Habtoor City residences · 52 floors, 213 m','Noora Tower':'Al Habtoor City residences · 75 floors, 307 m','Amna Tower':'Al Habtoor City residences · 75 floors, 307 m','Hilton Dubai':'Hilton Dubai Al Habtoor City · 44 floors','V Hotel':'V Hotel, Curio Collection by Hilton · 33 floors · The Atrium and La Perle','Habtoor Palace':'Habtoor Palace, LXR Hotels & Resorts','La Perle':'La Perle by Dragone, in The Atrium','Al Habtoor City':'Amna, Noora and Meera towers, 3 hotels and La Perle','Sheikh Zayed Road':'right next to the tower','Dubai Water Canal':'430 m from the tower · walking distance','JW Marriott Marquis':'twin hotel towers across the canal','Canal footbridge':'pedestrian bridge over the canal, with lifts · the walking way to the metro','Al Wasl · villas':'villa district between Sheikh Zayed Road and Jumeirah','Safa Park':'across Sheikh Zayed Road','Al Habtoor City':'the tower is part of Al Habtoor City'};
   let dline=null;
   function showPlace(sp){const p=sp.getWorldPosition(new THREE.Vector3()),d=Math.hypot(p.x,p.z),n=sp.userData.name;if(dline)sc.remove(dline);const hm=/^(\d+):00$/.exec(n);if(hm){sunTo(+hm[1]);return}if(/Sunrise|Sunset/.test(n)){sunTo(/Sunrise/.test(n)?riseSet[0]+.02:riseSet[1]-.02);return}
     if(n!=='Al Habtoor Tower'){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,6,0),new THREE.Vector3(p.x,6,p.z)]);dline=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xffc861,dashSize:30,gapSize:18,depthTest:false}));dline.computeLineDistances();dline.renderOrder=8;sc.add(dline)}
@@ -1014,9 +1027,33 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   // and a running distance and time above it, a view of the whole route from above on arrival, and at the end the view from a real unit
   const HL=new THREE.Group();sc.add(HL);
   const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},V3=(x,y,z)=>new THREE.Vector3(x,y,z),eio=x=>{x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+  // the view of a set of points from above: across the screen on a wide screen, up the screen on a phone
+  function overPose(pts,dx,dz,pad,kk){pad=pad||140;kk=kk||1.3;const asp=cam.aspect,land=asp>=1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;pts.forEach(([x,z])=>{const a=x*dx+z*dz,b=-x*dz+z*dx;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});
+    const ac=(a0+a1)/2,bc=(b0+b1)/2,ha=(a1-a0)/2+pad,hb=(b1-b0)/2+pad,H=(land?Math.max(ha/(.384*asp),hb/.33):Math.max(ha/.33,hb/(.384*asp)))*kk;
+    let vx=land?-dz:dx,vz=land?dx:dz;if(land&&vz>0){vx=-vx;vz=-vz}const cx=ac*dx-bc*dz+vx*H*.09,cz=ac*dz+bc*dx+vz*H*.09;return{pos:V3(cx-vx*H*.42,H,cz-vz*H*.42),tgt:V3(cx,0,cz),H}}
+  // ---- ways in and out by car: where the road map's routing reaches and leaves the tower's entrance (to be confirmed on site) ----
+  const ACCG=new THREE.Group();ACCG.visible=false;sc.add(ACCG);
+  const ACCTXT='<b>3 ways in · 2 ways out</b>In: from Sheikh Zayed Road, from the south road, and from Business Bay through Al Habtoor City. Out: to Sheikh Zayed Road, and to Business Bay.';
+  const ACC=[{k:'in',n:'Entrance 1',s:'from Sheikh Zayed Road',p:[-173,69,-161,26,-129,-19,-104,-33,-51,-96,-18,-113,59,-209,74,-201,-89,-10,-98,-12,-103,-5,-101,3,-88,4,2,78,40,33]},
+    {k:'in',n:'Entrance 2',s:'from the south road',p:[62,499,65,485,136,395,137,370,-19,234,-17,221,55,133,49,115,2,78,40,33]},
+    {k:'in',n:'Entrance 3',s:'from Business Bay, through Al Habtoor City',p:[336,-178,271,-233,139,-75,118,-59,56,40,17,89,2,78,40,33]},
+    {k:'out',n:'Exit 1',s:'to Sheikh Zayed Road',p:[40,33,2,78,49,115,55,133,-17,221,-33,227,-37,235,-6,253,129,370,128,397,58,491,45,491,-28,433,-43,432,-120,372]},
+    {k:'out',n:'Exit 2',s:'to Business Bay, through Al Habtoor City',p:[40,33,2,78,22,93,89,-2,120,-38,136,-46,143,-68,276,-228,340,-175]}].map(a=>{
+    const pts=[];for(let i=0;i<a.p.length;i+=2)pts.push([a.p[i],a.p[i+1]]);const inn=a.k==='in',off=inn?7:-7;   // each direction keeps to its own side of the street
+    const P=pts.map((p,i)=>{const q=pts[Math.min(pts.length-1,i+1)],o=pts[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return V3(p[0]-dz/l*off,7,p[1]+dx/l*off)});
+    const curve=new THREE.CatmullRomCurve3(P,false,'centripetal'),L=curve.getLength(),SEG=Math.max(40,Math.round(L/8));
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,SEG,6,6,false),new THREE.MeshBasicMaterial({color:inn?0x16a34a:0xf97316,fog:false}));
+    const sh=new THREE.Shape(),S=12;sh.moveTo(0,S);sh.lineTo(S*.7,-S*.7);sh.lineTo(0,-S*.3);sh.lineTo(-S*.7,-S*.7);sh.closePath();const cg=new THREE.ShapeGeometry(sh),cm=new THREE.MeshBasicMaterial({color:0xffffff,fog:false,side:THREE.DoubleSide}),ch=[];
+    for(let i=0;i<Math.max(3,Math.round(L/100));i++){const m=new THREE.Mesh(cg,cm);m.rotation.order='YXZ';ch.push(m)}
+    const e=curve.getPointAt(inn?.03:.78),tg=tagSprite(a.n,a.s,.95);tg.position.set(e.x,50,e.z);tg.renderOrder=13;const g=new THREE.Group();g.add(tube,tg,...ch);ACCG.add(g);return Object.assign(a,{pts,curve,L,SEG,tube,ch,tg,g})});
+  const ACCP=ACC.flatMap(a=>a.pts);
+  // arrows flow along each way; in the tour (ACCK 0..1) the ways are drawn one after another
+  function accStep(now){ACC.forEach((a,i)=>{const p=ACCK===null?1:Math.max(0,Math.min(1,ACCK*ACC.length-i));a.g.visible=p>0;a.tube.geometry.setDrawRange(0,Math.floor(p*a.SEG)*36);a.tg.visible=a.k==='in'?p>0:p>.9;
+    a.ch.forEach((m,j)=>{const u=((now/1000*55/a.L)+j/a.ch.length)%1;m.visible=u<p;const A=a.curve.getPointAt(u),t=a.curve.getTangentAt(u);m.position.set(A.x,A.y+7,A.z);m.rotation.set(-Math.PI/2,Math.atan2(-t.x,-t.z),0)})})}
   // real routes from the tower's entrance, from OpenStreetMap routing: d = metres by road, t = seconds without traffic, p = the path
   const ROUTES=[{n:'Dubai Water Canal',look:[345,4,-305],walk:1,T:4.4,d:481,t:387,c:0x2196f3,cap:'a walk through Al Habtoor City to the canal promenade',p:[45,-20,118,-59,139,-75,271,-233,284,-246]},
-    {n:'Business Bay Metro',look:[760,30,-1075],T:6.2,d:2596,t:201,c:0x7c4dff,cap:'Red Line · next stop: Burj Khalifa / Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,124,363,132,379,128,397,65,485,50,492,-106,385,-134,351,-156,309,-168,264,-164,152,-173,79,-164,32,-14,-176,443,-721,467,-732,714,-1022]},
+    {n:'Business Bay Metro',look:[760,30,-1075],T:6.2,d:2596,t:201,c:0x7c4dff,cap:'by car · Red Line, next stop: Burj Khalifa / Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,124,363,132,379,128,397,65,485,50,492,-106,385,-134,351,-156,309,-168,264,-164,152,-173,79,-164,32,-14,-176,443,-721,467,-732,714,-1022]},
+    {n:'Business Bay Metro',dup:1,far:1,lag:230,H:120,look:[700,40,-1010],walk:1,T:6.5,d:1440,t:960,c:0x2196f3,cap:'on foot: over the canal footbridge (lift), then along Sheikh Zayed Road to the station entrance',p:[45,-20,116,-50,104,-69,78,-75,59,-90,29,-148,130,-267,110,-286,96,-275,269,-479,200,-536,197,-556,212,-577,208,-581,341,-735,358,-767,380,-782,534,-966,540,-984,532,-999,543,-1008,527,-1025,535,-1031,561,-1018]},
     {n:'Burj Khalifa',look:[2115,340,-1662],T:8.2,d:4772,t:405,c:0xf0a020,cap:'Downtown Dubai and Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,-6,253,129,370,128,397,65,485,45,491,-23,436,-43,432,-106,385,-152,320,-169,252,-164,152,-173,79,-157,20,-53,-113,-14,-176,439,-716,467,-732,565,-848,617,-894,642,-904,666,-897,766,-811,856,-746,892,-733,1044,-917,1156,-1037,1496,-1451,1645,-1682,1697,-1807,1741,-1859,1800,-1888,1866,-1891,1948,-1764,1957,-1688,2003,-1598,2028,-1585,2055,-1592,2071,-1614,2067,-1643]},
     {n:'Jumeirah beach',look:[-2760,4,-1420],T:8.2,d:4991,t:523,c:0x0fa3a3,cap:'the sea · 2.7 km away in a straight line',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,120,360,132,384,65,485,45,491,-23,436,-43,432,-213,300,-242,263,-278,184,-308,151,-359,123,-469,99,-634,-16,-778,-98,-1081,-340,-1242,-479,-1266,-510,-1275,-546,-1270,-575,-1234,-637,-1218,-679,-1221,-695,-1234,-703,-1253,-691,-1416,-443,-1433,-444,-1710,-635,-1838,-393,-1961,-198,-2334,-460,-2386,-507,-2386,-540,-2267,-702,-2252,-737,-2348,-808,-2327,-848,-2345,-869,-2299,-940,-2306,-963,-2391,-1030,-2372,-1058]}].map(r=>{
     const P=[];for(let i=0;i<r.p.length;i+=2)P.push(V3(r.p[i],6,r.p[i+1]));
@@ -1034,7 +1071,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const cnt=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex,depthTest:false,fog:false,transparent:true}));cnt.renderOrder=14;cnt.center.set(.5,0);cnt.userData={lbl:[560/132,1.15],name:r.n};LBL.push(cnt);let last='';
     const write=t=>{if(t===last)return;last=t;cx.clearRect(0,0,560,132);cx.fillStyle='rgba(16,25,43,.95)';cx.beginPath();cx.roundRect?cx.roundRect(0,0,560,132,30):cx.rect(0,0,560,132);cx.fill();cx.fillStyle=hex;cx.fillRect(0,0,14,132);
       cx.fillStyle='#fff';cx.font='700 60px Inter,system-ui,sans-serif';cx.textBaseline='middle';cx.textAlign='center';cx.fillText(t,287,70);ctex.needsUpdate=true};
-    const fmtD=m=>r.walk?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`,end=P[P.length-1];
+    const fmtD=m=>r.walk&&m<995?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`,end=P[P.length-1];
     const ring=new THREE.Mesh(new THREE.RingGeometry(r.walk?16:30,r.walk?25:46,48),new THREE.MeshBasicMaterial({color:r.c,fog:false,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.set(end.x,9,end.z);ring.renderOrder=10;
     const tg=tagSprite(r.n,`${fmtD(r.d)} · about ${Math.ceil(r.t/60)} min ${r.walk?'on foot':'by car'}`,1.25),TB=tg.userData.lbl[1];tg.position.set(end.x,r.walk?55:85,end.z);tg.renderOrder=13;
     g.add(lineC,line,lineWC,lineW,arrow,cnt,ring,tg);g.visible=false;HL.add(g);
@@ -1044,9 +1081,9 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
       cnt.visible=go&&u*L>15;cnt.position.set(A.x,A.y+(r.walk?15:32),A.z);if(go)write(`${fmtD(r.d*u)} · ${Math.round(r.t*u/60)} min`);
       ring.visible=tg.visible=!go;pop=pop===undefined?1:pop;tg.userData.lbl[1]=TB*(.55+.45*sm(pop));tg.material.opacity=sm(pop*1.6);ring.scale.setScalar((ov?rs||1:1)*(1+.14*Math.sin(performance.now()/170)));return A};
     const widen=rad=>{lineW.geometry.dispose();lineW.geometry=new THREE.TubeGeometry(curve,SEG,rad,RAD,false);lineWC.geometry.dispose();lineWC.geometry=new THREE.TubeGeometry(curve,SEG,rad*1.55,RAD,false)};
-    return Object.assign(r,{P,L,curve,set,widen})});
+    return Object.assign(r,{P,L,curve,set,widen,hideTag:()=>{tg.visible=false}})});
   const TBTN=()=>$('t3x').querySelector('[data-x=tour]');
-  function stopTour(keep){const was=TOUR;TOUR=null;ROUTES.forEach(r=>r.set(0));setLabels('all');$('t3k').style.opacity=0;box.classList.remove('touring');TBTN().textContent='🎬 Tour';TBTN().classList.remove('on');sc.fog.near=3000;sc.fog.far=11000;
+  function stopTour(keep){const was=TOUR;TOUR=null;ROUTES.forEach(r=>r.set(0));ACCK=null;ACCG.visible=ACC_ON;setLabels('all');$('t3k').style.opacity=0;box.classList.remove('touring');TBTN().textContent='🎬 Tour';TBTN().classList.remove('on');sc.fog.near=3000;sc.fog.far=11000;
     if(was&&!keep)ctl.target.y=Math.max(0,Math.min(ctl.target.y,cam.position.y-25));if(!keep){stopMusic();$('t3i').hidden=true}}
   function startTour(){if(VIEWU)$('t3vb').onclick();ctl.autoRotate=false;
     if(SUN){SUN=false;SUNSET=false;$('t3s').hidden=true;PATH.visible=false;if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}
@@ -1062,26 +1099,24 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const ORB=[[60,129,40,170],[46,150,100,165],[22,200,175,180],[-8,265,250,200],[-40,330,318,222],[-72,400,362,236],[-100,340,384,288],[-126,200,392,340],[-148,212,384,338],[-174,370,305,220],[-200,470,250,172]];
     const oC=new THREE.CatmullRomCurve3(ORB.map(a=>V3(a[0],a[1],a[2]))),oT=new THREE.CatmullRomCurve3(ORB.map((a,i)=>V3(i,a[3],0)));
     const s1=k=>{const e=sm(k),p=oC.getPoint(e),b=p.x*Math.PI/180;return[V3(Math.sin(b)*p.y,p.z,-Math.cos(b)*p.y),V3(0,oT.getPoint(e).y,0)]};
-    // the view of a whole route from above: across the screen on a wide screen, up the screen on a phone
-    const over=(pts,dx,dz)=>{const asp=cam.aspect,land=asp>=1;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;pts.forEach(([x,z])=>{const a=x*dx+z*dz,b=-x*dz+z*dx;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});
-      const ac=(a0+a1)/2,bc=(b0+b1)/2,ha=(a1-a0)/2+140,hb=(b1-b0)/2+140,H=(land?Math.max(ha/(.384*asp),hb/.33):Math.max(ha/.33,hb/(.384*asp)))*1.3;
-      let vx=land?-dz:dx,vz=land?dx:dz;if(land&&vz>0){vx=-vx;vz=-vz}const cx=ac*dx-bc*dz+vx*H*.09,cz=ac*dz+bc*dx+vz*H*.09;return{pos:V3(cx-vx*H*.42,H,cz-vz*H*.42),tgt:V3(cx,0,cz),H}};
+    const over=overPose,AO=overPose(ACCP,0,1,100,1.22);
     // 3. one landmark at a time: close on the tower, the arrow sets off along the street, the camera goes with it, then the whole route from above
-    const drive=r=>{const walk=r.walk,lag=walk?120:400,H=walk?84:150,lead=walk?45:150,be=(walk?150:172)*Math.PI/180,RE=walk?400:540,E=V3(Math.sin(be)*RE,walk?240:300,-Math.cos(be)*RE),a0=walk?70:650,a1=walk?280:1400,LK=V3(r.look[0],r.look[1],r.look[2]);
+    const drive=r=>{const walk=r.walk,lag=r.lag||(walk?120:400),H=r.H||(walk?84:150),lead=walk?45:150,be=(walk?150:172)*Math.PI/180,RE=walk?400:540,E=V3(Math.sin(be)*RE,walk?240:300,-Math.cos(be)*RE),a0=r.far?150:walk?70:650,a1=r.far?600:walk?280:1400,LK=V3(r.look[0],r.look[1],r.look[2]);
       const P0=r.curve.getPointAt(0),t0=r.curve.getTangentAt(0),e=r.P[r.P.length-1],dx=e.x-P0.x,dz=e.z-P0.z,dl=Math.hypot(dx,dz)||1;let OV=null;
       return(k,dt)=>{if(!OV){OV=over(r.P.map(p=>[p.x,p.z]).concat([[0,0]]),dx/dl,dz/dl);r.widen(OV.H*.0052)}
         const u=eio(dt/r.T),s=u*r.L,af=dt-r.T,arr=sm(af/1.1),A=r.set(dt<=0?.0001:u,af<0?'go':af<2.4?'done':'over',af/.6,OV.H/1000);
         const uc=(s-lag)/r.L,C=uc>0?r.curve.getPointAt(uc):P0.clone().addScaledVector(t0,s-lag),F=r.curve.getPointAt(Math.min(1,(s+lead)/r.L)),w=sm((s-a0)/(a1-a0));
         // high while it is still beside the tower, down behind the arrow on the open road, lower still on arrival to look at the place itself
         const Hc=(H+(walk?0:190)*(1-sm((s-a1)/700)))*(1-arr)+(walk?62:112)*arr,pos=E.clone().lerp(V3(C.x,Hc,C.z),w),tgt=V3(0,150,0).lerp(V3(A.x,30,A.z),sm(dt/1.2)).lerp(V3(F.x,10,F.z),w).lerp(LK,arr);
-        if(af>1.6){const w2=sm((af-1.6)/1.8);pos.lerp(OV.pos,w2);tgt.lerp(OV.tgt,w2)}return[pos,tgt]}};
+        if(af>1.6){const wy=sm((af-1.6)/1.8),wx=sm((af-2.3)/1.3);pos.set(pos.x+(OV.pos.x-pos.x)*wx,pos.y+(OV.pos.y-pos.y)*wy,pos.z+(OV.pos.z-pos.z)*wx);tgt.lerp(OV.tgt,wy)}return[pos,tgt]}};
     // 4. all four routes together, from far above
     let ALL=null;const wide=k=>{if(!ALL){ALL=over(ROUTES.flatMap(r=>r.P.map(p=>[p.x,p.z])),1,0);ROUTES.forEach(r=>r.widen(ALL.H*.0046))}return[ALL.pos.clone().add(V3(0,-ALL.H*.05*k,0)),ALL.tgt]};
-    const SEQ=[{d:13,f:s0,cut:1,blend:.01,lab:'city',caps:[[0,'<b>Al Habtoor City</b>Hilton, V Hotel, Habtoor Palace, La Perle and the residences']]},
-      {d:19,f:s1,blend:.01,caps:[[0,'<b>Al Habtoor Tower</b>86 floors on Sheikh Zayed Road','city'],[.4,'<b>Five infinity pools</b>three full amenity floors: 8th, 47th and 70th','tour'],[.6,'<b>Above the city</b>Burj Khalifa and Downtown, right behind the crown','none'],[.82,'<b>Exclusive leasing</b>by fäm Properties · Royals Team','tour']]}];
-    ROUTES.forEach((r,i)=>SEQ.push({d:(i?1:.6)+r.T+5.1,pre:i?1:.6,cut:i>0,blend:.01,smooth:3.4,far:1,f:drive(r),route:r,lab:'tour',caps:[[0,`<b>${r.n}</b>${r.cap}`]]}));
-    SEQ.push({d:6,cut:1,blend:.01,f:wide,all:1,far:1,lab:'tour',caps:[[0,'<b>Everything close</b>the canal, the metro, Downtown and the sea']]});
-    if(uc){const dd=uc.lt.clone().sub(uc.lp).setY(0).normalize();SEQ.push({d:5.5,cut:1,blend:.01,lab:'tour',f:k=>[uc.lp.clone().add(dd.clone().multiplyScalar(-380*(1-sm(k)))).setY(uc.lp.y+150*(1-sm(k))),uc.lp.clone().lerp(uc.lt,sm(k))],caps:[[0,'<b>Golden hour</b>the view from your home in the tower']]})}
+    const SEQ=[{d:12,f:s0,cut:1,blend:.01,lab:'city',caps:[[0,'<b>Al Habtoor City</b>Hilton, V Hotel, Habtoor Palace, La Perle and the residences']]},
+      {d:18,f:s1,blend:.01,caps:[[0,'<b>Al Habtoor Tower</b>86 floors on Sheikh Zayed Road','city'],[.4,'<b>Five infinity pools</b>three full amenity floors: 8th, 47th and 70th','tour'],[.6,'<b>Above the city</b>Burj Khalifa and Downtown, right behind the crown','none'],[.82,'<b>Exclusive leasing</b>by fäm Properties · Royals Team','tour']]}];
+    SEQ.push({d:8,blend:.01,smooth:2.6,acc:1,lab:'tour',f:k=>{ACCG.visible=true;ACCK=Math.min(1,k*1.4);return[AO.pos,AO.tgt]},caps:[[0,'<b>3 ways in · 2 ways out</b>from Sheikh Zayed Road, the south road and Business Bay']]});
+    ROUTES.forEach((r,i)=>SEQ.push({d:(i?2:.9)+r.T+4.8,pre:i?2:.9,blend:.01,smooth:3.2,far:1,f:drive(r),route:r,lab:'tour',caps:[[0,`<b>${r.n}</b>${r.cap}`]]}));
+    SEQ.push({d:6.5,blend:.01,smooth:2.4,f:wide,all:1,far:1,lab:'tour',caps:[[0,'<b>Everything close</b>the canal, the metro, Downtown and the sea']]});
+    if(uc){const dd=uc.lt.clone().sub(uc.lp).setY(0).normalize();SEQ.push({d:6.5,blend:.01,smooth:3,lab:'tour',f:k=>[uc.lp.clone().add(dd.clone().multiplyScalar(-380*(1-sm(k)))).setY(uc.lp.y+150*(1-sm(k))),uc.lp.clone().lerp(uc.lt,sm(k))],caps:[[0,'<b>Golden hour</b>the view from your home in the tower']]})}
     let t=0;SEQ.forEach(s=>{s.t0=t;t+=s.d});
     TOUR={t0:performance.now(),SEQ,end:t,best,bestAz,i:-1,ci:-1,from:[cam.position.clone(),ctl.target.clone()]};applyMode();music('tour')}
   function tourStep(now){const T=TOUR,el=(now-T.t0)/1000;
@@ -1089,7 +1124,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
       if(T.best){viewFrom(T.best);$('t3i').hidden=false;$('t3i').innerHTML=`<b>View from unit ${T.best.u}</b>Floor ${T.best.f} · facing ${dirOf((T.bestAz+2*Math.PI)%(2*Math.PI))} · AED ${fmt(T.best.r)} a year`}else $('t3i').hidden=true;
       applyMode();setSun(riseSet[1]-.45,true);return}
     let i=0;while(i<T.SEQ.length-1&&T.SEQ[i+1].t0<=el)i++;const s=T.SEQ[i],nx=T.SEQ[i+1],te=el-s.t0;
-    if(i!==T.i){T.i=i;T.ci=-1;T.sp=null;T.from=[cam.position.clone(),ctl.target.clone()];if(s.lab)setLabels(s.lab);ROUTES.forEach(r=>r!==s.route&&r.set(s.all?1:0,'over',1,2.2));sc.fog.near=s.far?9000:3000;sc.fog.far=s.far?36000:11000}
+    if(i!==T.i){T.i=i;T.ci=-1;T.sp=null;T.from=[cam.position.clone(),ctl.target.clone()];if(s.lab)setLabels(s.lab);ROUTES.forEach(r=>{if(r!==s.route){r.set(s.all?1:0,'over',1,2.2);if(s.all&&r.dup)r.hideTag()}});if(!s.acc&&!ACC_ON){ACCG.visible=false;ACCK=null}sc.fog.near=s.far?9000:3000;sc.fog.far=s.far?36000:11000}
     const pre=s.pre||0,k=Math.max(0,Math.min(1,(te-pre)/(s.d-pre)));let[P,Q]=s.f(k,te-pre);const b=sm(te/(s.blend||1.4));
     if(s.smooth){const a=1-Math.exp(-Math.min(.25,Math.max(0,(now-(T.lt||now))/1000))*s.smooth);if(!T.sp)T.sp=s.cut?[P.clone(),Q.clone()]:[cam.position.clone(),ctl.target.clone()];T.sp[0].lerp(P,a);T.sp[1].lerp(Q,a);cam.position.copy(T.sp[0]);ctl.target.copy(T.sp[1])}
     else{cam.position.lerpVectors(T.from[0],P,b);ctl.target.lerpVectors(T.from[1],Q,b)}T.lt=now;
@@ -1112,7 +1147,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   addEventListener('resize',resize);resize();setSun(15.5,true);
   const tmp=new THREE.Vector3();
   (function loop(now){requestAnimationFrame(loop);if(VIEW!=='tower')return;if(FLY&&!TOUR){const k=S01((performance.now()-FLY.t0)/FLY.ms);cam.position.lerpVectors(FLY.p0,FLY.p1,k);ctl.target.lerpVectors(FLY.q0,FLY.q1,k);if(k>=1)FLY=null}
-    if(TOUR){tourStep(performance.now());if(TOUR)cam.lookAt(ctl.target)}else ctl.update();if(!VIEWU&&!TOUR){if(cam.position.y<30)cam.position.y=30;if(!SUN&&ctl.target.y<0)ctl.target.y=0;const cr=Math.hypot(cam.position.x,cam.position.z);if(cr<85&&cam.position.y<TOP*FH+20){const k=85/Math.max(cr,1);cam.position.x*=k;cam.position.z*=k;if(cr<1)cam.position.z=85}}
+    if(TOUR){tourStep(performance.now());if(TOUR)cam.lookAt(ctl.target)}else if(SUN&&SUNCAM)cam.lookAt(ctl.target);else ctl.update();if(ACCG.visible)accStep(performance.now());if(!VIEWU&&!TOUR){if(cam.position.y<30)cam.position.y=30;if(!SUN&&ctl.target.y<0)ctl.target.y=0;const cr=Math.hypot(cam.position.x,cam.position.z);if(cr<85&&cam.position.y<TOP*FH+20){const k=85/Math.max(cr,1);cam.position.x*=k;cam.position.z*=k;if(cr<1)cam.position.z=85}}
   if(!VIEWU&&!TOUR){const t=ctl.target,r=Math.hypot(t.x,t.z),R0=6500;if(r>R0){const k=1-R0/r;cam.position.x-=t.x*k;cam.position.z-=t.z*k;t.x-=t.x*k;t.z-=t.z*k}}sky.position.copy(cam.position);STARS.position.copy(cam.position);
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=VIEWU?.5:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
