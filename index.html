@@ -957,8 +957,8 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function flyTo(p,t,ms){ctl.autoRotate=false;FLY={t0:performance.now(),ms,p0:cam.position.clone(),q0:ctl.target.clone(),p1:p,q1:t}}
   // the real sunset: from beside the tower, looking out to where the sun goes down over the sea
   function sunsetView(on){if(SUNSET===on)return;SUNSET=on;PATH.visible=SUN&&!on;setLabels(on?'tour':'sun');if(!on){sunFrame();return}
-    const azS=sunAt(riseSet[1]).az,land=cam.aspect>=1,dl_=(land?26:-15)*Math.PI/180,be=azS-Math.PI+dl_,R=land?700:1000,lb=azS+dl_/2,P=new THREE.Vector3(Math.sin(be)*R,land?250:300,-Math.cos(be)*R);
-    flyTo(P,new THREE.Vector3(P.x+Math.sin(lb)*3000,land?190:150,P.z-Math.cos(lb)*3000),2600)}
+    const azS=sunAt(riseSet[1]).az,land=cam.aspect>=1,dl_=(land?26:0)*Math.PI/180,be=azS-Math.PI+dl_,R=land?700:420,lb=azS+dl_/2,P=new THREE.Vector3(Math.sin(be)*R,land?250:420,-Math.cos(be)*R),TD=land?3000:1200;
+    flyTo(P,new THREE.Vector3(P.x+Math.sin(lb)*TD,land?190:273,P.z-Math.cos(lb)*TD),2600)}
   function setSun(h,quiet){HOUR=h;const{alt,az}=sunAt(h),aL=Math.max(alt,.26);dl.position.set(Math.sin(az)*Math.cos(aL)*3500,Math.sin(aL)*3500,-Math.cos(az)*Math.cos(aL)*3500);dl.target.position.set(0,0,0);sunDisc.position.copy(sunVec(h,SUNSET?26000:9000));sunDisc.scale.setScalar(SUNSET?5.2:1);sunDisc.material.color.setHex(0xfff2c8).lerp(C_RED,1-S01(alt/.22));SB.position.copy(sunVec(h,RS));SB.visible=alt>-.02;{const ry=PATH.getObjectByName('ray');ry.geometry.setFromPoints([SB.position,new THREE.Vector3(0,170/SK,0)]);ry.computeLineDistances();ry.visible=alt>0}sunDisc.visible=DAY&&alt>-.03&&(!SUN||SUNSET);NK=DAY?1-S01((alt+.125)/.175):0;skyU.sun.value.copy(sunVec(h,1)).normalize();
     {const t=Math.max(0,Math.min(1,alt/.3));if(DAY){dl.color.setHex(0xffb070).lerp(C_DAY,t).lerp(C_MOON,NK);dl.intensity=(.3+.85*t)*(1-NK)+.1*NK;hemi.intensity=(.62-.07*t)*(1-NK)+.27*NK;hemi.color.setHex(0xe8f1ff).lerp(C_NH,NK);hemi.groundColor.setHex(0x9c8f74).lerp(C_NG,NK);ren.toneMappingExposure=.82+.2*NK;dusk(NK)}else{dl.color.setHex(0x9fb6ff);dl.intensity=.35}}setColors(alt);
     // the sun's path of light on the sea, at sunset
