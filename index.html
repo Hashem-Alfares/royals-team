@@ -968,22 +968,52 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   let DAY=false,SAT=false,TOPV=false,SUN=false,HOUR=null,NK=0,SUNSET=false,FLY=null,SEAP=null,SUNCAM=false,ACC_ON=false,ACCK=null,INC=null,VPLAY=null,TRAINS=[],FT=[0,0,0];const SATG=new THREE.Group();SATG.visible=false;sc.add(SATG);let satLoaded=false;
   // ---- the ground as a real, complete street map: drawn once from open map data into three sheets (the whole city, the district, around the tower) ----
   const MAPG=new THREE.Group();MAPG.visible=false;sc.add(MAPG);let mapOK=false,mapBusy=false;
+  // the ground as it looks, not as a street map draws it: asphalt roads with kerbs, paved paths, sand-coloured land, green parks, deep water, and no names printed on the ground
+  // (names stand up as labels instead). A second drawing of the same map, black with the roads lit, becomes the street lighting at night.
+  const GREAL=(()=>{try{return /[?&]ground=real/.test(location.search)||localStorage.getItem('ground')==='real'}catch(e){return false}})();let DAYP=null,NGTP=null;
+  const realGround=style=>{const A='#4b4f56',A2='#5a5e65',K='#a8a59b';DAYP={};NGTP={};
+    style.layers=style.layers.filter(l=>l.type!=='symbol'&&l.type!=='raster'&&!/hatching|boundary/.test(l.id));
+    style.layers.forEach(l=>{const id=l.id,t=l.type,sl=l['source-layer'],prop=t==='background'?'background-color':t==='fill'?'fill-color':t==='line'?'line-color':null;if(!prop)return;let d=null,n='#000000';
+      if(t==='background'){d='#d6cdbb';n='#05070b'}
+      else if(id==='water'||/^waterway/.test(id)){d='#2c6f8e';n='#040a12'}
+      else if(id==='park'||/landcover_(wood|grass)|pitch|track|cemetery/.test(id)){d=id==='landcover_wood'?'#6f9461':'#8aa873';n='#04070a'}
+      else if(id==='park_outline'){d='#7f9d6b'}
+      else if(id==='landuse_residential'){d='#d0c6b3';n='#06080c'}
+      else if(/hospital|school/.test(id)){d='#d3cab8';n='#06080c'}
+      else if(id==='landcover_sand'){d='#e2d6b8';n='#06080c'}
+      else if(/landcover_(ice|wetland)/.test(id)){d='#d6cdbb';n='#05070b'}
+      else if(/aeroway/.test(id)){d=t==='fill'?'#cfc8b8':'#8f8f8f';n=t==='fill'?'#06080c':'#3a3020'}
+      else if(id==='road_area_pattern'){d='#cbbfa9';n='#0a0b0e'}
+      else if(id==='building'){d='#c3b9a6';n='#090a0d'}
+      else if(t==='line'&&sl==='transportation'){
+        if(/rail/.test(id)){d='#7a7a78'}
+        else if(/path_pedestrian/.test(id)){d=/casing/.test(id)?'#b9ae98':'#c8bda7';n='#1c160e'}
+        else if(/casing/.test(id)){d=K;n='#2a2014'}
+        else if(/motorway|trunk_primary/.test(id)){d=A;n='#ffdca8'}
+        else if(/secondary_tertiary|link/.test(id)){d=A2;n='#e9bf86'}
+        else{d=A2;n='#7d6442'}}
+      if(!d)return;l.paint=l.paint||{};l.paint[prop]=d;if(t==='fill'){delete l.paint['fill-pattern'];delete l.paint['fill-outline-color']}if(/path_pedestrian/.test(id))delete l.paint['line-dasharray'];
+      DAYP[id]=[prop,d];NGTP[id]=[prop,n]})};
   async function loadMapGround(){if(mapOK||mapBusy||!GEO)return;mapBusy=true;let map,div;
     try{if(!window.maplibregl)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';s.onload=ok;s.onerror=()=>no(new Error('map library'));document.head.appendChild(s)});
       const style=await fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>r.json());
       // no buildings of its own in 3D (ours stand on top), no shop icons, names in English
       style.layers=style.layers.filter(l=>l.type!=='fill-extrusion'&&!/^poi/.test(l.id));
       style.layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])l.layout['text-field']=['coalesce',['get','name_en'],['get','name:latin'],['get','name']]});
+      if(GREAL)realGround(style);
       div=document.createElement('div');div.style.cssText='position:fixed;left:-99999px;top:0;visibility:hidden';document.body.appendChild(div);
       const size=n=>{div.style.width=div.style.height=n+'px'};size(1024);
       map=new maplibregl.Map({container:div,style,interactive:false,attributionControl:false,preserveDrawingBuffer:true,fadeDuration:0,pixelRatio:2,center:[GEO.lon0,GEO.lat0],zoom:11});
       const an=ren.capabilities.getMaxAnisotropy();
-      for(const[half,y,n]of[[30000,.2,1024],[6000,.5,MOB?1024:2048],[1500,.8,MOB?1024:2048]]){size(n);map.resize();
+      for(const[half,y,n]of[[30000,.2,1024],[6000,.5,MOB?1024:2048],[1500,.8,MOB?1024:2048]].concat(GREAL?[[380,.92,MOB?1024:2048]]:[])){size(n);map.resize();
         const dLon=half/GEO.kx,dLat=half/GEO.kz;map.fitBounds([[GEO.lon0-dLon,GEO.lat0-dLat],[GEO.lon0+dLon,GEO.lat0+dLat]],{animate:false,padding:0});
         await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('map tiles')),25000);map.once('idle',()=>{clearTimeout(t);ok()})});
         const b=map.getBounds(),src=map.getCanvas(),c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);
-        const w=b.getWest(),e=b.getEast(),so=b.getSouth(),no_=b.getNorth(),tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=an;
-        const m=new THREE.Mesh(new THREE.PlaneGeometry((e-w)*GEO.kx,(no_-so)*GEO.kz),new THREE.MeshLambertMaterial({map:tx,emissiveMap:tx,emissive:0xffcf96,emissiveIntensity:0}));m.rotation.x=-Math.PI/2;m.position.set(((w+e)/2-GEO.lon0)*GEO.kx,y,-((so+no_)/2-GEO.lat0)*GEO.kz);m.receiveShadow=true;MAPG.add(m)}
+        const w=b.getWest(),e=b.getEast(),so=b.getSouth(),no_=b.getNorth(),tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=an;let lt=null;
+        if(GREAL){try{Object.entries(NGTP).forEach(([id,[pp,v]])=>map.setPaintProperty(id,pp,v));await new Promise(ok=>{const t=setTimeout(ok,9000);map.once('idle',()=>{clearTimeout(t);ok()});map.triggerRepaint()});
+            const s2=map.getCanvas(),c2=document.createElement('canvas');c2.width=s2.width>>1;c2.height=s2.height>>1;c2.getContext('2d').drawImage(s2,0,0,c2.width,c2.height);lt=new THREE.CanvasTexture(c2);lt.encoding=THREE.sRGBEncoding}catch(x){lt=null}
+          Object.entries(DAYP).forEach(([id,[pp,v]])=>{try{map.setPaintProperty(id,pp,v)}catch(x){}})}
+        const m=new THREE.Mesh(new THREE.PlaneGeometry((e-w)*GEO.kx,(no_-so)*GEO.kz),new THREE.MeshLambertMaterial({map:tx,emissiveMap:lt||tx,emissive:lt?0xffffff:0xffcf96,emissiveIntensity:0}));m.userData.ek=lt?6:1;m.rotation.x=-Math.PI/2;m.position.set(((w+e)/2-GEO.lon0)*GEO.kx,y,-((so+no_)/2-GEO.lat0)*GEO.kz);m.receiveShadow=true;MAPG.add(m)}
       mapOK=true;applyMode()}catch(e){console.warn('map ground:',e&&e.message)}
     finally{mapBusy=false;try{map&&map.remove()}catch(e){}if(div)div.remove()}}
   function loadSat(){if(satLoaded||!GEO)return;satLoaded=true;const loader=new THREE.TextureLoader();loader.crossOrigin='anonymous';
@@ -999,7 +1029,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function applyMode(){box.classList.toggle('day',DAY);ren.toneMappingExposure=DAY?.82:1.05;hemi.intensity=DAY?.55:.55;hemi.color.setHex(DAY?0xe8f1ff:0x9fb0d8);hemi.groundColor.setHex(DAY?0x9c8f74:0x141b2c);
     dl.intensity=DAY?1.15:.35;dl.color.setHex(DAY?0xfff3df:0x9fb6ff);groundMat.color.setHex(DAY?0xc4b391:0x141c2c);sunDisc.visible=DAY;
     const C={walk:[0xe9dcc0,0x5a5446],sea:[0x1f6aa8,0x0f3552],water:[0x2b86c2,0x15507c],park:[0x5f9a43,0x1a3a2b],road:[0x7f7a72,0x2a3348],metro:[0xd23f3f,0xc23b3b]};
-    Object.entries(FLAT).forEach(([k,ms])=>ms.forEach(m=>{m.material.color.setHex(C[k][DAY?0:1]);m.visible=!((SAT||mapOK)&&k!=='metro')}));MAPG.visible=mapOK&&!SAT&&CTX.visible;MAPG.children.forEach(m=>{m.material.color.setHex(DAY?0xffffff:0x56617a);m.material.emissiveIntensity=DAY?0:.16;m.material.needsUpdate=true});STARS.visible=!DAY;STARS.material.opacity=DAY?0:1;if(!SUN)SUNSET=false;box.classList.toggle('sunmode',SUN);
+    Object.entries(FLAT).forEach(([k,ms])=>ms.forEach(m=>{m.material.color.setHex(C[k][DAY?0:1]);m.visible=!((SAT||mapOK)&&k!=='metro')}));MAPG.visible=mapOK&&!SAT&&CTX.visible;MAPG.children.forEach(m=>{m.material.color.setHex(DAY?0xffffff:0x56617a);m.material.emissiveIntensity=(DAY?0:.16)*(m.userData.ek||1);m.material.needsUpdate=true});STARS.visible=!DAY;STARS.material.opacity=DAY?0:1;if(!SUN)SUNSET=false;box.classList.toggle('sunmode',SUN);
     ['low','tall'].forEach(k=>{const m=BM[k];if(!m)return;const T=k==='tall';m.material.vertexColors=DAY;m.material.map=DAY&&T?T_GLASS:null;m.material.emissiveMap=T?T_LIT:null;m.material.emissive.setHex(T?0xffd9a0:DAY?0xffe1b0:0x10141d);m.material.emissiveIntensity=DAY?0:T?.55:1;
       m.material.color.setHex(DAY?0xffffff:0x252f45);if(m.material.envMap!==undefined)m.material.reflectivity=DAY?.16:.05;m.material.needsUpdate=true});
     HCM.forEach(m=>{m.emissiveMap=T_LIT;m.emissive.setHex(0xffd9a0);m.emissiveIntensity=DAY?0:.5;m.reflectivity=DAY?.12:.04;m.needsUpdate=true});if(HCDEC)HCDEC.visible=!SAT;
@@ -1051,7 +1081,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     $('t3sun1').textContent=`🌅 Sunrise ${fmtH(riseSet[0])} (${dirOf(r.az)})`;$('t3sun2').textContent=`🌇 Sunset ${fmtH(riseSet[1])} (${dirOf(s.az)})`})();
   PATH.visible=false;
   // lights come on in the windows and along the streets as night falls (k: 0 day, 1 night)
-  function dusk(k){if(BM.tall)BM.tall.material.emissiveIntensity=k*.75;if(BM.low)BM.low.material.emissiveIntensity=k*.07;HCM.forEach(m=>m.emissiveIntensity=k*.7);if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1});STARS.material.opacity=k;STARS.visible=k>.02}
+  function dusk(k){if(BM.tall)BM.tall.material.emissiveIntensity=k*.75;if(BM.low)BM.low.material.emissiveIntensity=k*.07;HCM.forEach(m=>m.emissiveIntensity=k*.7);if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1*(m.userData.ek||1)});STARS.material.opacity=k;STARS.visible=k>.02}
   // how far along the sunset direction the sea begins
   function seaStart(az){if(SEAP){const sx=Math.sin(az),sz=-Math.cos(az),inside=(x,z)=>{let c=false;for(let i=0,j=SEAP.length-2;i<SEAP.length-1;j=i,i+=2){const xi=SEAP[i],zi=SEAP[i+1],xj=SEAP[j],zj=SEAP[j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};for(let d=1500;d<=14000;d+=250)if(inside(sx*d,sz*d))return d+300}return 9000}
   // a smooth camera move (used for the sunset view)
