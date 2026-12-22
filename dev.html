@@ -950,11 +950,11 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     $('t3sun1').textContent=`🌅 Sunrise ${fmtH(riseSet[0])} (${dirOf(r.az)})`;$('t3sun2').textContent=`🌇 Sunset ${fmtH(riseSet[1])} (${dirOf(s.az)})`})();
   PATH.visible=false;
   // lights come on in the windows and along the streets as night falls (k: 0 day, 1 night)
-  function dusk(k){if(BM.tall)BM.tall.material.emissiveIntensity=k*.75;if(BM.low)BM.low.material.emissiveIntensity=k*.07;HCM.forEach(m=>m.emissiveIntensity=k*.7);if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;MAPG.children.forEach(m=>m.material.emissiveIntensity=k*.22);STARS.material.opacity=k;STARS.visible=k>.02}
+  function dusk(k){if(BM.tall)BM.tall.material.emissiveIntensity=k*.75;if(BM.low)BM.low.material.emissiveIntensity=k*.07;HCM.forEach(m=>m.emissiveIntensity=k*.7);if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1});STARS.material.opacity=k;STARS.visible=k>.02}
   // how far along the sunset direction the sea begins
   function seaStart(az){if(SEAP){const sx=Math.sin(az),sz=-Math.cos(az),inside=(x,z)=>{let c=false;for(let i=0,j=SEAP.length-2;i<SEAP.length-1;j=i,i+=2){const xi=SEAP[i],zi=SEAP[i+1],xj=SEAP[j],zj=SEAP[j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};for(let d=1500;d<=14000;d+=250)if(inside(sx*d,sz*d))return d+300}return 9000}
   // a smooth camera move (used for the sunset view)
-  function flyTo(p,t,ms){FLY={t0:performance.now(),ms,p0:cam.position.clone(),q0:ctl.target.clone(),p1:p,q1:t}}
+  function flyTo(p,t,ms){ctl.autoRotate=false;FLY={t0:performance.now(),ms,p0:cam.position.clone(),q0:ctl.target.clone(),p1:p,q1:t}}
   // the real sunset: from beside the tower, looking out to where the sun goes down over the sea
   function sunsetView(on){if(SUNSET===on)return;SUNSET=on;PATH.visible=SUN&&!on;setLabels(on?'tour':'sun');if(!on){sunFrame();return}
     const azS=sunAt(riseSet[1]).az,land=cam.aspect>=1,dl_=(land?26:-15)*Math.PI/180,be=azS-Math.PI+dl_,R=land?700:430,lb=azS+dl_/2,P=new THREE.Vector3(Math.sin(be)*R,250,-Math.cos(be)*R);
@@ -973,7 +973,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     if(x==='day')DAY=!DAY;
     if(x==='sat'){SAT=!SAT;if(SAT){loadSat();DAY=true}}
     if(x==='top'){TOPV=!TOPV;ctl.autoRotate=false;if(TOPV){saved=[cam.position.clone(),ctl.target.clone()];ctl.target.set(0,0,0);cam.position.set(0,3200,1)}else if(saved){cam.position.copy(saved[0]);ctl.target.copy(saved[1])}}
-    if(x==='sun'){SUN=!SUN;SUNSET=false;FLY=null;$('t3s').hidden=!SUN;PATH.visible=SUN;if(SUN){DAY=true;if(VIEWU)$('t3vb').onclick();sunFrame();if(TOUR)stopTour();setLabels('sun');sc.fog.near=9000;sc.fog.far=40000;cam.far=60000;cam.updateProjectionMatrix();ctl.maxDistance=Math.max(ctl.maxDistance,30000);const h=riseSet[0]-.3;$('t3sr').value=h;setSun(h);if(!PLAY)setTimeout(()=>$('t3sp').onclick(),700)}else{sc.fog.near=3000;sc.fog.far=11000;stopMusic();setLabels('all');if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}}
+    if(x==='sun'){SUN=!SUN;SUNSET=false;FLY=null;$('t3s').hidden=!SUN;PATH.visible=SUN;if(SUN){DAY=true;ctl.autoRotate=false;if(!REAL)setReal(true);if(VIEWU)$('t3vb').onclick();sunFrame();if(TOUR)stopTour();setLabels('sun');sc.fog.near=9000;sc.fog.far=40000;cam.far=60000;cam.updateProjectionMatrix();ctl.maxDistance=Math.max(ctl.maxDistance,30000);const h=riseSet[0]-.3;$('t3sr').value=h;setSun(h);if(!PLAY)setTimeout(()=>$('t3sp').onclick(),700)}else{sc.fog.near=3000;sc.fog.far=11000;stopMusic();setLabels('all');if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}}
     if(x==='real')setReal(!REAL)
     if(x==='tour'){if(TOUR)stopTour();else startTour()}
     if(x==='music'){MUSIC_ON=!MUSIC_ON;try{localStorage.setItem('music3d',MUSIC_ON?'1':'0')}catch(e){}if(!MUSIC_ON)stopMusic(true)}
@@ -1015,15 +1015,16 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const HL=new THREE.Group();sc.add(HL);
   const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},V3=(x,y,z)=>new THREE.Vector3(x,y,z),eio=x=>{x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
   // real routes from the tower's entrance, from OpenStreetMap routing: d = metres by road, t = seconds without traffic, p = the path
-  const ROUTES=[{n:'Dubai Water Canal',look:[345,4,-305],walk:1,T:4.4,d:481,t:387,c:0x3fb3ff,cap:'a walk through Al Habtoor City to the canal promenade',p:[45,-20,118,-59,139,-75,271,-233,284,-246]},
-    {n:'Business Bay Metro',look:[760,30,-1075],T:6.2,d:2596,t:201,c:0xff5a5a,cap:'Red Line · next stop: Burj Khalifa / Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,124,363,132,379,128,397,65,485,50,492,-106,385,-134,351,-156,309,-168,264,-164,152,-173,79,-164,32,-14,-176,443,-721,467,-732,714,-1022]},
-    {n:'Burj Khalifa',look:[2115,340,-1662],T:8.2,d:4772,t:405,c:0xe3c48f,cap:'Downtown Dubai and Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,-6,253,129,370,128,397,65,485,45,491,-23,436,-43,432,-106,385,-152,320,-169,252,-164,152,-173,79,-157,20,-53,-113,-14,-176,439,-716,467,-732,565,-848,617,-894,642,-904,666,-897,766,-811,856,-746,892,-733,1044,-917,1156,-1037,1496,-1451,1645,-1682,1697,-1807,1741,-1859,1800,-1888,1866,-1891,1948,-1764,1957,-1688,2003,-1598,2028,-1585,2055,-1592,2071,-1614,2067,-1643]},
-    {n:'Jumeirah beach',look:[-2760,4,-1420],T:8.2,d:4991,t:523,c:0x37c0c8,cap:'the sea · 2.7 km away in a straight line',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,120,360,132,384,65,485,45,491,-23,436,-43,432,-213,300,-242,263,-278,184,-308,151,-359,123,-469,99,-634,-16,-778,-98,-1081,-340,-1242,-479,-1266,-510,-1275,-546,-1270,-575,-1234,-637,-1218,-679,-1221,-695,-1234,-703,-1253,-691,-1416,-443,-1433,-444,-1710,-635,-1838,-393,-1961,-198,-2334,-460,-2386,-507,-2386,-540,-2267,-702,-2252,-737,-2348,-808,-2327,-848,-2345,-869,-2299,-940,-2306,-963,-2391,-1030,-2372,-1058]}].map(r=>{
+  const ROUTES=[{n:'Dubai Water Canal',look:[345,4,-305],walk:1,T:4.4,d:481,t:387,c:0x2196f3,cap:'a walk through Al Habtoor City to the canal promenade',p:[45,-20,118,-59,139,-75,271,-233,284,-246]},
+    {n:'Business Bay Metro',look:[760,30,-1075],T:6.2,d:2596,t:201,c:0x7c4dff,cap:'Red Line · next stop: Burj Khalifa / Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,124,363,132,379,128,397,65,485,50,492,-106,385,-134,351,-156,309,-168,264,-164,152,-173,79,-164,32,-14,-176,443,-721,467,-732,714,-1022]},
+    {n:'Burj Khalifa',look:[2115,340,-1662],T:8.2,d:4772,t:405,c:0xf0a020,cap:'Downtown Dubai and Dubai Mall',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,-6,253,129,370,128,397,65,485,45,491,-23,436,-43,432,-106,385,-152,320,-169,252,-164,152,-173,79,-157,20,-53,-113,-14,-176,439,-716,467,-732,565,-848,617,-894,642,-904,666,-897,766,-811,856,-746,892,-733,1044,-917,1156,-1037,1496,-1451,1645,-1682,1697,-1807,1741,-1859,1800,-1888,1866,-1891,1948,-1764,1957,-1688,2003,-1598,2028,-1585,2055,-1592,2071,-1614,2067,-1643]},
+    {n:'Jumeirah beach',look:[-2760,4,-1420],T:8.2,d:4991,t:523,c:0x0fa3a3,cap:'the sea · 2.7 km away in a straight line',p:[40,33,2,78,49,115,55,133,-17,221,-37,235,120,360,132,384,65,485,45,491,-23,436,-43,432,-213,300,-242,263,-278,184,-308,151,-359,123,-469,99,-634,-16,-778,-98,-1081,-340,-1242,-479,-1266,-510,-1275,-546,-1270,-575,-1234,-637,-1218,-679,-1221,-695,-1234,-703,-1253,-691,-1416,-443,-1433,-444,-1710,-635,-1838,-393,-1961,-198,-2334,-460,-2386,-507,-2386,-540,-2267,-702,-2252,-737,-2348,-808,-2327,-848,-2345,-869,-2299,-940,-2306,-963,-2391,-1030,-2372,-1058]}].map(r=>{
     const P=[];for(let i=0;i<r.p.length;i+=2)P.push(V3(r.p[i],6,r.p[i+1]));
     const curve=new THREE.CatmullRomCurve3(P,false,'centripetal');curve.arcLengthDivisions=Math.max(300,Math.round(curve.getLength()/5));curve.updateArcLengths();
     const L=curve.getLength(),SEG=Math.max(60,Math.round(L/10)),RAD=6,g=new THREE.Group(),hex='#'+new THREE.Color(r.c).getHexString();
     const line=new THREE.Mesh(new THREE.TubeGeometry(curve,SEG,r.walk?2.6:5.5,RAD,false),new THREE.MeshBasicMaterial({color:r.c,fog:false}));
     const lineW=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:r.c,fog:false,depthTest:false,transparent:true,opacity:.95}));lineW.renderOrder=10;lineW.visible=false;
+    const edge=dt=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x0e1626,fog:false,depthTest:dt,transparent:!dt}));m.scale.y=.3;m.position.y=4.2;return m},lineC=edge(true),lineWC=edge(false);lineC.geometry=new THREE.TubeGeometry(curve,SEG,r.walk?4.6:9.5,RAD,false);lineWC.renderOrder=9;lineWC.visible=false;
     // the arrow that travels the route, lying on the street and pointing the way
     const S=r.walk?11:26,sh=new THREE.Shape();sh.moveTo(0,S);sh.lineTo(S*.62,-S*.75);sh.lineTo(0,-S*.36);sh.lineTo(-S*.62,-S*.75);sh.closePath();
     const arrow=new THREE.Group(),a1=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:2.5,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:0xffffff,fog:false})),a2=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x10192b,fog:false}));
@@ -1036,13 +1037,13 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const fmtD=m=>r.walk?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`,end=P[P.length-1];
     const ring=new THREE.Mesh(new THREE.RingGeometry(r.walk?16:30,r.walk?25:46,48),new THREE.MeshBasicMaterial({color:r.c,fog:false,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.set(end.x,9,end.z);ring.renderOrder=10;
     const tg=tagSprite(r.n,`${fmtD(r.d)} · about ${Math.ceil(r.t/60)} min ${r.walk?'on foot':'by car'}`,1.25),TB=tg.userData.lbl[1];tg.position.set(end.x,r.walk?55:85,end.z);tg.renderOrder=13;
-    g.add(line,lineW,arrow,cnt,ring,tg);g.visible=false;HL.add(g);
+    g.add(lineC,line,lineWC,lineW,arrow,cnt,ring,tg);g.visible=false;HL.add(g);
     // u: how far along the route (0 hides it) · mode: 'go' on the way, 'done' arrived, 'over' seen from above · pop: the label coming in · rs: ring size from above
-    const set=(u,mode,pop,rs)=>{g.visible=u>0;if(!g.visible)return null;u=Math.min(1,u);const go=mode==='go',ov=mode==='over';line.visible=!ov;lineW.visible=ov;line.geometry.setDrawRange(0,Math.floor(u*SEG)*RAD*6);
+    const set=(u,mode,pop,rs)=>{g.visible=u>0;if(!g.visible)return null;u=Math.min(1,u);const go=mode==='go',ov=mode==='over';line.visible=lineC.visible=!ov;lineW.visible=lineWC.visible=ov;{const n=Math.floor(u*SEG)*RAD*6;line.geometry.setDrawRange(0,n);lineC.geometry.setDrawRange(0,n)}
       const A=curve.getPointAt(u),t=curve.getTangentAt(u);arrow.position.set(A.x,A.y+3,A.z);arrow.rotation.y=Math.atan2(-t.x,-t.z);arrow.visible=!ov;
       cnt.visible=go&&u*L>15;cnt.position.set(A.x,A.y+(r.walk?15:32),A.z);if(go)write(`${fmtD(r.d*u)} · ${Math.round(r.t*u/60)} min`);
       ring.visible=tg.visible=!go;pop=pop===undefined?1:pop;tg.userData.lbl[1]=TB*(.55+.45*sm(pop));tg.material.opacity=sm(pop*1.6);ring.scale.setScalar((ov?rs||1:1)*(1+.14*Math.sin(performance.now()/170)));return A};
-    const widen=rad=>{lineW.geometry.dispose();lineW.geometry=new THREE.TubeGeometry(curve,SEG,rad,RAD,false)};
+    const widen=rad=>{lineW.geometry.dispose();lineW.geometry=new THREE.TubeGeometry(curve,SEG,rad,RAD,false);lineWC.geometry.dispose();lineWC.geometry=new THREE.TubeGeometry(curve,SEG,rad*1.55,RAD,false)};
     return Object.assign(r,{P,L,curve,set,widen})});
   const TBTN=()=>$('t3x').querySelector('[data-x=tour]');
   function stopTour(keep){const was=TOUR;TOUR=null;ROUTES.forEach(r=>r.set(0));setLabels('all');$('t3k').style.opacity=0;box.classList.remove('touring');TBTN().textContent='🎬 Tour';TBTN().classList.remove('on');sc.fog.near=3000;sc.fog.far=11000;
