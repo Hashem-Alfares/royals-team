@@ -848,7 +848,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
       H:t=>HD*Math.min(sm((t+110)/240),sm((810-t)/240))}})();
   // the ways on foot, on the real pavements and paths (OpenStreetMap): [t, lat] in that frame; the tower's own centre is at t -125.8, lat -123.9
   const FPY=1.08+SZF.HD+.18,WAYS=(()=>{const X=a=>a.map(q=>SZF.P(q[0],q[1])),out=[[-73.3,-135.9],[-73.3,-112],[-73.3,-88],[-73.4,-76],[-71,-64.5],[-60,-63.3],[-40,-63.5],[0,-63.5],[40,-63.5],[80,-63.5],[115,-63.5],[138,-63.5],[146,-62.5],[151,-57],[152.2,-48]];
-    return{n0:out.length,metro:X([...out,[151,-36],[150.2,-30.5],[150,-25.2],[150.7,-21.6],[155,-20.5],[190,-20.5],[240,-20.5],[290,-20.5],[340,-20.5],[385,-20.5],[399.5,-20.5],[403.3,-21.6],[404,-25.2],[404.4,-30],[407,-34.5],[415,-37],[424,-39.5],[433,-43.5],[446,-44.5],[500,-44.5],[600,-44.5],[700,-44.5],[800,-44.5],[900,-44.5],[975,-44.5],[1000,-45.5],[1012,-46],[1030,-45],[1048,-43],[1058,-42]]),
+    return{n0:out.length,metro:X([...out,[151,-36],[150.2,-30.5],[150,-25.2],[150.7,-21.6],[155,-20.5],[190,-20.5],[240,-20.5],[290,-20.5],[340,-20.5],[385,-20.5],[399.5,-20.5],[403.3,-21.6],[404,-25.2],[404.4,-30],[407,-34.5],[415,-37],[424,-39.5],[433,-43.5],[446,-44.5],[500,-44.5],[600,-44.5],[700,-44.5],[800,-44.5],[900,-44.5],[975,-44.5],[1000,-45.5],[1012,-46],[1030,-45],[1043,-44.2],[1050,-43.6]]),
       canal:X([...out,[154,-40],[160,-32],[168,-29.3],[176,-28.6],[180,-22],[180.6,-10],[180.3,2],[181,11],[184,17],[190,19.4],[200,19.5],[211,18.5],[220,16],[226,11.5]]).concat([[146,-350],[167,-342],[195,-333],[212,-324],[228,-314],[245,-304],[260,-292],[284,-275],[306,-257],[328,-238],[350,-219],[378,-194],[405,-169],[420,-154]]),
       LIFT:[SZF.P(150,-25.2),SZF.P(404,-25.2)]}})();
   // the banks of the canal near the tower, as surveyed (OpenStreetMap): the south bank west to east, the north bank east to west, so the water is on the left of each. The promenade stands 1.4 m above the water
@@ -899,7 +899,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
       g.setAttribute('c2',new THREE.InstancedBufferAttribute(c2,3));g.setAttribute('skin',new THREE.InstancedBufferAttribute(sk,3));g.setAttribute('ph',new THREE.InstancedBufferAttribute(ph,1));m.frustumCulled=false;m.castShadow=true;return m};
     return{U,crowd}})();
   // ---- trees that look like trees: date palms (a slim leaning trunk under a crown of drooping fronds) and shade trees (a soft, uneven canopy of leaves) ----
-  let HCTREE=null,TWTREE=null,PLANT=null,PRTREE=null,STREET=null;
+  let HCTREE=null,TWTREE=null,PLANT=null,PRTREE=null,STREET=null;const STW=[];
   const TREES=(()=>{let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rnd();
     const mg=gs=>{const pos=[],nor=[],uv=[],col=[];gs.forEach(g0=>{const g=g0.index?g0.toNonIndexed():g0,P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv&&g.attributes.uv.array,C=g.attributes.color&&g.attributes.color.array,n=P.length/3;
         for(let i=0;i<P.length;i++){pos.push(P[i]);nor.push(N[i])}for(let i=0;i<n;i++){uv.push(U?U[2*i]:0,U?U[2*i+1]:0);col.push(C?C[3*i]:1,C?C[3*i+1]:1,C?C[3*i+2]:1)}});
@@ -1536,8 +1536,10 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       strip(-70.5,212,-61.3,-48.2,1.075,L({map:road}),0);           // the street
       strip(-70.5,212,-70,-61.6,1.085,pav);strip(-70.5,138,-47.9,-44.6,1.085,pav);   // its pavements
       strip(138,190,-47.9,-23,1.085,pav);strip(173,187,-23,12,1.085,pav);strip(173,228,12,26,1.085,pav);   // the foot of the lift and the stairs, then under the bridge towards the canal
+      strip(440,1003.5,-47.7,-41.7,1.085,pav);strip(1019.5,1040,-47.7,-41.7,1.085,pav);strip(1040,1078,-58,-37.5,1.085,pav);strip(398,440,-47.7,-41.7,1.085,pav);   // north bank: the pavement beside the metro line, and the square at the station entrance
+      {const r2=road.clone();r2.needsUpdate=true;r2.repeat.set(1/8,1/12);STW.push(strip(469,959,-56,-48,1.075,L({map:r2}),0),strip(1003.5,1019.5,-62,-36,1.075,L({map:asph})))}   // the street on the north bank, and the slip road the way crosses
       strip(-69.5,-9,-136,-70,1.08,L({map:grass}));strip(-9,13,-136,-70,1.078,L({map:asph}));strip(13,45,-86,-70,1.082,pav);                    // the lawn at the corner of Al Habtoor City
-      const kerb=new THREE.MeshLambertMaterial({color:0xbdb8ad});[[-61.6,-61.3],[-48.2,-47.9]].forEach(([a,b])=>{const m=new THREE.Mesh(sweep([[...SZF.P(-70.5,0),1.06],[...SZF.P(212,0),1.06]],()=>[[a,0,0],[a,.16,.16],[b,.16,.46],[b,0,.62]],1),kerb);m.castShadow=m.receiveShadow=true;STREET.add(m)})}}
+      const kerb=new THREE.MeshLambertMaterial({color:0xbdb8ad});[[-61.6,-61.3,-70.5,212],[-48.2,-47.9,-70.5,212],[-48,-47.7,469,959]].forEach(([a,b,ta,tb])=>{const m=new THREE.Mesh(sweep([[...SZF.P(ta,0),1.06],[...SZF.P(tb,0),1.06]],()=>[[a,0,0],[a,.16,.16],[b,.16,.46],[b,0,.62]],1),kerb);m.castShadow=m.receiveShadow=true;STREET.add(m);if(ta>400)STW.push(m)})}}
   // ---- street level: walk round the foot of the tower, to the canal or to the metro; drag to look around ----
   let WALK=null,wdrag=null;
   const wpath=a=>{const c=new THREE.CatmullRomCurve3(a.map(q=>new THREE.Vector3(q[0],0,q[1])),false,'centripetal');c.arcLengthDivisions=Math.max(600,a.length*60);return c};
@@ -1573,7 +1575,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     cv.addEventListener('pointerup',()=>{dg=null});cv.addEventListener('wheel',e=>{e.preventDefault();f0=Math.max(30,Math.min(85,f0+Math.sign(e.deltaY)*4));fit()},{passive:false});
     const close=()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);s.traverse(m=>{if(m.geometry){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});r.dispose();try{r.forceContextLoss()}catch(x){}o.remove()};
     o.querySelector('button').onclick=close;addEventListener('resize',fit);fit();draw()}
-  const walkHide=h=>{if(STREET)STREET.visible=!!h};
+  const walkHide=h=>{if(STREET)STREET.visible=!!h;STW.forEach(m=>m.visible=true)};let STV=false;
   const walkInfo=m=>{const R=WALKS[WALK.k];Object.entries(WALKS).forEach(([k,w])=>{if(w.line)w.line.visible=k===WALK.k});$('t3i').hidden=false;
     $('t3i').innerHTML=`<b>Street level</b>${m||R.t} · drag to look around · tap to stop or carry on<div class="wk">${Object.entries(WALKS).map(([k,w])=>`<button data-w="${k}"${k===WALK.k?' class="on"':''}>${w.n}</button>`).join('')}${PANOS.map((p,i)=>`<button data-p="${i}">360° ${esc(p.n)}</button>`).join('')}<button data-sv="1">📍 Real street photos here</button><button data-w="x">✕ Leave</button></div>
       <div class="wk ws"><span>Speed</span><button data-s="-1" aria-label="Slower">−</button><em id="wsp"></em><button data-s="1" aria-label="Faster">+</button><span id="wtm"></span></div><input type="range" id="wsl" min="0" max="1000" value="${Math.round(WALK.s*1000)}" aria-label="Where you are on the way">`;walkMeter()};
@@ -1764,7 +1766,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   if(!VIEWU&&!TOUR&&!WALK){const t=ctl.target,r=Math.hypot(t.x,t.z),R0=6500;if(r>R0){const k=1-R0/r;cam.position.x-=t.x*k;cam.position.z-=t.z*k;t.x-=t.x*k;t.z-=t.z*k}}sky.position.copy(cam.position);STARS.position.copy(cam.position);
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=(VIEWU||WALK)?.5:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
-      const nearHC=LMODE==='city'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}labelsStep(LK);ren.render(sc,cam);if(TOUR&&TOUR.grab)tsnap()})();
+      const nearHC=LMODE==='city'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}if(STREET&&!WALK){const v=!!TOUR&&cam.position.y<28;if(v!==STV){STV=v;STREET.visible=v;STW.forEach(m=>m.visible=false)}}labelsStep(LK);ren.render(sc,cam);if(TOUR&&TOUR.grab)tsnap()})();
   T3={resize,paint,viewFrom,cam,ctl,tw,sc,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
 
 const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
