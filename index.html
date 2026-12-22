@@ -130,13 +130,14 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .fl input,.fl select{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
-.seg button.on{background:var(--navy);color:#fff}
+.seg button.on{background:#c29a5b;color:#10192b;font-weight:800;box-shadow:0 0 0 2px #10192b inset}.seg button.on::before{content:'✓ '}
 .tg{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
 .tenp{font-size:13px;line-height:1.45;color:var(--ink);background:#f6f2ea;border-radius:12px;padding:9px 12px}.tenp b{font-weight:700}.tg input{width:22px;height:22px;accent-color:#b3121f}
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts2 .big{min-height:56px;display:flex;flex-direction:column;justify-content:center}.acts2 .big small{font-weight:400;font-size:12px;opacity:.8}
 .acts2 a,.acts2 button{display:flex;align-items:center;justify-content:center;text-decoration:none}
-.prev summary{cursor:pointer;color:var(--mut);font-size:14px}.prev pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:12px;border-radius:10px;margin:8px 0 0}
+.prev summary{cursor:pointer;color:var(--mut);font-size:14px}
+.more summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}.acts3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.acts3 .btn{font-size:13px;padding-left:6px;padding-right:6px}.prev pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:12px;border-radius:10px;margin:8px 0 0}
 .u .ph{margin:-14px -14px 6px;height:140px;border-radius:14px 14px 0 0;background:#1b2740 center/cover no-repeat}
 /* PDF page (rendered off screen) */
 #pdfwrap{position:fixed;left:-10000px;top:0;width:794px;pointer-events:none}
@@ -296,7 +297,7 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
 <div class="lrow"><button class="btn sm" id="lm_m">Map</button><button class="btn ghost sm" id="lm_k">Satellite</button></div>
 <div class="lmap"><iframe id="lmapf" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Al%20Habtoor%20Tower%2C%20Al%20Habtoor%20City%2C%20Dubai&z=14&output=embed" title="Map of Al Habtoor Tower"></iframe></div>
 <section class="lsec"><h3>Getting around</h3><p class="meta">Approximate times by car without traffic.</p><div class="dgrid">
-<div class="dcard"><b>1.2 km</b><span>Business Bay Metro (red line), about 14 min walk</span></div>
+<div class="dcard"><b>1.4 km</b><span>Business Bay Metro (red line), about 14 min on foot</span></div>
 <div class="dcard"><b>~10 min</b><span>Dubai Mall &amp; Burj Khalifa</span></div>
 <div class="dcard"><b>~10 min</b><span>Downtown Dubai</span></div>
 <div class="dcard"><b>~12 min</b><span>DIFC</span></div>
@@ -358,6 +359,7 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
       <label class="fl">Move-in date<input id="mvd" type="date"></label>
       <div class="tenp" id="tenp"></div>
       <div class="fl">Payment<div class="seg" id="cqs"><button type="button" data-v="1">1 cheque</button><button type="button" data-v="2">2 cheques</button><button type="button" data-v="4" class="on">4 cheques</button></div></div>
+      <div class="tenp" id="schp"></div>
       <div class="fl">Offer language<div class="seg" id="langs"><button type="button" data-v="en" class="on">English</button><button type="button" data-v="ar">العربية</button></div></div>
       <label class="tg"><input type="checkbox" id="cp" checked><span>Launch offer: 2 months free + 20% off Al Habtoor City facilities</span></label>
       <label class="tg"><input type="checkbox" id="cph" checked><span>Add the unit photos</span></label>
@@ -365,13 +367,16 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
     </section>
     <section class="card">
       <h3>2 · Send it to the client</h3>
+      <div class="fl">What the client gets<div class="seg" id="pks"><button type="button" data-v="offer" class="on">Full offer</button><button type="button" data-v="pics">Photos &amp; floor plan only</button></div></div>
+      <div class="tenp" id="pkn"></div>
       <div class="acts2">
-        <button class="btn gold big" id="bshare">Share PDF <small>WhatsApp, email…</small></button>
-        <button class="btn big" id="bpdf">Download PDF</button>
-        <a class="btn ghost" id="bwa" href="#" target="_blank" rel="noopener">WhatsApp message</a>
-        <button class="btn ghost" id="bcp">Copy text</button>
-        <button class="btn gold" id="blink" style="grid-column:1/-1">🔗 Send live offer page (you see when it is opened)</button>
+        <button class="btn gold big" id="blink">🔗 Send live link <small>you see when it is opened</small></button>
+        <button class="btn big" id="bshare">Share PDF <small>WhatsApp, email…</small></button>
       </div>
+      <details class="more"><summary>More ways to send</summary><div class="acts3">
+        <button class="btn ghost" id="bpdf">Download PDF</button>
+        <a class="btn ghost" id="bwa" href="#" target="_blank" rel="noopener">WhatsApp text</a>
+        <button class="btn ghost" id="bcp">Copy text</button></div></details>
       <div class="msg" id="msg" role="status"></div>
       <details class="prev"><summary>Preview the message</summary><pre id="wapre"></pre></details>
     </section>
@@ -483,21 +488,23 @@ const planFor=u=>{const st2=+u.u.slice(2);return u.f>=9&&u.f<=46&&st2>=1&&st2<=2
 const photoUrls=u=>{const p=photosFor(u);return Array.from({length:p.n},(_,i)=>`photos/${p.unit}-${i+1}.jpg`)};
 let CQ=4,LANG='en';
 function seg(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);drawOffer()}}
-seg('cqs',v=>CQ=+v);seg('langs',v=>LANG=v);
+let PK='offer';seg('cqs',v=>CQ=+v);seg('langs',v=>LANG=v);seg('pks',v=>PK=v);
 const DEPOSIT_PCT=5,FEE_PCT=5,VAT_PCT=5;
 const dfmt=(d,A)=>d.toLocaleDateString(A?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'});
 const addM=(d,m)=>{const x=new Date(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
+const tenEnd=(d,m)=>{const e=addM(d,m);if(e.getDate()===new Date(d).getDate())e.setDate(e.getDate()-1);return e};
 const isoDay=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
 function mvDate(){const v=$('mvd').value;let d=v?new Date(v+'T12:00:00'):new Date();if(isNaN(d))d=new Date();d.setHours(12,0,0,0);return d}
 function schedule(u,n,A,start){const base=Math.floor(u.r/n),out=[];
   for(let i=0;i<n;i++){const d=addM(start,i*(12/n));out.push({no:i+1,amt:i===n-1?u.r-base*(n-1):base,date:dfmt(d,A)})}return out}
 const money2=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
-function od(){const u=cur,v=new Date();v.setDate(v.getDate()+7);const today=new Date();const mv=mvDate(),AR=LANG==='ar',free=$('cp').checked?2:0,end=addM(mv,12+free);end.setDate(end.getDate()-1);const fee=Math.round(u.r*FEE_PCT)/100,vat=Math.round(fee*VAT_PCT)/100;
+function od(){const u=cur,v=new Date();v.setDate(v.getDate()+7);const today=new Date();const mv=mvDate(),AR=LANG==='ar',free=$('cp').checked?2:0,end=tenEnd(mv,12+free);const fee=Math.round(u.r*FEE_PCT)/100,vat=Math.round(fee*VAT_PCT)/100;
   return {u,cq:CQ,lang:LANG,promo:$('cp').checked,photos:$('cph').checked,plan:$('cpl').checked&&!!planFor(u),cn:$('cn').value.trim(),per:Math.round(u.r/CQ),com:fee,
     fee,vat,feeTotal:Math.round((fee+vat)*100)/100,dep:Math.round(u.r*DEPOSIT_PCT)/100,sched:schedule(u,CQ,LANG==='ar',mv),mv:dfmt(mv,AR),end:dfmt(end,AR),free,tenNote:AR?(free?'12 شهر + شهرين مجاناً':'12 شهر'):(free?'12 months + 2 months free':'12 months'),
     vs:v.toLocaleDateString(LANG==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}),
     today:today.toLocaleDateString(LANG==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'})}}
-function drawOffer(){const o=od();$('tenp').innerHTML=`Tenancy: <b>${esc(dfmt(mvDate(),false))}</b> to <b>${esc(dfmt((()=>{const e=addM(mvDate(),12+o.free);e.setDate(e.getDate()-1);return e})(),false))}</b> · ${o.free?'12 months + 2 months free':'12 months'}. The cheques are dated from the move-in date.`;$('wapre').textContent=wa(o);$('bwa').href='https://wa.me/?text='+encodeURIComponent(wa(o))}
+function drawOffer(){const o=od();$('tenp').innerHTML=`Tenancy: <b>${esc(dfmt(mvDate(),false))}</b> to <b>${esc(dfmt(tenEnd(mvDate(),12+o.free),false))}</b> · ${o.free?'12 months + 2 months free':'12 months'}. The cheques are dated from the move-in date.`;$('schp').innerHTML=`<b>${o.cq===1?'1 cheque':o.cq+' cheques'}:</b> `+o.sched.map(c=>`${c.no}) AED ${fmt(c.amt)} on ${esc(dfmt(addM(mvDate(),(c.no-1)*(12/o.cq)),false))}`).join(' · ')+`<br>Due at signing: <b>AED ${money2(Math.round((o.sched[0].amt+o.dep)*100)/100)}</b> to Al Habtoor (1st cheque + ${DEPOSIT_PCT}% deposit) and <b>AED ${money2(o.feeTotal)}</b> to fäm Properties (${FEE_PCT}% fee + VAT)`;$('wapre').textContent=msgText(o);$('bwa').href='https://wa.me/?text='+encodeURIComponent(msgText(o));const hasPh=photoUrls(o.u).length>0,hasPl=!!planFor(o.u);
+  $('pkn').innerHTML=PK==='pics'?`The client gets the unit details${hasPh?', the photos':''}${hasPl?' and the floor plan':''}. <b>No rent and no payment plan.</b>${hasPh||hasPl?'':' This unit has no photos or floor plan yet.'}`:`The client gets the full offer: rent, payment plan and tenancy dates${o.photos&&hasPh?', the photos':''}${o.plan?' and the floor plan':''}.`}
 function wa(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبتور* · الحبتور سيتي، الخليج التجاري، دبي
 عرض إيجار${o.cn?' لـ '+o.cn:''} · وحدة ${u.u}
 
@@ -508,7 +515,7 @@ function wa(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبت
 💰 الإيجار السنوي: *${fmt(u.r)} درهم*
 📅 تاريخ الاستلام: ${o.mv}
 🗓 مدة العقد: من ${o.mv} إلى ${o.end} (${o.tenNote})
-🧾 الدفعات (${o.cq} ${o.cq===1?'شيك':'شيكات'}):
+🧾 الدفعات (${o.cq===1?'شيك واحد':o.cq===2?'شيكين':o.cq+' شيكات'}):
 ${o.sched.map(c=>`   ${c.no}) ${fmt(c.amt)} درهم · ${c.date}`).join('\n')}
 🔐 التأمين (${DEPOSIT_PCT}%): ${money2(o.dep)} درهم
 ↳ الشيكات والتأمين باسم *الحبتور* (المالك وإدارة العقار)${bankLn(PAYEE.hab,true)?'\n   '+bankLn(PAYEE.hab,true):''}
@@ -560,9 +567,47 @@ function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;const u=cur;$('dt'
   $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}$('mvd').min=isoDay(new Date());if(!$('mvd').value||$('mvd').value<$('mvd').min)$('mvd').value=$('mvd').min;drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
 async function imgData(url,max=1400){const b=await (await fetch(url)).blob();const bm=await createImageBitmap(b);const k=Math.min(1,max/Math.max(bm.width,bm.height));
   const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',0.82),w:c.width,h:c.height}}
+function ppL(o){const A=o.lang==='ar';return A?{off:'عرض إيجار',ten:'مدة العقد',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',schH:'شيكات الإيجار · باسم الحبتور',due:'المطلوب عند التوقيع',first:'الشيك الأول',mgmt:'العقد والدفعات والتأمين كلها مع إدارة الحبتور مباشرة. فام العقارية بتستلم عمولة الوكالة بس.',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq===2?'شيكين':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
+   :{off:'RENT OFFER',ten:'Tenancy',toH:'Payable to Al Habtoor (landlord & property management)',toF:'Payable to fäm Properties',schH:'Rent cheques · payable to Al Habtoor',due:'Due at signing',first:'1st cheque',mgmt:'The tenancy contract, rent cheques and security deposit are handled directly by Al Habtoor property management. fäm Properties receives the agency fee only.',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'}}
+// ---- the unit on its own, with no rent and no payment plan: details, photos, floor plan ----
+function brochureHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{},L=ppL(o);
+  const B=A?{k:'الوحدة',life:'الحياة في البرج',li:['مسابح في الطوابق 8 و47 و70 بإطلالات مفتوحة على دبي','نوادي رياضية، سبا، بخار وساونا','مطعم في السماء، كافيه ومناطق لعب للأطفال','على قناة دبي المائية وشارع الشيخ زايد مباشرة','دبي مول وبرج خليفة حوالي 10 دقائق بالسيارة'],nx:'الصور والمخطط في الصفحات التالية.',ph:'الصور لهذه الوحدة أو لوحدة بنفس المخطط.'}
+   :{k:'RESIDENCE',life:'Life at the tower',li:['Pools on levels 8, 47 and 70, with open views over Dubai','Gyms, spa, steam and sauna','Sky restaurant, café and children’s play areas','On the Dubai Water Canal, right on Sheikh Zayed Road','Dubai Mall and Burj Khalifa about 10 minutes by car'],nx:'Photos and the floor plan are on the next pages.',ph:'Photos are of this unit or a unit with the same layout.'};
+  return `<div dir="${A?'rtl':'ltr'}" style="height:100%;display:flex;flex-direction:column;font-family:${A?'Cairo,':''}Inter,Arial,sans-serif">
+  <div class="pp-band"><div><div class="t1">${L.name}</div><div class="t2">${L.loc}</div></div><div class="r"><div class="k">${B.k}</div><div class="pun">${L.unit} ${esc(u.u)}</div></div></div>
+  <div class="pp-hero" style="height:430px;${hero?`background-image:url('${hero}')`:''}"></div>
+  <div class="pp-body"><div><div class="pp-h">${L.det}</div><table class="pp-tbl">
+   <tr><td>${L.type}</td><td>${esc(A?ta(u.t):(TYPE_EN[u.t]||u.t))}</td></tr><tr><td>${L.floor}</td><td>${u.f}</td></tr>
+   <tr><td>${L.size}</td><td>${fmt(u.s)} ${L.sqft}</td></tr><tr><td>${L.view}</td><td>${esc(A?va(u.v):u.v)}</td></tr>
+   <tr><td>${L.park}</td><td>${L.one}</td></tr><tr><td>${L.cond}</td><td>${L.newu}</td></tr></table></div>
+   <div><div class="pp-h">${B.life}</div><div class="pp-price">${B.li.map(x=>`<div class="ln" style="justify-content:flex-start;gap:8px"><span style="color:#a07a3f">●</span><span>${x}</span></div>`).join('')}</div></div></div>
+  <div class="pp-for" style="margin-top:6px">${o.cn?`${L.pf}: <b style="color:#10192b">${esc(o.cn)}</b> · `:''}${L.date}: ${esc(o.today)} · ${B.nx}</div>
+  <div class="pp-foot"><div class="ag">${L.agent}<b>${esc(ag.name||'')}</b>${ag.phone?'+'+esc(ag.phone)+' · ':''}${esc(ag.email||'')}<div style="margin-top:6px;font-size:11px">${B.ph}</div></div><div class="brand">fäm<br><span style="font-size:12px;font-weight:600;color:#5b6475">Properties</span></div></div></div>`}
+function waPics(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبتور* · الحبتور سيتي، الخليج التجاري، دبي
+وحدة ${u.u}${o.cn?' · '+o.cn:''}
+
+🏠 ${ta(u.t)}
+📐 طابق ${u.f} · ${fmt(u.s)} قدم²
+🌇 إطلالة ${va(u.v)}
+وحدة جديدة غير مفروشة مع موقف واحد.
+📍 الموقع: ${MAPURL}
+
+${ag.name||''}${ag.phone?' · +'+ag.phone:''}
+fäm Properties`;
+ return `*Al Habtoor Tower* · Al Habtoor City, Business Bay, Dubai
+Unit ${u.u}${o.cn?' · for '+o.cn:''}
+
+🏠 ${TYPE_EN[u.t]||u.t}
+📐 Floor ${u.f} · ${fmt(u.s)} sq ft
+🌇 ${u.v} view
+Brand-new, unfurnished, 1 parking space.
+📍 Location: ${MAPURL}
+
+${ag.name||''}${ag.phone?' · +'+ag.phone:''}
+fäm Properties`}
+const msgText=o=>PK==='pics'?waPics(o):wa(o);
 function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
-  const L=A?{off:'عرض إيجار',ten:'مدة العقد',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',schH:'شيكات الإيجار · باسم الحبتور',due:'المطلوب عند التوقيع',first:'الشيك الأول',mgmt:'العقد والدفعات والتأمين كلها مع إدارة الحبتور مباشرة. فام العقارية بتستلم عمولة الوكالة بس.',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
-   :{off:'RENT OFFER',ten:'Tenancy',toH:'Payable to Al Habtoor (landlord & property management)',toF:'Payable to fäm Properties',schH:'Rent cheques · payable to Al Habtoor',due:'Due at signing',first:'1st cheque',mgmt:'The tenancy contract, rent cheques and security deposit are handled directly by Al Habtoor property management. fäm Properties receives the agency fee only.',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'};
+  const L=ppL(o);
   const money=n=>A?`${money2(n)} ${L.aed}`:`AED ${money2(n)}`;
   return `<div dir="${A?'rtl':'ltr'}" style="height:100%;display:flex;flex-direction:column;font-family:${A?'Cairo,':''}Inter,Arial,sans-serif">
   <div class="pp-band"><div><div class="t1">${L.name}</div><div class="t2">${L.loc}</div></div><div class="r"><div class="k">${L.off}</div><div class="pun">${L.unit} ${esc(u.u)}</div></div></div>
@@ -589,35 +634,36 @@ function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
   <div class="pp-for" style="margin-top:12px">${o.cn?`${L.pf}: <b style="color:#10192b">${esc(o.cn)}</b> · `:''}${L.date}: ${esc(o.today)} · ${L.valid}: <b style="color:#10192b">${esc(o.vs)}</b></div>
   <div class="pp-foot"><div class="ag">${L.agent}<b>${esc(ag.name||'')}</b>${ag.phone?'+'+esc(ag.phone)+' · ':''}${esc(ag.email||'')}<div style="margin-top:6px;font-size:11px">${L.note}</div></div><div class="brand">fäm<br><span style="font-size:12px;font-weight:600;color:#5b6475">Properties</span></div></div></div>`}
 function fitPdf(){const pg=$('pdfpage'),bd=pg.querySelector('.pp-band'),hr=pg.querySelector('.pp-hero');let ov=pg.scrollHeight-pg.clientHeight;if(ov<=0)return;
-  let c=Math.min(ov,26);bd.style.height=(132-c)+'px';bd.style.paddingTop=bd.style.paddingBottom=(30-c/2)+'px';ov-=c;if(ov>0){c=Math.min(ov,72);hr.style.height=(72-c)+'px';ov-=c}if(ov>0){const ft=pg.querySelector('.pp-foot');ft.style.marginBottom=Math.max(8,28-ov)+'px'}}
+  let c=Math.min(ov,26);bd.style.height=(132-c)+'px';bd.style.paddingTop=bd.style.paddingBottom=(30-c/2)+'px';ov-=c;if(ov>0){const h0=hr.offsetHeight;c=Math.min(ov,h0);hr.style.height=(h0-c)+'px';ov-=c}if(ov>0){const ft=pg.querySelector('.pp-foot');ft.style.marginBottom=Math.max(8,28-ov)+'px'}}
 let PDFBUSY=false;
-async function makePdf(){const o=od(),u=o.u,urls=photoUrls(u);
-  const pics=o.photos||urls.length?await Promise.all(urls.slice(0,o.photos?7:1).map(x=>imgData(x).catch(()=>null))):[];
-  const hero=pics[0]&&pics[0].url;$('pdfpage').innerHTML=pageHtml(o,hero);fitPdf();
+async function makePdf(){const o=od(),u=o.u,urls=photoUrls(u),PICS=PK==='pics',wantPh=PICS||o.photos,wantPl=(PICS||o.plan)&&!!planFor(u);
+  if(PICS&&!urls.length&&!wantPl)throw new Error('this unit has no photos or floor plan yet.');
+  const pics=await Promise.all(urls.slice(0,PICS?13:wantPh?7:1).map(x=>imgData(x).catch(()=>null)));
+  const hero=pics[0]&&pics[0].url;$('pdfpage').innerHTML=PICS?brochureHtml(o,hero):pageHtml(o,hero);fitPdf();
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const c=await html2canvas($('pdfpage'),{scale:1.6,backgroundColor:'#ffffff',useCORS:true,logging:false});
   const d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});d.addImage(c.toDataURL('image/jpeg',0.88),'JPEG',0,0,595,842);
-  const rest=o.photos?pics.slice(1).filter(Boolean):[];
-  if(rest.length){d.addPage();d.setFillColor(16,25,43);d.rect(0,0,595,62,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(16);
-    d.text('Unit '+u.u+' · Photos',30,38);const gw=(595-30*2-12)/2,gh=gw*0.68;
-    rest.slice(0,6).forEach((p,i)=>{const x=30+(i%2)*(gw+12),y=80+Math.floor(i/2)*(gh+12);
+  const rest=wantPh?pics.slice(1).filter(Boolean):[],gw=(595-30*2-12)/2,gh=gw*0.68;
+  for(let pg=0;pg*6<rest.length;pg++){d.addPage();d.setFillColor(16,25,43);d.rect(0,0,595,62,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(16);
+    d.text('Unit '+u.u+' · Photos'+(rest.length>6?' '+(pg+1)+' of '+Math.ceil(rest.length/6):''),30,38);
+    rest.slice(pg*6,pg*6+6).forEach((p,i)=>{const x=30+(i%2)*(gw+12),y=80+Math.floor(i/2)*(gh+12);
       const r=Math.max(gw/p.w,gh/p.h),w=p.w*r,h=p.h*r;d.saveGraphicsState&&d.saveGraphicsState();d.rect(x,y,gw,gh,null);d.clip&&d.clip();d.discardPath&&d.discardPath();
       d.addImage(p.url,'JPEG',x+(gw-w)/2,y+(gh-h)/2,w,h);d.restoreGraphicsState&&d.restoreGraphicsState()});
     d.setTextColor(91,100,117);d.setFont('helvetica','normal');d.setFontSize(9);d.text('Photos are of this unit or a unit with the same layout. fäm Properties',30,825)}
-  if(o.plan){try{const pl=await imgData(planFor(u),1800);d.addPage('a4','landscape');const W=842,H=595,r=Math.min(W/pl.w,H/pl.h);d.addImage(pl.url,'JPEG',(W-pl.w*r)/2,(H-pl.h*r)/2,pl.w*r,pl.h*r)}catch(e){}}
-  const name=`Al Habtoor Tower ${u.u} - Rent offer${o.cn?' - '+o.cn.replace(/[^\w\s-]/g,''):''}.pdf`;
-  return {blob:d.output('blob'),name,pics:o.photos?urls:[],plan:o.plan?planFor(u):null}}
+  if(wantPl){try{const pl=await imgData(planFor(u),1800);d.addPage('a4','landscape');const W=842,H=595,r=Math.min(W/pl.w,H/pl.h);d.addImage(pl.url,'JPEG',(W-pl.w*r)/2,(H-pl.h*r)/2,pl.w*r,pl.h*r)}catch(e){}}
+  const cl=o.cn?' - '+o.cn.replace(/[^\w\s-]/g,''):'',name=PICS?`Al Habtoor Tower ${u.u} - Photos and floor plan${cl}.pdf`:`Al Habtoor Tower ${u.u} - Rent offer${cl}.pdf`;
+  return {blob:d.output('blob'),name}}
 async function withPdf(btn,fn){if(PDFBUSY||!await gate())return;PDFBUSY=true;btn.disabled=true;const t=btn.innerHTML;btn.innerHTML='Preparing…';$('msg').textContent='';
   try{await fn(await makePdf())}catch(e){if(e&&e.name==='AbortError')$('msg').textContent='';else{$('msg').textContent='Could not make the PDF: '+(e.message||e)}}finally{btn.innerHTML=t;btn.disabled=false;PDFBUSY=false}}
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('bpdf').onclick=()=>withPdf($('bpdf'),async r=>{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='PDF downloaded.'});
 $('bshare').onclick=()=>withPdf($('bshare'),async r=>{const f=[new File([r.blob],r.name,{type:'application/pdf'})];   // the PDF alone: its photos and floor plan are already inside it
-  const data={files:f,title:r.name,text:wa(od())};
+  const data={files:f,title:r.name,text:msgText(od())};
   if(navigator.canShare&&navigator.canShare(data)){await navigator.share(data);logOffer('Shared PDF');$('msg').textContent='Shared.'}
   else if(navigator.canShare&&navigator.canShare({files:[f[0]]})){await navigator.share({files:[f[0]],title:r.name});logOffer('Shared PDF');$('msg').textContent='Shared.'}
   else{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='Sharing is not available on this device, so the PDF was downloaded.'}});
-function logOffer(ch){const o=od();call('logOffer',TOKEN,{phone:$('cpn').value,unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:ch+(o.photos?' + photos':'')}).catch(()=>{})}
-$('bwa').addEventListener('click',async e=>{e.preventDefault();if(!await gate())return;const p=normPh($('cpn').value);open('https://wa.me/'+p+'?text='+encodeURIComponent(wa(od())),'_blank');logOffer('WhatsApp')});
+function logOffer(ch){const o=od();call('logOffer',TOKEN,{phone:$('cpn').value,unit:o.u.u,type:o.u.t,rent:o.u.r,cheques:o.cq,promo:o.promo,client:o.cn,lang:o.lang,channel:(PK==='pics'?'Photos only · ':'')+ch+(PK!=='pics'&&o.photos?' + photos':'')}).catch(()=>{})}
+$('bwa').addEventListener('click',async e=>{e.preventDefault();if(!await gate())return;const p=normPh($('cpn').value);open('https://wa.me/'+p+'?text='+encodeURIComponent(msgText(od())),'_blank');logOffer('WhatsApp')});
 let DIMG='';
 $('dms').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('dms').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('dp').onchange=async()=>{const f=$('dp').files[0];DIMG='';$('dpv').hidden=true;if(!f)return;
@@ -637,7 +683,7 @@ $('b3dv').onclick=async()=>{const u=cur;$('dlg').close();VIEW='tower';tabs();doc
 ['q','ft','fv','ff','fr'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
 $('fa').onclick=()=>{SF=SF==='available'?'all':'available';$('fa').classList.toggle('on',SF==='available');shown=60;render()};
 $('more').onclick=()=>{shown+=60;render()};
-$('bcp').onclick=async()=>{if(!await gate())return;try{await navigator.clipboard.writeText(wa(od()));$('msg').textContent='Copied. Paste it to the client.';logOffer('Copied text')}catch(e){$('msg').textContent='Copy was blocked. Use the WhatsApp button.'}};
+$('bcp').onclick=async()=>{if(!await gate())return;try{await navigator.clipboard.writeText(msgText(od()));$('msg').textContent='Copied. Paste it to the client.';logOffer('Copied text')}catch(e){$('msg').textContent='Copy was blocked. Use the WhatsApp button.'}};
 $('brel').onclick=async()=>{if(!confirm('Release the hold on unit '+cur.u+'? It becomes available for everyone.'))return;const b=$('brel');b.disabled=true;
   try{apply(await call('releaseHold',TOKEN,cur.u,''));$('msg').textContent='Hold released. The unit is available again.';$('brel').hidden=true;$('ss').value='available'}catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false}};
 $('bsave').onclick=async()=>{const b=$('bsave');b.disabled=true;
@@ -1434,14 +1480,14 @@ $('non').onclick=async()=>{const b=$('non');b.disabled=true;b.textContent='…';
 
 // ---- live offer page ----
 const BASE=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
-$('blink').onclick=async()=>{if(!await gate())return;const b=$('blink'),o=od(),u=o.u,A=o.lang==='ar',ph=photosFor(u);b.disabled=true;const t=b.textContent;b.textContent='Creating the page…';
-  try{const data={unit:u.u,type:u.t,typeL:A?ta(u.t):(TYPE_EN[u.t]||u.t),floor:u.f,size:u.s,viewL:A?va(u.v):u.v,rent:u.r,cq:o.cq,lang:o.lang,promo:o.promo,client:o.cn,phone:$('cpn').value,
-      sched:o.sched,dep:o.dep,fee:o.fee,vat:o.vat,feeTotal:o.feeTotal,depPct:DEPOSIT_PCT,feePct:FEE_PCT,vatPct:VAT_PCT,vs:o.vs,mv:o.mv,end:o.end,tenNote:o.tenNote,
-      photos:ph.unit?Array.from({length:Math.min(ph.n,10)},(_,i)=>BASE+`photos/${ph.unit}-${i+1}.jpg`):[],plan:planFor(u)?BASE+planFor(u):''};
+$('blink').onclick=async()=>{if(!await gate())return;const b=$('blink'),o=od(),u=o.u,A=o.lang==='ar',ph=photosFor(u);b.disabled=true;const t=b.innerHTML;b.textContent='Creating the page…';
+  try{const PICS=PK==='pics',base={unit:u.u,type:u.t,typeL:A?ta(u.t):(TYPE_EN[u.t]||u.t),floor:u.f,size:u.s,viewL:A?va(u.v):u.v,lang:o.lang,client:o.cn,phone:$('cpn').value,
+      photos:ph.unit&&(PICS||o.photos)?Array.from({length:Math.min(ph.n,PICS?14:10)},(_,i)=>BASE+`photos/${ph.unit}-${i+1}.jpg`):[],plan:(PICS||o.plan)&&planFor(u)?BASE+planFor(u):''};
+    const data=PICS?{...base,noOffer:true}:{...base,rent:u.r,cq:o.cq,promo:o.promo,sched:o.sched,dep:o.dep,fee:o.fee,vat:o.vat,feeTotal:o.feeTotal,depPct:DEPOSIT_PCT,feePct:FEE_PCT,vatPct:VAT_PCT,vs:o.vs,mv:o.mv,end:o.end,tenNote:o.tenNote};
     const r=await call('createLink',TOKEN,data);if(!r.ok){$('msg').textContent=`This client is already registered to ${r.owner} until ${r.until}.`;return}
-    const url=BASE+'offer.html?o='+r.id,txt=(A?`مرحبا ${o.cn}، هذا عرض الإيجار للوحدة ${u.u} في برج الحبتور:\n`:`Hello ${o.cn}, here is your rent offer for unit ${u.u} at Al Habtoor Tower:\n`)+url+(A?'\n\nوجولة ثلاثية الأبعاد توصلك لبيتك:\n':'\n\nAnd a 3D tour that ends at your home:\n')+BASE+'?o='+r.id;
+    const url=BASE+'offer.html?o='+r.id,txt=(PICS?(A?`مرحبا ${o.cn}، هذه صور ومخطط الوحدة ${u.u} في برج الحبتور:\n`:`Hello ${o.cn}, here are the photos and floor plan of unit ${u.u} at Al Habtoor Tower:\n`):(A?`مرحبا ${o.cn}، هذا عرض الإيجار للوحدة ${u.u} في برج الحبتور:\n`:`Hello ${o.cn}, here is your rent offer for unit ${u.u} at Al Habtoor Tower:\n`))+url+(A?'\n\nوجولة ثلاثية الأبعاد توصلك لبيتك:\n':'\n\nAnd a 3D tour that ends at your home:\n')+BASE+'?o='+r.id;
     open('https://wa.me/'+normPh($('cpn').value)+'?text='+encodeURIComponent(txt),'_blank');$('msg').textContent='Live page sent. You will get a notification when the client opens it.'}
-  catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.textContent=t}};
+  catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.innerHTML=t}};
 // ---- team ranking ----
 async function loadRank(){try{const R=await call('teamStats',TOKEN);$('brep').hidden=$('bown').hidden=!admin();
   $('rank').innerHTML=R.length?`<table class="rk"><tr><th>#</th><th>Agent</th><th>Offers</th><th>Opened</th><th>Deposits</th><th>Contracts</th></tr>${R.map((a,i)=>`<tr class="${ME&&a.name===ME.name?'rkme':''}"><td>${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td>${esc(a.name)}</td><td>${a.offers}</td><td>${a.opened}</td><td>${a.deposits}</td><td>${a.contracts}</td></tr>`).join('')}</table>`:'<p class="meta">No activity yet this month.</p>'}catch(e){$('rank').innerHTML='<p class="meta">Could not load the ranking.</p>'}}
