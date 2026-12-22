@@ -1021,7 +1021,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const MAPG=new THREE.Group();MAPG.visible=false;sc.add(MAPG);let mapOK=false,mapBusy=false;
   // the ground as it looks, not as a street map draws it: asphalt roads with kerbs, paved paths, sand-coloured land, green parks, deep water, and no names printed on the ground
   // (names stand up as labels instead). A second drawing of the same map, black with the roads lit, becomes the street lighting at night.
-  const GREAL=(()=>{try{return /[?&]ground=real/.test(location.search)||localStorage.getItem('ground')==='real'}catch(e){return false}})();let DAYP=null,NGTP=null;
+  const GREAL=(()=>{try{return !(/[?&]ground=map/.test(location.search)||localStorage.getItem('ground')==='map')}catch(e){return true}})();   // the ground as it looks is the normal one; ?ground=map brings the plain street map backlet DAYP=null,NGTP=null;
   const realGround=style=>{const A='#4b4f56',A2='#5a5e65',K='#a8a59b';DAYP={};NGTP={};
     style.layers=style.layers.filter(l=>l.type!=='symbol'&&l.type!=='raster'&&!/hatching|boundary/.test(l.id));
     style.layers.forEach(l=>{const id=l.id,t=l.type,sl=l['source-layer'],prop=t==='background'?'background-color':t==='fill'?'fill-color':t==='line'?'line-color':null;if(!prop)return;let d=null,n='#000000';
