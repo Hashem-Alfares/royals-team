@@ -1189,8 +1189,9 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function startTour(){if(VIEWU)$('t3vb').onclick();ctl.autoRotate=false;
     if(SUN){SUN=false;SUNSET=false;$('t3s').hidden=true;PATH.visible=false;if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}
     DAY=true;if(!REAL)setReal(true);ROUTES.forEach(r=>r.set(0));box.classList.add('touring');TBTN().textContent='■ Stop tour';
-    // the last scene: a real available unit that looks towards Burj Khalifa
-    const bz=Math.atan2(2115,1662),cands=UNITS.filter(u=>st(u)==='available'&&u.f>=20&&u.f<=46).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));let d=Math.abs(az-bz);d=Math.min(d,2*Math.PI-d);return d<.95?{u,az,d:d-u.f/300}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
+    // the last scene: a real available unit, as high as possible, that looks towards Burj Khalifa or towards the sunset over the sea (whichever is on offer today)
+    const bz=Math.atan2(2115,1662),sz=sunAt(riseSet[1]).az,ad=(a,b)=>{const d=Math.abs(a-b)%(2*Math.PI);return Math.min(d,2*Math.PI-d)},av=UNITS.filter(u=>st(u)==='available'),hi=av.filter(u=>u.f>=20);
+    const cands=(hi.length?hi:av).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));return{u,az,d:Math.min(ad(az,bz),ad(az,sz)+.1)-u.f/300}}).filter(Boolean).sort((a,b)=>a.d-b.d);
     const best=(cands[0]&&cands[0].u)||null,bestAz=cands[0]?cands[0].az:0,uc=best&&unitCam(best);
     const spline=K=>{const P=new THREE.CatmullRomCurve3(K.map(k=>k[0]),false,'centripetal'),Q=new THREE.CatmullRomCurve3(K.map(k=>k[1]),false,'centripetal');return k=>[P.getPoint(sm(k)),Q.getPoint(sm(k))]};
     // 1. in from the canal, along the boulevard of Al Habtoor City between the hotels and the residences, towards the tower
@@ -1208,7 +1209,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
         const u=eio(dt/r.T),s=u*r.L,af=dt-r.T,arr=sm(af/1.1),A=r.set(dt<=0?.0001:u,af<0?'go':af<2.4?'done':'over',af/.6,OV.H/1000);
         const uc=(s-lag)/r.L,C=uc>0?r.curve.getPointAt(uc):P0.clone().addScaledVector(t0,s-lag),F=r.curve.getPointAt(Math.min(1,(s+lead)/r.L)),w=sm((s-a0)/(a1-a0));
         // high while it is still beside the tower, down behind the arrow on the open road, lower still on arrival to look at the place itself
-        const Hc=(H+(walk?(r.far?75:0):190)*(1-sm((s-a1)/700)))*(1-arr)+(walk?62:112)*arr,pos=E.clone().lerp(V3(C.x,Hc,C.z),w),tgt=V3(0,150,0).lerp(V3(A.x,30,A.z),sm(dt/1.2)).lerp(V3(F.x,10,F.z),w).lerp(LK,arr);
+        const Hc=(H+(walk?(r.far?75:0):190)*(1-sm((s-a1)/700)))*(1-arr)+(walk?62:112)*arr,pos=E.clone().lerp(V3(C.x,Hc,C.z),w),tgt=V3(0,150,0).lerp(V3(A.x,30,A.z),sm(dt/1.2)*(walk?1:.35)).lerp(V3(F.x,10,F.z),w).lerp(LK,arr);
         if(af>1.6){const wy=sm((af-1.6)/1.8),wx=sm((af-2.3)/1.3);pos.set(pos.x+(OV.pos.x-pos.x)*wx,pos.y+(OV.pos.y-pos.y)*wy,pos.z+(OV.pos.z-pos.z)*wx);tgt.lerp(OV.tgt,wy)}return[pos,tgt]}};
     // 4. all four routes together, from far above
     let ALL=null;const wide=k=>{if(!ALL){ALL=over(ROUTES.flatMap(r=>r.P.map(p=>[p.x,p.z])),1,0);ROUTES.forEach(r=>r.widen(ALL.H*.0046))}return[ALL.pos.clone().add(V3(0,-ALL.H*.05*k,0)),ALL.tgt]};
