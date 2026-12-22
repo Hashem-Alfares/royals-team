@@ -132,12 +132,13 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
 .seg button.on{background:#c29a5b;color:#10192b;font-weight:800;box-shadow:0 0 0 2px #10192b inset}.seg button.on::before{content:'✓ '}
 .tg{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
-.tenp{font-size:13px;line-height:1.45;color:var(--ink);background:#f6f2ea;border-radius:12px;padding:9px 12px}.tenp b{font-weight:700}.tg input{width:22px;height:22px;accent-color:#b3121f}
+.tenp{font-size:13px;line-height:1.45;color:var(--ink);background:rgba(194,154,91,.13);border:1px solid rgba(194,154,91,.42);border-radius:12px;padding:9px 12px}.tenp:empty{display:none}.dsel{display:grid;grid-template-columns:1fr 1.6fr 1.15fr;gap:8px}.dsel select{width:100%;min-width:0}.dq{display:flex;flex-wrap:wrap;gap:6px}.dq button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}.dq button.on{background:#c29a5b;border-color:#c29a5b;color:#10192b;font-weight:800}
+@media (prefers-color-scheme:dark){.btn:not(.gold):not(.ghost){background:#25355a;box-shadow:0 0 0 1px #40548a inset}}.tenp b{font-weight:700}.tg input{width:22px;height:22px;accent-color:#b3121f}
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts2 .big{min-height:56px;display:flex;flex-direction:column;justify-content:center}.acts2 .big small{font-weight:400;font-size:12px;opacity:.8}
 .acts2 a,.acts2 button{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .prev summary{cursor:pointer;color:var(--mut);font-size:14px}
-.more summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}.acts3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.acts3 .btn{font-size:13px;padding-left:6px;padding-right:6px}.prev pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:12px;border-radius:10px;margin:8px 0 0}
+.mw summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}.acts3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.acts3 .btn{font-size:13px;padding-left:6px;padding-right:6px}.prev pre{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:12px;border-radius:10px;margin:8px 0 0}
 .u .ph{margin:-14px -14px 6px;height:140px;border-radius:14px 14px 0 0;background:#1b2740 center/cover no-repeat}
 /* PDF page (rendered off screen) */
 #pdfwrap{position:fixed;left:-10000px;top:0;width:794px;pointer-events:none}
@@ -357,7 +358,7 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
     <section class="card">
       <h3>1 · Build the offer</h3>
       <div class="two"><label class="fl">Client name<input id="cn" autocomplete="off" placeholder="e.g. Mr. Ahmed Ali"></label><label class="fl">Client mobile (WhatsApp)<input id="cpn" inputmode="tel" autocomplete="off" placeholder="e.g. 050 123 4567"></label></div>
-      <label class="fl">Move-in date<input id="mvd" type="date"></label>
+      <div class="fl">Move-in date<div class="dsel"><select id="mvdd" aria-label="Day"></select><select id="mvdm" aria-label="Month"></select><select id="mvdy" aria-label="Year"></select></div><div class="dq" id="mvq"><button type="button" data-q="0">Today</button><button type="button" data-q="7">In a week</button><button type="button" data-q="m1">1st of next month</button><button type="button" data-q="30">In a month</button></div><input id="mvd" type="hidden"></div>
       <div class="tenp" id="tenp"></div>
       <div class="fl">Payment<div class="seg" id="cqs"><button type="button" data-v="1">1 cheque</button><button type="button" data-v="2">2 cheques</button><button type="button" data-v="4" class="on">4 cheques</button></div></div>
       <div class="tenp" id="schp"></div>
@@ -374,7 +375,7 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
         <button class="btn gold big" id="blink">🔗 Send live link <small>you see when it is opened</small></button>
         <button class="btn big" id="bshare">Share PDF <small>WhatsApp, email…</small></button>
       </div>
-      <details class="more"><summary>More ways to send</summary><div class="acts3">
+      <details class="mw"><summary>More ways to send</summary><div class="acts3">
         <button class="btn ghost" id="bpdf">Download PDF</button>
         <a class="btn ghost" id="bwa" href="#" target="_blank" rel="noopener">WhatsApp text</a>
         <button class="btn ghost" id="bcp">Copy text</button></div></details>
@@ -495,6 +496,15 @@ const dfmt=(d,A)=>d.toLocaleDateString(A?'ar-AE-u-nu-latn':'en-GB',{day:'numeric
 const addM=(d,m)=>{const x=new Date(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
 const tenEnd=(d,m)=>{const e=addM(d,m);if(e.getDate()===new Date(d).getDate())e.setDate(e.getDate()-1);return e};
 const isoDay=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// the move-in date is picked by numbers (day, month, year) or with one tap on a ready choice; it can never be before today
+function mvQ(q){const t=new Date();t.setHours(12,0,0,0);return q==='m1'?new Date(t.getFullYear(),t.getMonth()+1,1,12):q==='30'?addM(t,1):new Date(t.getFullYear(),t.getMonth(),t.getDate()+(+q),12)}
+function mvSync(){const d=mvDate(),y0=new Date().getFullYear(),dy=$('mvdy'),dm=$('mvdm'),dd=$('mvdd');
+  if(dy.options.length!==3||+dy.options[0].value!==y0)dy.innerHTML=[y0,y0+1,y0+2].map(y=>`<option>${y}</option>`).join('');
+  if(!dm.options.length)dm.innerHTML=MONS.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  const n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();if(dd.options.length!==n)dd.innerHTML=Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');
+  dy.value=d.getFullYear();dm.value=d.getMonth();dd.value=d.getDate();const iso=isoDay(d);$('mvq').querySelectorAll('button').forEach(b=>b.classList.toggle('on',isoDay(mvQ(b.dataset.q))===iso))}
+function mvSet(d){const t=new Date();t.setHours(12,0,0,0);if(isNaN(d)||d<t)d=t;$('mvd').value=isoDay(d);mvSync();drawOffer()}
 function mvDate(){const v=$('mvd').value;let d=v?new Date(v+'T12:00:00'):new Date();if(isNaN(d))d=new Date();d.setHours(12,0,0,0);return d}
 function schedule(u,n,A,start){const base=Math.floor(u.r/n),out=[];
   for(let i=0;i<n;i++){const d=addM(start,i*(12/n));out.push({no:i+1,amt:i===n-1?u.r-base*(n-1):base,date:dfmt(d,A)})}return out}
@@ -567,7 +577,7 @@ function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;const u=cur;$('dt'
    <div class="fact"><span>View</span><b>${esc(u.v)}</b></div><div class="fact"><span>Reference</span><b>${esc(u.ref||'—')}</b></div>`;
   $('cplw').hidden=!planFor(u);$('brel').hidden=!(admin()&&st(u)==='reserved');
   const sNow=st(u);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';$('da').value='';$('dp').value='';$('dpv').hidden=true;DIMG='';
-  $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}$('mvd').min=isoDay(new Date());if(!$('mvd').value||$('mvd').value<$('mvd').min)$('mvd').value=$('mvd').min;drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
+  $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}$('mvd').min=isoDay(new Date());if(!$('mvd').value||$('mvd').value<$('mvd').min)$('mvd').value=$('mvd').min;mvSync();drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
 async function imgData(url,max=1400){const b=await (await fetch(url)).blob();const bm=await createImageBitmap(b);const k=Math.min(1,max/Math.max(bm.width,bm.height));
   const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',0.82),w:c.width,h:c.height}}
 function ppL(o){const A=o.lang==='ar';return A?{off:'عرض إيجار',ten:'مدة العقد',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',schH:'شيكات الإيجار · باسم الحبتور',due:'المطلوب عند التوقيع',first:'الشيك الأول',mgmt:'العقد والدفعات والتأمين كلها مع إدارة الحبتور مباشرة. فام العقارية بتستلم عمولة الوكالة بس.',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq===2?'شيكين':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
@@ -683,6 +693,8 @@ $('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled)ope
 $('dx').onclick=()=>$('dlg').close();
 $('b3dv').onclick=async()=>{const u=cur;$('dlg').close();VIEW='tower';tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-tower');const t=await tower3d();if(t)setTimeout(()=>t.viewFrom(u),300)};
 ['cn','cp','cph','cpl','mvd'].forEach(i=>$(i).addEventListener('input',drawOffer));
+['mvdd','mvdm','mvdy'].forEach(i=>$(i).addEventListener('change',()=>{const y=+$('mvdy').value,m=+$('mvdm').value,n=new Date(y,m+1,0).getDate();mvSet(new Date(y,m,Math.min(+$('mvdd').value,n),12))}));
+$('mvq').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)mvSet(mvQ(b.dataset.q))});
 ['q','ft','fv','ff','fr'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
 $('fa').onclick=()=>{SF=SF==='available'?'all':'available';$('fa').classList.toggle('on',SF==='available');shown=60;render()};
 $('more').onclick=()=>{shown+=60;render()};
@@ -822,6 +834,44 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     m.rotation.x=-Math.PI/2;m.position.y=f*FH+FH*.08;m.userData.u=u;tw.add(m);meshes.push(m)});
   const mergeG=gs=>{const pos=[],nor=[];gs.forEach(g=>{const n=g.index?g.toNonIndexed():g;for(const v of n.attributes.position.array)pos.push(v);for(const v of n.attributes.normal.array)nor.push(v)});const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return o};
   const G_PERSON=mergeG([new THREE.CylinderGeometry(.15,.12,.86,6).translate(0,.43,0),new THREE.CylinderGeometry(.17,.21,.62,6).translate(0,1.17,0),new THREE.SphereGeometry(.13,6,5).translate(0,1.63,0)]),PCOL=[0xffffff,0xf2e9d8,0x1f3a5f,0xc0392b,0x2a9d8f,0x3a3a3a,0xe9c46a,0x8ecae6];
+  const G_BODY=mergeG([new THREE.CylinderGeometry(.15,.12,.86,6).translate(0,.43,0),new THREE.CylinderGeometry(.17,.21,.62,6).translate(0,1.17,0),new THREE.CylinderGeometry(.05,.045,.58,5).translate(0,1.15,.25),new THREE.CylinderGeometry(.05,.045,.58,5).translate(0,1.15,-.25)]),
+    G_HEAD=mergeG([new THREE.SphereGeometry(.115,8,6).translate(0,1.63,0),new THREE.CylinderGeometry(.05,.06,.1,6).translate(0,1.5,0)]),SKIN=[0xe6bd98,0xd3a37c,0xb98560,0x9a6a48,0xf0cdaa],PCOL2=[0xf4f1ea,0xf4f1ea,0xe9e2d2,0x26364f,0x7a3b3b,0x3f6f6a,0x2f2f33,0xb99a5b,0x9db7c9,0x14161a,0x5d6b7a];
+  // ---- trees that look like trees: date palms (a slim leaning trunk under a crown of drooping fronds) and shade trees (a soft, uneven canopy of leaves) ----
+  let HCTREE=null,TWTREE=null,PLANT=null;
+  const TREES=(()=>{let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rnd();
+    const mg=gs=>{const pos=[],nor=[],uv=[],col=[];gs.forEach(g0=>{const g=g0.index?g0.toNonIndexed():g0,P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv&&g.attributes.uv.array,C=g.attributes.color&&g.attributes.color.array,n=P.length/3;
+        for(let i=0;i<P.length;i++){pos.push(P[i]);nor.push(N[i])}for(let i=0;i<n;i++){uv.push(U?U[2*i]:0,U?U[2*i+1]:0);col.push(C?C[3*i]:1,C?C[3*i+1]:1,C?C[3*i+2]:1)}});
+      const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));o.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return o};
+    // the palm: the trunk leans a little as it rises, with the pattern of old leaf bases, and ends in a thick head
+    const PH=7.6,lean=y=>.55*(y/PH)*(y/PH);
+    const bark=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d');q.fillStyle='#8b7762';q.fillRect(0,0,64,64);for(let r=0;r<4;r++)for(let k=-1;k<4;k++){const x=k*16+(r%2?8:0),y=r*16;q.fillStyle=(r+k)%2?'#6c5a47':'#7a6752';q.beginPath();q.moveTo(x,y+15);q.lineTo(x+8,y+2);q.lineTo(x+16,y+15);q.closePath();q.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,13);t.encoding=THREE.sRGBEncoding;return t})();
+    const ptr=new THREE.CylinderGeometry(.19,.3,PH,8,7).translate(0,PH/2,0);{const P=ptr.attributes.position;for(let i=0;i<P.count;i++)P.setX(i,P.getX(i)+lean(P.getY(i)));ptr.computeVertexNormals()}
+    const palmTrunk=mg([ptr,new THREE.SphereGeometry(.44,8,6).scale(1,.85,1).translate(lean(PH),PH-.12,0)]);
+    // one frond: a long leaf of many leaflets on a rib, drawn once and bent along its length
+    const frondT=(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.lineCap='round';
+      for(let i=0;i<86;i++){const t=i/85,x=8+t*462,len=60*Math.pow(Math.sin(Math.PI*Math.min(1,.05+t*.95)),.5)*(1-.3*t);q.strokeStyle=['#4d7a35','#5c8a3d','#6a9a45','#567f38','#628f40'][i%5];q.lineWidth=4.6;q.beginPath();q.moveTo(x,64);q.lineTo(x+len*.55,64-len);q.moveTo(x,64);q.lineTo(x+len*.55,64+len);q.stroke()}
+      q.strokeStyle='#8f9a55';q.lineWidth=3.6;q.beginPath();q.moveTo(0,64);q.lineTo(496,64);q.stroke();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
+    const frond=(az,e0,droop,L,W)=>{const n=7,pos=[],uv=[],col=[],ca=Math.cos(az),sa=Math.sin(az),st=[],sh=R(.86,1.05);let r=.2,y=0,e=e0;
+      for(let i=0;i<=n;i++){st.push([r,y,i/n]);e=e0-droop*Math.pow((i+.5)/n,1.35);r+=Math.cos(e)*L/n;y+=Math.sin(e)*L/n}
+      const pt=(q,side)=>{pos.push(q[0]*ca-side*W/2*sa,q[1]+Math.abs(side)*W*.15,q[0]*sa+side*W/2*ca);uv.push(q[2],.5+side*.5);const k=sh*(.66+.34*q[2]);col.push(k,k,k)};
+      for(let i=0;i<n;i++)[-1,1].forEach(sd=>{const a=st[i],b=st[i+1];pt(a,0);pt(a,sd);pt(b,sd);pt(a,0);pt(b,sd);pt(b,0)});
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g};
+    const crown=(()=>{const gs=[];[[7,1.12,.95,3.3],[9,.62,1.3,3.8],[8,.1,1.25,3.6]].forEach(([n,e0,dr,L],ring)=>{for(let i=0;i<n;i++)gs.push(frond((i+ring*.5+R(-.22,.22))*2*Math.PI/n,e0+R(-.12,.12),dr+R(-.15,.15),L*R(.9,1.08),1.55))});const g=mg(gs);g.translate(lean(PH),PH+.1,0);return g})();
+    // the shade tree: a trunk that forks, under a canopy made of several uneven clumps lit as one soft shape
+    const leafT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#d8d8d8';q.fillRect(0,0,128,128);for(let i=0;i<620;i++){const v=140+Math.floor(rnd()*115);q.fillStyle=`rgb(${v},${v},${v})`;q.beginPath();q.ellipse(rnd()*128,rnd()*128,2+rnd()*4,1.2+rnd()*2.2,rnd()*3.14,0,6.3);q.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,3);t.encoding=THREE.sRGBEncoding;return t})();
+    const canopy=(()=>{const gs=[],cy=5.1,B=[[0,cy+.55,0,2.0]];for(let i=0;i<6;i++){const a=i/6*6.283+R(-.3,.3),d=R(1.15,1.75);B.push([Math.cos(a)*d,cy+R(-.75,.45),Math.sin(a)*d,R(1.25,1.7)])}
+      B.forEach(([bx,by,bz,br])=>{const g=new THREE.IcosahedronGeometry(br,MOB?1:2),P=g.attributes.position,N=g.attributes.normal,a=R(0,6),b=R(0,6),c=R(0,6),tn=R(.9,1.08),C=new Float32Array(P.count*3);
+        for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const k=1+.17*Math.sin(x*2.3+a)*Math.sin(y*2.9+b)*Math.sin(z*2.6+c)+.06*Math.sin(x*6.1+b)*Math.sin(z*5.7+a);x=x*k+bx;y=y*k*.82+by;z=z*k+bz;P.setXYZ(i,x,y,z);
+          const nx=x*.75+(x-bx)*.6,ny=(y-cy+.6)*.9+(y-by)*.6,nz=z*.75+(z-bz)*.6,l=Math.hypot(nx,ny,nz)||1;N.setXYZ(i,nx/l,ny/l,nz/l);
+          const h=Math.max(0,Math.min(1,(y-(cy-1.9))/4.2)),f=Math.sin(x*12.9+y*78.2+z*37.7)*43758.5,v=tn*(.9+.2*(f-Math.floor(f)));C[3*i]=(.22+.30*h)*v;C[3*i+1]=(.40+.38*h)*v;C[3*i+2]=(.16+.15*h)*v}
+        g.setAttribute('color',new THREE.BufferAttribute(C,3));gs.push(g)});return mg(gs)})();
+    const shadeTrunk=mg([new THREE.CylinderGeometry(.15,.27,3.7,7).translate(0,1.85,0),...[0,2.1,4.2].map(a=>new THREE.CylinderGeometry(.07,.12,2,5).translate(0,1,0).rotateZ(.62).rotateY(a).translate(0,3,0))]);
+    const mPT=new THREE.MeshLambertMaterial({map:bark}),mPC=new THREE.MeshLambertMaterial({map:frondT,alphaTest:.4,side:THREE.DoubleSide,vertexColors:true}),mPD=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:frondT,alphaTest:.4}),
+      mST=new THREE.MeshLambertMaterial({color:0x6a5846}),mSC=new THREE.MeshLambertMaterial({map:leafT,vertexColors:true}),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+    // plant a set of trees in a group: each point is [x, y, z] in the group's own frame; every tree gets its own size and turn
+    const plant=(par,pts,kind,k0,k1)=>{if(!pts.length)return;const pm=kind==='palm',a=new THREE.InstancedMesh(pm?palmTrunk:shadeTrunk,pm?mPT:mST,pts.length),b=new THREE.InstancedMesh(pm?crown:canopy,pm?mPC:mSC,pts.length);
+      pts.forEach((p,i)=>{const k=R(k0,k1);M.compose(V.set(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,R(0,6.283)),S.set(k,k*R(.94,1.08),k));a.setMatrixAt(i,M);b.setMatrixAt(i,M)});a.castShadow=b.castShadow=true;a.frustumCulled=b.frustumCulled=false;if(pm)b.customDepthMaterial=mPD;par.add(a,b)};
+    return{plant}})();
   // ---- the amenity decks dressed like the tower's own pictures. Level 8: the podium deck inside its ring pool. Level 47: a sheltered deck (the floors above cover it)
   //      with loungers along the two end pools. Level 70: open to the sky, a timber terrace facing Downtown with umbrellas, palms at the corners. ----
   {const U=[],Lg=[],Pm=[],inA=(x,y)=>{const o=ZP.A;let c=false;for(let i=0,j=o.length-1;i<o.length;j=i++){const a=o[i],b=o[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c};
@@ -917,10 +967,9 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     {const mB=new THREE.MeshLambertMaterial({color:0xe6e9ee});[[96,-275,266,-479],[48,-337,184,-494]].forEach(([x0,z0,x1,z1])=>{const L=Math.hypot(x1-x0,z1-z0),d=new THREE.Mesh(new THREE.BoxGeometry(L,1.4,5),mB);d.position.set((x0+x1)/2,9.5,(z0+z1)/2);d.rotation.y=-Math.atan2(z1-z0,x1-x0);d.castShadow=true;CTX.add(d);
       [[x0,z0],[x1,z1]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.BoxGeometry(5,12,5),mB);t.position.set(x,6,z);t.castShadow=true;CTX.add(t)})})}
     // trees along the boulevard, in the gardens and around the blocks
-    {const P=[];for(let x=600;x<=1160;x+=40){P.push([x,541],[x+20,574])}for(let y=250;y<=500;y+=36)P.push([578,y],[1150,y+10]);
-      [[352,262],[395,300],[450,250],[505,235],[380,400],[430,455],[500,470],[340,480],[465,340],[520,390],[560,300],[560,440]].forEach(p=>P.push(p));
-      const tr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(3.4,0),new THREE.MeshLambertMaterial({color:0x3f7d3a}),P.length),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.45,6,5),new THREE.MeshLambertMaterial({color:0x6b5a45}),P.length),M=new THREE.Matrix4();
-      P.forEach((p,i)=>{const k=.8+((i*37)%10)/25;M.makeScale(k,k*1.15,k).setPosition(p[0]*s,7.5*k+3,p[1]*s);tr.setMatrixAt(i,M);M.makeScale(1,k,1).setPosition(p[0]*s,3*k+3,p[1]*s);tk.setMatrixAt(i,M)});tr.castShadow=true;g.add(tr,tk)}
+    {const P=[],G=[];for(let x=600;x<=1160;x+=40){P.push([x,541],[x+20,574])}for(let y=250;y<=500;y+=36)G.push([578,y],[1150,y+10]);
+      [[352,262],[395,300],[450,250],[505,235],[380,400],[430,455],[500,470],[340,480],[465,340],[520,390],[560,300],[560,440]].forEach(p=>G.push(p));
+      HCTREE={g,palm:P.map(p=>[p[0]*s,3,p[1]*s]),shade:G.map(p=>[p[0]*s,3,p[1]*s])};setTimeout(()=>{if(PLANT)PLANT()},0)}
     return g}
   function burj(X,Z){const g=new THREE.Group(),tB=T_GLASS.clone();tB.needsUpdate=true;tB.repeat.set(1/10,1/10);tB.wrapS=tB.wrapT=THREE.RepeatWrapping;
     const mat=new THREE.MeshPhongMaterial({map:tB,color:0xd6dde6,shininess:60,specular:0x667788,envMap:ENV,reflectivity:.3,combine:THREE.MixOperation});
@@ -1256,7 +1305,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     [['World Cut Steakhouse',134,-119],['BQ French Kitchen & Bar',73,-157],['Le Patio',173,-233],['The Market',213,-234]].forEach(([t,x,z])=>{const sp=place(t);sp.position.set(x,13,z);CTX.add(sp)})}
   // ---- the foot of the tower at street level: paving, lit shopfronts under a canopy, trees, and the two car showrooms on the Sheikh Zayed Road corners ----
   const WALKW=[];let WALKP=null;
-  {const pv=new THREE.Shape(rrect(110+56,81+56,34));pv.holes.push(new THREE.Path(scl(POD,.99)));const pc=document.createElement('canvas');pc.width=pc.height=128;{const q=pc.getContext('2d');q.fillStyle='#d9d3c6';q.fillRect(0,0,128,128);q.strokeStyle='#c4bcab';q.lineWidth=2;q.strokeRect(1,1,126,126);q.beginPath();q.moveTo(64,0);q.lineTo(64,128);q.stroke()}const ptx=new THREE.CanvasTexture(pc);ptx.wrapS=ptx.wrapT=THREE.RepeatWrapping;ptx.repeat.set(1/3.2,1/3.2);ptx.encoding=THREE.sRGBEncoding;ptx.anisotropy=8;
+  {const pv=new THREE.Shape(rrect(110+56,81+56,34));pv.holes.push(new THREE.Path(scl(POD,.99)));const pc=document.createElement('canvas');pc.width=pc.height=256;{const q=pc.getContext('2d'),T=['#d6d0c3','#cfc8ba','#dbd5c9','#cac3b4','#d2cbbd','#d8d1c2'];q.fillStyle='#b7af9f';q.fillRect(0,0,256,256);let h=5;for(let r=0;r<16;r++)for(let k=-1;k<8;k++){h=(h*16807)%2147483647;q.fillStyle=T[h%6];q.fillRect(k*32+(r%2?16:0)+.6,r*16+.6,30.8,14.8)}}const ptx=new THREE.CanvasTexture(pc);ptx.wrapS=ptx.wrapT=THREE.RepeatWrapping;ptx.repeat.set(1/4.8,1/4.8);ptx.encoding=THREE.sRGBEncoding;ptx.anisotropy=8;
     const pm=new THREE.Mesh(new THREE.ShapeGeometry(pv),new THREE.MeshLambertMaterial({map:ptx}));pm.rotation.x=-Math.PI/2;pm.position.y=1.02;pm.receiveShadow=true;tw.add(pm);
     const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#19212f';g.fillRect(0,0,256,256);const gr=g.createLinearGradient(0,40,0,256);gr.addColorStop(0,'#ffe9c2');gr.addColorStop(1,'#c9a268');g.fillStyle=gr;g.fillRect(9,42,238,204);g.fillStyle='#19212f';g.fillRect(124,42,8,204);
     const stx=new THREE.CanvasTexture(cv);stx.wrapS=THREE.RepeatWrapping;stx.encoding=THREE.sRGBEncoding;const sm=new THREE.MeshLambertMaterial({map:stx,emissive:0xffe2b0,emissiveMap:stx,emissiveIntensity:.4,side:THREE.DoubleSide});
@@ -1264,23 +1313,28 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const cs=new THREE.Shape(scl(POD,1.05));cs.holes.push(new THREE.Path(scl(POD,.99)));const cm=new THREE.Mesh(new THREE.ExtrudeGeometry(cs,{depth:.4,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:0x3a3128}));cm.rotation.x=-Math.PI/2;cm.position.y=6.85;cm.castShadow=true;tw.add(cm);
     const sign=t=>{const c=document.createElement('canvas');c.width=1024;c.height=120;const q=c.getContext('2d');q.fillStyle='#121824';q.fillRect(0,0,1024,120);q.fillStyle='#f3f5f9';q.font='600 62px Inter,system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t.toUpperCase().split('').join('\u2009'),512,62);const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;return new THREE.MeshBasicMaterial({map:x})};
     const front=(w,x,z,ry,mat,h,y)=>{const gq=new THREE.PlaneGeometry(w,h);if(mat===sm){const uv=gq.attributes.uv;for(let k=0;k<uv.count;k++)uv.setX(k,uv.getX(k)*Math.round(w/6.5))}const m=new THREE.Mesh(gq,mat);m.position.set(x,y,z);m.rotation.y=ry;tw.add(m)};
-    [['Bugatti',30.2,1],['Pagani',5.2,0]].forEach(([n,z,corner])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(17,6.6,25),new THREE.MeshLambertMaterial({color:0x161c28}));m.position.set(48.6,4.35,z);m.castShadow=true;tw.add(m);const sg=sign(n);
-      front(25,57.16,z,Math.PI/2,sm,4.9,3.55);front(13,57.18,z,Math.PI/2,sg,1.5,6.75);if(corner){front(17,48.6,z+12.56,0,sm,4.9,3.55);front(13,48.6,z+12.58,0,sg,1.5,6.75)}
-      const sp=tagSprite(n,'showroom',.6);sp.position.set(60,12.5,z);sp.userData.pri=9;sp.userData.shop=1;tw.add(sp)});
+    [['Bugatti',35.7,1,14.6],['Pagani',21.7,0,10.8]].forEach(([n,z,corner,ty])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(17,6.6,14),new THREE.MeshLambertMaterial({color:0x161c28}));m.position.set(48.6,4.35,z);m.castShadow=true;tw.add(m);const sg=sign(n);
+      front(14,57.16,z,Math.PI/2,sm,4.9,3.55);front(10.2,57.18,z,Math.PI/2,sg,1.2,6.78);if(corner){front(17,48.6,z+7.06,0,sm,4.9,3.55);front(10.2,48.6,z+7.08,0,sg,1.2,6.78)}
+      const sp=tagSprite(n,'showroom',.6);sp.position.set(60,ty,z);sp.userData.pri=9;sp.userData.shop=1;sp.userData.near=1;tw.add(sp)});
+    {const sp=tagSprite('Bugatti · Pagani','showrooms',.6);sp.position.set(60,12.5,28.7);sp.userData.pri=9;sp.userData.shop=1;sp.userData.near=0;tw.add(sp)}
     const TR=rrect(110+50,81+50,32),tp=[];let acc=0;for(let i=0;i<TR.length;i++){const a=TR[i],b=TR[(i+1)%TR.length],len=a.distanceTo(b);let d=13-acc;while(d<len){tp.push([a.x+(b.x-a.x)*d/len,-(a.y+(b.y-a.y)*d/len)]);d+=13}acc=(acc+len)%13}
-    const M=new THREE.Matrix4(),t1=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.3,4.4,6),new THREE.MeshLambertMaterial({color:0x6d5a45}),tp.length),t2=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.5,1),new THREE.MeshLambertMaterial({color:0x4f9a57}),tp.length);
-    tp.forEach(([x,z],i)=>{t1.setMatrixAt(i,M.makeTranslation(x,3.2,z));t2.setMatrixAt(i,M.makeTranslation(x,6.6,z))});t1.castShadow=t2.castShadow=true;t1.frustumCulled=t2.frustumCulled=false;tw.add(t1,t2);
+    TWTREE=tp.map(([x,z])=>[x,1,z]);
     const pts=rrect(110+30,81+30,26).map(p=>{const v=new THREE.Vector3(p.x,0,-p.y);tw.localToWorld(v);return v});WALKP=new THREE.CatmullRomCurve3(pts,true,'centripetal');const p2=rrect(110+11,81+11,18).map(p=>{const v=new THREE.Vector3(p.x,0,-p.y);tw.localToWorld(v);return v});p2.concat([p2[0]]).forEach(v=>WALKW.push(v.x,v.z))}
   // ---- street level: walk round the foot of the tower, to the canal or to the metro; drag to look around ----
   let WALK=null,wdrag=null;
   const wpath=(p,up)=>{const pts=[];for(let i=0;i<p.length;i+=2){const k=i/2;pts.push(new THREE.Vector3(p[i],up&&k>=up[0]&&k<=up[1]?9.25:0,p[i+1]))}const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');c.arcLengthDivisions=Math.max(200,p.length*20);return c};
   const WALKS={tower:{c:WALKP,loop:1,m:2,n:'Round the tower',t:'A walk round the foot of the tower'},
     canal:{c:wpath(ROUTES[0].p),m:4,n:'To the canal',t:'Through Al Habtoor City to the canal promenade · 480 m',end:'You are at the canal promenade'},
-    metro:{c:wpath(ROUTES.find(r=>r.walk&&/Metro/.test(r.n)).p,[17,18]),m:8,n:'To the metro',t:'The lift in front of V Hotel, the footbridge over the canal, then straight along beside the metro line to Business Bay station · 1.4 km',end:'You are at Business Bay Metro station'}};
+    metro:{c:wpath(ROUTES.find(r=>r.walk&&/Metro/.test(r.n)).p,[17,18]),m:8,n:'To the metro',t:'The lift in front of V Hotel, the footbridge over the canal, then straight along beside the metro line to Business Bay station · 1.4 km',end:'You are at Business Bay Metro station',stop:42}};
   // how high the walker stands at a point of a way: on the raised Al Habtoor City deck, on a footbridge, or on the ground
   const wup=P=>{const ax=(P.x-HCT.x)/HCT.s,az=(P.z-HCT.z)/HCT.s,px=ax*HCc-az*HCs,py=ax*HCs+az*HCc,din=Math.min(px-300,1220-px,py-160,990-py)*HCT.s;return Math.max(din>0?2.85*Math.min(1,din/5):0,Math.min(9.25,Math.max(0,P.y)))};
   Object.values(WALKS).forEach(w=>{w.L=w.c.getLength();if(w.loop)return;const n=Math.ceil(w.L/3),pts=[];for(let i=0;i<=n;i++){const P=w.c.getPointAt(i/n);pts.push(new THREE.Vector3(P.x,1.25+wup(P),P.z))}
-    w.line=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,.32,5,false),new THREE.MeshBasicMaterial({color:0xf7c552,transparent:true,opacity:.85,fog:false}));w.line.visible=false;sc.add(w.line)});
+    w.line=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,.14,5,false),new THREE.MeshBasicMaterial({color:0xf7c552,transparent:true,opacity:.8,fog:false}));w.line.visible=false;sc.add(w.line)});
+  // the trees are planted once the ways on foot are known, so that none stands in the middle of a way
+  {const way=[],v=new THREE.Vector3();Object.values(WALKS).forEach(w=>{const n=Math.ceil(w.L/2);for(let i=0;i<=n;i++){const P=w.c.getPointAt(i/n);way.push(P.x,P.z)}});
+    const free=(par,d)=>p=>{v.set(p[0],p[1],p[2]);par.localToWorld(v);for(let i=0;i<way.length;i+=2)if(Math.hypot(way[i]-v.x,way[i+1]-v.z)<d)return false;return true};
+    // (Al Habtoor City arrives with the surroundings, which can be after this point: its trees are planted when both are there)
+    PLANT=()=>{if(TWTREE){TREES.plant(tw,TWTREE.filter(free(tw,4)),'palm',.8,1.02);TWTREE=null}if(HCTREE&&HCTREE.g.parent){const g=HCTREE.g;g.updateMatrixWorld(true);TREES.plant(g,HCTREE.palm.filter(free(g,3.4)),'palm',.9,1.18);TREES.plant(g,HCTREE.shade.filter(free(g,4.2)),'shade',.85,1.2);HCTREE=null}};PLANT()}
   const WSP=[1,2,4,8,16,32],wtime=sec=>sec<60?Math.round(sec)+' s':Math.floor(sec/60)+' min'+(Math.round(sec%60/10)*10%60?' '+Math.round(sec%60/10)*10%60+' s':'');
   // ---- real 360° photos: each one is a point that opens from the walk or from above (the list fills up as the photos arrive) ----
   const PANOS=[],PSP=[];
@@ -1315,7 +1369,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function walkStep(now){const W=WALK,R=WALKS[W.k],dt=Math.min(.1,Math.max(0,(now-W.last)/1000));W.last=now;
     if(!wdrag&&!W.stop&&!W.scrub){W.s+=dt*1.4*W.m/R.L;if(R.loop)W.s%=1;else if(W.s>=1){W.s=1;W.stop=true;walkInfo(R.end)}}
     if((W.fc=(W.fc||0)+1)%8===0)walkMeter();
-    const P=R.c.getPointAt(Math.min(1,W.s)),T=R.c.getTangentAt(Math.min(.999,W.s));let a=Math.atan2(T.x,T.z);if(R.loop)a+=((T.x*-P.z-T.z*-P.x)>0?-1:1)*.42;
+    const sp=Math.min(1-(R.stop||0)/R.L,W.s),P=R.c.getPointAt(sp),T=R.c.getTangentAt(Math.min(.999,sp));let a=Math.atan2(T.x,T.z);if(R.loop)a+=((T.x*-P.z-T.z*-P.x)>0?-1:1)*.42;
     if(W.h===undefined)W.h=a;else W.h+=Math.atan2(Math.sin(a-W.h),Math.cos(a-W.h))*Math.min(1,dt*3);a=W.h+W.yaw;const y=2.75+wup(P);
     cam.position.set(P.x,y,P.z);tmp.set(P.x+Math.sin(a)*Math.cos(W.pitch)*12,y+Math.sin(W.pitch)*12,P.z+Math.cos(a)*Math.cos(W.pitch)*12);cam.lookAt(tmp);ctl.target.copy(tmp)}
   ren.domElement.addEventListener('pointerdown',e=>{if(WALK)wdrag=[e.clientX,e.clientY,WALK.yaw,WALK.pitch]});addEventListener('pointerup',()=>{wdrag=null});
@@ -1343,17 +1397,19 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     // people: the boulevard, the way to the lift, both footbridges and the canal promenade
     const BLV=[45,-20,118,-59,139,-75,271,-233,284,-246],LFT=[45,-20,116,-50,104,-69,78,-75,59,-90,29,-148,130,-267],ppl=[];
     [[BLV,6,1],[LFT,4,1],[[96,-275,266,-479],4,10.25],[[48,-337,184,-494],3,10.25],[[190,-321,378,-171],5,1],[WALKW,8,1.04]].forEach(([a,n,y])=>{ppl.push({P:mkP(a,1.5),n,v:1.3,y,bob:1,fade:3,hc:y<5},{P:mkP(a,1.5,1),n,v:1.15,y,bob:1,fade:3,hc:y<5})});
-    ppl.forEach(q=>q.sc=1.3);fleet(G_PERSON,new THREE.MeshLambertMaterial({color:0xffffff}),PCOL,ppl)}
+    ppl.forEach(q=>{q.sc=1.3;q.pp=1});const pf=fleet(G_BODY,new THREE.MeshLambertMaterial({color:0xffffff}),PCOL2,ppl);pf.head=new THREE.InstancedMesh(G_HEAD,new THREE.MeshLambertMaterial({color:0xffffff}),pf.m.count);pf.head.frustumCulled=false;{const c=new THREE.Color();for(let i=0;i<pf.m.count;i++)pf.head.setColorAt(i,c.setHex(SKIN[(i*7)%SKIN.length]))}CTX.add(pf.head)}
   function lifeStep(now){const t=now/1000;if(carMat)carMat.emissive.setScalar(.5*NK);LIFE.forEach(f=>{f.sets.forEach(q=>{const P=q.P,S=P.S;for(let i=0;i<q.n;i++){const d=(q.s[i]+t*q.v)%P.L;let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=d)lo=m;else hi=m}
-        const u=(d-S[lo])/((S[hi]-S[lo])||1),dx=P.X[hi]-P.X[lo],dz=P.Z[hi]-P.Z[lo],k=(q.sc||1)*(q.fade?Math.max(.001,Math.min(1,d/q.fade,(P.L-d)/q.fade)):1);
-        M4L.makeRotationY(Math.atan2(-dz,dx));if(k!==1)M4L.scale(lifeS.set(k,k,k));const wx=P.X[lo]+dx*u,wz=P.Z[lo]+dz*u;let wy=q.y+(q.bob?Math.abs(Math.sin(t*6.5+i*1.7))*.07:0);
+        const u=(d-S[lo])/((S[hi]-S[lo])||1),dx=P.X[hi]-P.X[lo],dz=P.Z[hi]-P.Z[lo],wx=P.X[lo]+dx*u,wz=P.Z[lo]+dz*u;let k=(q.sc||1)*(q.fade?Math.max(.001,Math.min(1,d/q.fade,(P.L-d)/q.fade)):1);
+        if(q.pp&&WALK){const dd=Math.hypot(wx-cam.position.x,wz-cam.position.z);k*=.77*Math.max(.001,Math.min(1,(dd-3.5)/3))}   // at street level people are life-size, and nobody stands in the walker's face
+
+        M4L.makeRotationY(Math.atan2(-dz,dx));if(k!==1)M4L.scale(lifeS.set(k,k,k));let wy=q.y+(q.bob?Math.abs(Math.sin(t*6.5+i*1.7))*.07:0);
         if(q.hc){const ax=(wx-HCT.x)/HCT.s,az=(wz-HCT.z)/HCT.s,px=ax*HCc-az*HCs,py=ax*HCs+az*HCc,din=Math.min(px-300,1220-px,py-160,990-py)*HCT.s;if(din>0)wy+=2.85*Math.min(1,din/5)}   // the Al Habtoor City plan lies a little above the street map
-        M4L.setPosition(wx,wy,wz);f.m.setMatrixAt(q.i0+i,M4L);if(f.wake)f.wake.setMatrixAt(q.i0+i,M4L)}});
-      f.m.instanceMatrix.needsUpdate=true;if(f.wake)f.wake.instanceMatrix.needsUpdate=true})}
+        M4L.setPosition(wx,wy,wz);f.m.setMatrixAt(q.i0+i,M4L);if(f.wake)f.wake.setMatrixAt(q.i0+i,M4L);if(f.head)f.head.setMatrixAt(q.i0+i,M4L)}});
+      f.m.instanceMatrix.needsUpdate=true;if(f.wake)f.wake.instanceMatrix.needsUpdate=true;if(f.head)f.head.instanceMatrix.needsUpdate=true})}
   // ---- labels never sit on top of each other: the more important one stays, the other fades out ----
   const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true},LB=[];let LBT=0;
   function labelsStep(LK){const el=ren.domElement,W=el.clientWidth||1,H=el.clientHeight||1,tf=Math.tan(cam.fov*Math.PI/360),now=performance.now(),dt=Math.min(.1,(now-LBT)/1000);LBT=now;LB.length=0;
-    LBL.forEach(sp=>{const u=sp.userData;if(u.vw||u.shop)sp.visible=!VIEWU&&!TOUR&&LMODE!=='none'&&(u.shop?true:!SUN&&!WALK);if(u.st)sp.visible=LMODE==='all'&&!VIEWU&&!SUN&&cam.position.distanceTo(sp.position)<3400;if(u.poi)sp.visible=LMODE==='all'&&!VIEWU&&!SUN&&!TOUR&&cam.position.distanceTo(sp.position)<520;if(u.ln)u.ln.visible=sp.visible;if(!sp.visible)return;const d=cam.position.distanceTo(sp.getWorldPosition(tmp)),wh=Math.max(2.5,d*.035)*u.lbl[1]*LK,s=wh/(sp.parent?sp.parent.scale.x:1);sp.scale.set(s*u.lbl[0],s,1);
+    LBL.forEach(sp=>{const u=sp.userData;if(u.vw||u.shop)sp.visible=!VIEWU&&!TOUR&&LMODE!=='none'&&(u.shop?true:!SUN&&!WALK);if(u.near!==undefined&&sp.visible)sp.visible=(cam.position.distanceTo(sp.getWorldPosition(tmp))<170)===!!u.near;if(u.st)sp.visible=LMODE==='all'&&!VIEWU&&!SUN&&cam.position.distanceTo(sp.position)<3400;if(u.poi)sp.visible=LMODE==='all'&&!VIEWU&&!SUN&&!TOUR&&cam.position.distanceTo(sp.position)<520;if(u.ln)u.ln.visible=sp.visible;if(!sp.visible)return;const d=cam.position.distanceTo(sp.getWorldPosition(tmp)),wh=Math.max(2.5,d*.035)*u.lbl[1]*LK,s=wh/(sp.parent?sp.parent.scale.x:1);sp.scale.set(s*u.lbl[0],s,1);
       if(u.pri===undefined)u.pri=u.name==='Al Habtoor Tower'?10:sp.renderOrder===14?12:HCL.includes(sp)?4:sp.renderOrder===12?11:sp.parent===PATH?7:u.lbl[1]>1?6:3;
       if(!shown(sp)){u.dt=1;return}if(WALK&&!u.shop&&d>(u.st?520:760)){u.dt=0;return}tmp.project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.3||Math.abs(tmp.y)>1.3){u.dt=1;return}
       const h=wh*H/(2*d*tf),w=h*u.lbl[0],px=(tmp.x*.5+.5)*W,py=(.5-tmp.y*.5)*H;u.bx=[px-w*sp.center.x,py-h*(1-sp.center.y),px+w*(1-sp.center.x),py+h*sp.center.y];u.sd=d;LB.push(sp)});
