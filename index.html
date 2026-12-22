@@ -1158,6 +1158,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     return Object.assign(r,{P,L,curve,set,widen,hideTag:()=>{tg.visible=false}})});
   // the three amenity floors (from the tower's brochure), as glowing bands with their names
   // ---- the view names round the tower: each sits on the side whose units carry that view in the unit list; Burj Khalifa on its true bearing ----
+  tw.updateMatrixWorld(true);   // everything below that is placed from the tower's own axes needs its turn on the map applied first
   [['Sea and Canal view',354],['Burj Khalifa view',52],['Canal and Business Bay view',86],['Meydan view',138],['City skyline (Abu Dhabi side)',166],['City skyline (Sheikh Zayed Road side)',220],['City skyline (Abu Dhabi side)',276],['Sea and Al Safa view',312]].forEach(([n,b],k)=>{const a=b*Math.PI/180,sp=tagSprite(n,null,.9,'#5fd0c5');sp.position.set(Math.sin(a)*122,54+(k%3)*34,-Math.cos(a)*122);sp.userData.pri=9;sp.userData.vw=1;sc.add(sp)});
   // ---- a client's own unit: a gold line round the tower at its floor, and its name on the side it looks out from ----
   let GRING=null;
