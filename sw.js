@@ -1,5 +1,5 @@
 // Royals Team app shell: works offline for the page itself; live data always comes from the network.
-const C = 'royals-v50', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'royals-v51', SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const API = 'https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9lnH5oXQdfW0KOKa031BOroIcSYLXJovUSHfEaS4zVw/exec';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'royals-push').map(x => caches.delete(x))))); self.clients.claim(); });
