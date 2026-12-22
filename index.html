@@ -933,6 +933,8 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     g.position.set(X,0,Z);BURJ=g;return g}
   fetch('area/ctx.json?v=28').then(r=>r.json()).then(D=>{GEO=D.G;SEAP=D.SEA;loadMapGround();
     flat('sea',[D.SEA],0x17496e,.6);flat('water',D.W,0x1f6aa0,2.2);flat('park',D.K,0x1f4a35,1.4);
+    // with the realistic ground the water is a real surface on top of it: it catches the sun and mirrors the sky
+    if(GREAL)['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=new THREE.MeshPhongMaterial({color:0x2a6f8f,shininess:120,specular:0xb9d2de,envMap:ENV,reflectivity:.3,combine:THREE.MixOperation,side:THREE.DoubleSide});if(k==='water')m.position.y=.97-2.2}));
     ribbon('water',D.R.filter(r=>r[0]===3).map(r=>[70,r.slice(1)]),0x1f6aa0,2.2);
     ribbon('road',D.R.filter(r=>r[0]<3).map(r=>[[26,18,12][r[0]],r.slice(1)]),0x46557a,3);
     ribbon('metro',D.L.map(a=>[13,a]),0xe03a3a,12.5);
@@ -1029,7 +1031,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function applyMode(){box.classList.toggle('day',DAY);ren.toneMappingExposure=DAY?.82:1.05;hemi.intensity=DAY?.55:.55;hemi.color.setHex(DAY?0xe8f1ff:0x9fb0d8);hemi.groundColor.setHex(DAY?0x9c8f74:0x141b2c);
     dl.intensity=DAY?1.15:.35;dl.color.setHex(DAY?0xfff3df:0x9fb6ff);groundMat.color.setHex(DAY?0xc4b391:0x141c2c);sunDisc.visible=DAY;
     const C={walk:[0xe9dcc0,0x5a5446],sea:[0x1f6aa8,0x0f3552],water:[0x2b86c2,0x15507c],park:[0x5f9a43,0x1a3a2b],road:[0x7f7a72,0x2a3348],metro:[0xd23f3f,0xc23b3b]};
-    Object.entries(FLAT).forEach(([k,ms])=>ms.forEach(m=>{m.material.color.setHex(C[k][DAY?0:1]);m.visible=!((SAT||mapOK)&&k!=='metro')}));MAPG.visible=mapOK&&!SAT&&CTX.visible;MAPG.children.forEach(m=>{m.material.color.setHex(DAY?0xffffff:0x56617a);m.material.emissiveIntensity=(DAY?0:.16)*(m.userData.ek||1);m.material.needsUpdate=true});STARS.visible=!DAY;STARS.material.opacity=DAY?0:1;if(!SUN)SUNSET=false;box.classList.toggle('sunmode',SUN);
+    if(GREAL){C.sea=[0x24688a,0x0b2a40];C.water=[0x2a6f8f,0x0c2c44]}Object.entries(FLAT).forEach(([k,ms])=>ms.forEach(m=>{m.material.color.setHex(C[k][DAY?0:1]);m.visible=k==='metro'||!(SAT||mapOK)||(GREAL&&!SAT&&(k==='water'||k==='sea'))}));MAPG.visible=mapOK&&!SAT&&CTX.visible;MAPG.children.forEach(m=>{m.material.color.setHex(DAY?0xffffff:0x56617a);m.material.emissiveIntensity=(DAY?0:.16)*(m.userData.ek||1);m.material.needsUpdate=true});STARS.visible=!DAY;STARS.material.opacity=DAY?0:1;if(!SUN)SUNSET=false;box.classList.toggle('sunmode',SUN);
     ['low','tall'].forEach(k=>{const m=BM[k];if(!m)return;const T=k==='tall';m.material.vertexColors=DAY;m.material.map=DAY&&T?T_GLASS:null;m.material.emissiveMap=T?T_LIT:null;m.material.emissive.setHex(T?0xffd9a0:DAY?0xffe1b0:0x10141d);m.material.emissiveIntensity=DAY?0:T?.55:1;
       m.material.color.setHex(DAY?0xffffff:0x252f45);if(m.material.envMap!==undefined)m.material.reflectivity=DAY?.16:.05;m.material.needsUpdate=true});
     HCM.forEach(m=>{m.emissiveMap=T_LIT;m.emissive.setHex(0xffd9a0);m.emissiveIntensity=DAY?0:.5;m.reflectivity=DAY?.12:.04;m.needsUpdate=true});if(HCDEC)HCDEC.visible=!SAT;
