@@ -131,7 +131,8 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
 .seg button.on{background:var(--navy);color:#fff}
-.tg{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}.tg input{width:22px;height:22px;accent-color:#b3121f}
+.tg{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
+.tenp{font-size:13px;line-height:1.45;color:var(--ink);background:#f6f2ea;border-radius:12px;padding:9px 12px}.tenp b{font-weight:700}.tg input{width:22px;height:22px;accent-color:#b3121f}
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts2 .big{min-height:56px;display:flex;flex-direction:column;justify-content:center}.acts2 .big small{font-weight:400;font-size:12px;opacity:.8}
 .acts2 a,.acts2 button{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -206,6 +207,19 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 .t3.present{position:fixed;inset:0;z-index:999;border-radius:0;height:100vh!important}.t3.present .t3bar,.t3.present .t3tools,.t3.present .t3hint,.t3.present .t3sun,.t3.present .t3view{display:none}.t3.present .t3leg{opacity:.85}
 .t3.present .t3info{left:32px;top:32px;font-size:16px;max-width:380px;padding:16px 18px}.t3.present .t3info b{font-size:22px}
 .t3x-exit{position:absolute;right:14px;top:14px;z-index:5;border:0;background:#0b1222aa;color:#fff;border-radius:10px;padding:8px 12px;font:600 12px inherit;display:none}.t3.present .t3x-exit{display:block}
+.t3info .wk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.t3info .wk button{border:1px solid #d9d2c2;background:#fff;color:#10192b;border-radius:999px;padding:6px 10px;font:600 12px/1.2 Inter,system-ui,sans-serif}.t3info .wk button.on{background:#c29a5b;border-color:#c29a5b}
+.pano{position:fixed;inset:0;z-index:1200;background:#000}.pano canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.pano b{position:absolute;left:16px;top:14px;color:#fff;font:700 17px/1.2 Inter,system-ui,sans-serif;text-shadow:0 1px 8px #000}.pano span{position:absolute;left:16px;top:38px;color:#ffffffd0;font:500 12px/1.2 Inter,system-ui,sans-serif;text-shadow:0 1px 6px #000}.pano button{position:absolute;right:14px;top:12px;border:0;border-radius:10px;background:#0b1222cc;color:#fff;padding:9px 13px;font:600 13px/1.2 Inter,system-ui,sans-serif}
+html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display:none!important}
+.t3.guest{position:fixed;inset:0;z-index:999;border-radius:0;height:100vh!important;height:100dvh!important}
+.t3.guest .t3bar,.t3.guest .t3leg,.t3.guest .t3tools button[data-x=sat],.t3.guest .t3tools button[data-x=income],.t3.guest .t3tools button[data-x=present],.t3.guest .t3tools button[data-x=top],.t3.guest .t3tools button[data-x=real]{display:none}
+.t3.guest .t3info{top:auto;bottom:60px}.t3.guest.gbusy .t3info{top:14px;bottom:auto}.t3.guest .t3view{top:auto;bottom:60px}
+.gbar{position:absolute;left:10px;top:10px;z-index:4;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 20px)}.t3.gbusy .gbar{display:none}
+.gbar>div:first-child{background:#0b1222d9;color:#fff;border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px);width:max-content;max-width:100%}
+.gbar small{display:block;font:600 10px/1.3 Inter,system-ui,sans-serif;letter-spacing:.14em;color:#e3c48f}.gbar b{font:700 14px/1.35 Inter,system-ui,sans-serif}
+.gb{display:flex;gap:6px;flex-wrap:wrap}.gb button,.gb a{border:1px solid #ffffff33;background:#0b1222cc;color:#fff;border-radius:999px;padding:8px 12px;font:600 12.5px/1.2 Inter,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px)}.gb button:first-child{background:#c29a5b;border-color:#c29a5b;color:#10192b}
+@media(min-width:641px){.gbar{max-width:calc(100% - 170px)}}
+.gstart{position:absolute;inset:0;z-index:20;background:#0b1222c4;display:grid;place-items:center;text-align:center;color:#fff;padding:24px}.gstart small{letter-spacing:.2em;font:600 11px/1.3 Inter,system-ui,sans-serif;color:#e3c48f}.gstart h2{font:800 30px/1.1 Inter,system-ui,sans-serif;margin:10px 0 6px;letter-spacing:.04em}.gstart p{margin:0 0 18px;font:500 15px/1.4 Inter,system-ui,sans-serif;color:#ffffffd9}
+.gstart button{border:0;border-radius:999px;background:#c29a5b;color:#10192b;padding:14px 26px;font:700 16px/1.2 Inter,system-ui,sans-serif}.gstart a{display:block;margin-top:14px;color:#ffffffb8;font:500 13px/1.3 Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .mk{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:14px;overflow:hidden}.mk th,.mk td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}.mk th:first-child,.mk td:first-child{text-align:left}.mk th{font-size:11.5px;color:var(--mut)}.mk td b{color:var(--ink)}
 .heatbar{height:10px;border-radius:6px;background:linear-gradient(90deg,hsl(216,75%,50%),hsl(108,75%,50%),hsl(54,85%,52%),hsl(0,80%,52%));margin:4px 0}
 @media(max-width:640px){.t3tools{top:auto;bottom:10px;left:10px;right:10px;display:flex;max-height:none;overflow-y:visible;overflow-x:auto;scrollbar-width:none;gap:6px}.t3tools button{flex:0 0 auto;padding:11px 11px;font-size:12.5px}
@@ -341,6 +355,8 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
     <section class="card">
       <h3>1 · Build the offer</h3>
       <div class="two"><label class="fl">Client name<input id="cn" autocomplete="off" placeholder="e.g. Mr. Ahmed Ali"></label><label class="fl">Client mobile (WhatsApp)<input id="cpn" inputmode="tel" autocomplete="off" placeholder="e.g. 050 123 4567"></label></div>
+      <label class="fl">Move-in date<input id="mvd" type="date"></label>
+      <div class="tenp" id="tenp"></div>
       <div class="fl">Payment<div class="seg" id="cqs"><button type="button" data-v="1">1 cheque</button><button type="button" data-v="2">2 cheques</button><button type="button" data-v="4" class="on">4 cheques</button></div></div>
       <div class="fl">Offer language<div class="seg" id="langs"><button type="button" data-v="en" class="on">English</button><button type="button" data-v="ar">العربية</button></div></div>
       <label class="tg"><input type="checkbox" id="cp" checked><span>Launch offer: 2 months free + 20% off Al Habtoor City facilities</span></label>
@@ -394,6 +410,7 @@ const VIEW_AR={'Canal and Business Bay':'القناة والخليج التجا�
 const ta=t=>TYPE_AR[t]||t, va=v=>VIEW_AR[v]||v;
 let TOKEN=null,ME=null,ST={},cur=null,shown=60;
 try{TOKEN=localStorage.getItem('aht_token')}catch(e){}
+const GID=(()=>{try{const o=new URLSearchParams(location.search).get('o')||'';return /^[0-9a-f]{14}$/.test(o)?o:''}catch(e){return ''}})();let GUEST=null;const AGN=()=>(GUEST&&GUEST.d.agent&&GUEST.d.agent.name)||(ME&&ME.name)||'';
 const defSt=u=>u.f>46?'notready':'available';
 const st=u=>(ST[u.u]&&ST[u.u].s)||defSt(u);
 const admin=()=>ME&&ME.role==='admin';
@@ -469,15 +486,18 @@ function seg(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)r
 seg('cqs',v=>CQ=+v);seg('langs',v=>LANG=v);
 const DEPOSIT_PCT=5,FEE_PCT=5,VAT_PCT=5;
 const dfmt=(d,A)=>d.toLocaleDateString(A?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'});
-function schedule(u,n,A){const start=new Date();start.setHours(12,0,0,0);const base=Math.floor(u.r/n),out=[];
-  for(let i=0;i<n;i++){const d=new Date(start);d.setMonth(d.getMonth()+i*(12/n));out.push({no:i+1,amt:i===n-1?u.r-base*(n-1):base,date:dfmt(d,A)})}return out}
+const addM=(d,m)=>{const x=new Date(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
+const isoDay=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+function mvDate(){const v=$('mvd').value;let d=v?new Date(v+'T12:00:00'):new Date();if(isNaN(d))d=new Date();d.setHours(12,0,0,0);return d}
+function schedule(u,n,A,start){const base=Math.floor(u.r/n),out=[];
+  for(let i=0;i<n;i++){const d=addM(start,i*(12/n));out.push({no:i+1,amt:i===n-1?u.r-base*(n-1):base,date:dfmt(d,A)})}return out}
 const money2=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
-function od(){const u=cur,v=new Date();v.setDate(v.getDate()+7);const today=new Date();const fee=Math.round(u.r*FEE_PCT)/100,vat=Math.round(fee*VAT_PCT)/100;
+function od(){const u=cur,v=new Date();v.setDate(v.getDate()+7);const today=new Date();const mv=mvDate(),AR=LANG==='ar',free=$('cp').checked?2:0,end=addM(mv,12+free);end.setDate(end.getDate()-1);const fee=Math.round(u.r*FEE_PCT)/100,vat=Math.round(fee*VAT_PCT)/100;
   return {u,cq:CQ,lang:LANG,promo:$('cp').checked,photos:$('cph').checked,plan:$('cpl').checked&&!!planFor(u),cn:$('cn').value.trim(),per:Math.round(u.r/CQ),com:fee,
-    fee,vat,feeTotal:Math.round((fee+vat)*100)/100,dep:Math.round(u.r*DEPOSIT_PCT)/100,sched:schedule(u,CQ,LANG==='ar'),
+    fee,vat,feeTotal:Math.round((fee+vat)*100)/100,dep:Math.round(u.r*DEPOSIT_PCT)/100,sched:schedule(u,CQ,LANG==='ar',mv),mv:dfmt(mv,AR),end:dfmt(end,AR),free,tenNote:AR?(free?'12 شهر + شهرين مجاناً':'12 شهر'):(free?'12 months + 2 months free':'12 months'),
     vs:v.toLocaleDateString(LANG==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}),
     today:today.toLocaleDateString(LANG==='ar'?'ar-AE-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'})}}
-function drawOffer(){const o=od();$('wapre').textContent=wa(o);$('bwa').href='https://wa.me/?text='+encodeURIComponent(wa(o))}
+function drawOffer(){const o=od();$('tenp').innerHTML=`Tenancy: <b>${esc(dfmt(mvDate(),false))}</b> to <b>${esc(dfmt((()=>{const e=addM(mvDate(),12+o.free);e.setDate(e.getDate()-1);return e})(),false))}</b> · ${o.free?'12 months + 2 months free':'12 months'}. The cheques are dated from the move-in date.`;$('wapre').textContent=wa(o);$('bwa').href='https://wa.me/?text='+encodeURIComponent(wa(o))}
 function wa(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبتور* · الحبتور سيتي، الخليج التجاري، دبي
 عرض إيجار${o.cn?' لـ '+o.cn:''} · وحدة ${u.u}
 
@@ -486,6 +506,8 @@ function wa(o){const u=o.u,ag=ME||{};if(o.lang==='ar')return `*برج الحبت
 🌇 إطلالة ${va(u.v)}
 
 💰 الإيجار السنوي: *${fmt(u.r)} درهم*
+📅 تاريخ الاستلام: ${o.mv}
+🗓 مدة العقد: من ${o.mv} إلى ${o.end} (${o.tenNote})
 🧾 الدفعات (${o.cq} ${o.cq===1?'شيك':'شيكات'}):
 ${o.sched.map(c=>`   ${c.no}) ${fmt(c.amt)} درهم · ${c.date}`).join('\n')}
 🔐 التأمين (${DEPOSIT_PCT}%): ${money2(o.dep)} درهم
@@ -510,6 +532,8 @@ Rent offer${o.cn?' for '+o.cn:''} · Unit ${u.u}
 🌇 ${u.v} view
 
 💰 Annual rent: *AED ${fmt(u.r)}*
+📅 Move-in: ${o.mv}
+🗓 Tenancy: ${o.mv} to ${o.end} (${o.tenNote})
 🧾 Payment (${o.cq} cheque${o.cq>1?'s':''}):
 ${o.sched.map(c=>`   ${c.no}) AED ${fmt(c.amt)} · ${c.date}`).join('\n')}
 🔐 Security deposit (${DEPOSIT_PCT}%): AED ${money2(o.dep)}
@@ -533,12 +557,12 @@ function openU(id){cur=UNITS.find(u=>u.u===id);if(!cur)return;const u=cur;$('dt'
    <div class="fact"><span>View</span><b>${esc(u.v)}</b></div><div class="fact"><span>Reference</span><b>${esc(u.ref||'—')}</b></div>`;
   $('cplw').hidden=!planFor(u);$('brel').hidden=!(admin()&&st(u)==='reserved');
   const sNow=st(u);$('hold').hidden=sNow!=='available';$('hh').innerHTML=HOURS.map(h=>`<option value="${h}">${h} hours</option>`).join('');$('hh').value=String(HOURS[1]||HOURS[0]);$('hn').value='';$('da').value='';$('dp').value='';$('dpv').hidden=true;DIMG='';
-  $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
+  $('adm').hidden=!admin();if(admin()){$('ss').value=st(u);$('sn').value=(ST[u.u]&&ST[u.u].note)||''}$('mvd').min=isoDay(new Date());if(!$('mvd').value||$('mvd').value<$('mvd').min)$('mvd').value=$('mvd').min;drawOffer();$('dlg').showModal();$('dlg').querySelector('.sh-body').scrollTop=0}
 async function imgData(url,max=1400){const b=await (await fetch(url)).blob();const bm=await createImageBitmap(b);const k=Math.min(1,max/Math.max(bm.width,bm.height));
   const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return {url:c.toDataURL('image/jpeg',0.82),w:c.width,h:c.height}}
 function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
-  const L=A?{off:'عرض إيجار',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',schH:'شيكات الإيجار · باسم الحبتور',due:'المطلوب عند التوقيع',first:'الشيك الأول',mgmt:'العقد والدفعات والتأمين كلها مع إدارة الحبتور مباشرة. فام العقارية بتستلم عمولة الوكالة بس.',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
-   :{off:'RENT OFFER',toH:'Payable to Al Habtoor (landlord & property management)',toF:'Payable to fäm Properties',schH:'Rent cheques · payable to Al Habtoor',due:'Due at signing',first:'1st cheque',mgmt:'The tenancy contract, rent cheques and security deposit are handled directly by Al Habtoor property management. fäm Properties receives the agency fee only.',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'};
+  const L=A?{off:'عرض إيجار',ten:'مدة العقد',unit:'وحدة',det:'تفاصيل الوحدة',type:'نوع الوحدة',floor:'الطابق',size:'المساحة',view:'الإطلالة',park:'المواقف',cond:'الحالة',yours:'العرض',annual:'الإيجار السنوي',pay:'الدفع',fee:'عمولة الوكالة',dep:'التأمين',vat:'ضريبة القيمة المضافة',ftot:'مجموع العمولة',toH:'بيندفع لـ الحبتور (المالك وإدارة العقار)',toF:'بيندفع لـ فام العقارية',schH:'شيكات الإيجار · باسم الحبتور',due:'المطلوب عند التوقيع',first:'الشيك الأول',mgmt:'العقد والدفعات والتأمين كلها مع إدارة الحبتور مباشرة. فام العقارية بتستلم عمولة الوكالة بس.',sch:'جدول الدفعات',no:'رقم',amt:'المبلغ',dt:'التاريخ',promo:'عرض الإطلاق',promoT:'شهرين إيجار مجاناً وخصم 20% على كل مرافق الحبتور سيتي، للمستأجرين الأوائل وحسب التوفر.',pf:'مقدّم إلى',date:'التاريخ',valid:'صالح لغاية',agent:'المستشار العقاري',note:'العرض خاضع لموافقة المالك وتوفر الوحدة عند التوقيع.',loc:'الحبتور سيتي · الخليج التجاري · دبي',name:'برج الحبتور',sqft:'قدم²',ch:o.cq===1?'شيك واحد':o.cq+' شيكات',each:'للشيك',aed:'درهم',newu:'جديدة، غير مفروشة',one:'موقف واحد'}
+   :{off:'RENT OFFER',ten:'Tenancy',toH:'Payable to Al Habtoor (landlord & property management)',toF:'Payable to fäm Properties',schH:'Rent cheques · payable to Al Habtoor',due:'Due at signing',first:'1st cheque',mgmt:'The tenancy contract, rent cheques and security deposit are handled directly by Al Habtoor property management. fäm Properties receives the agency fee only.',unit:'Unit',det:'Residence details',type:'Residence',floor:'Floor',size:'Size',view:'View',park:'Parking',cond:'Condition',yours:'Your offer',annual:'Annual rent',pay:'Payment',fee:'Agency fee',dep:'Security deposit',vat:'VAT',ftot:'Agency fee total',sch:'Payment schedule',no:'No.',amt:'Amount',dt:'Due date',promo:'Launch offer',promoT:'2 months free rent and 20% off all Al Habtoor City facilities, for early tenants, subject to availability.',pf:'Prepared for',date:'Date',valid:'Valid until',agent:'Your property consultant',note:'Offer subject to landlord approval and availability at signing.',loc:'Al Habtoor City · Business Bay · Dubai',name:'AL HABTOOR TOWER',sqft:'sq ft',ch:o.cq+' cheque'+(o.cq>1?'s':''),each:'each',aed:'AED',newu:'Brand-new, unfurnished',one:'1 space'};
   const money=n=>A?`${money2(n)} ${L.aed}`:`AED ${money2(n)}`;
   return `<div dir="${A?'rtl':'ltr'}" style="height:100%;display:flex;flex-direction:column;font-family:${A?'Cairo,':''}Inter,Arial,sans-serif">
   <div class="pp-band"><div><div class="t1">${L.name}</div><div class="t2">${L.loc}</div></div><div class="r"><div class="k">${L.off}</div><div class="pun">${L.unit} ${esc(u.u)}</div></div></div>
@@ -549,6 +573,7 @@ function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
    <tr><td>${L.park}</td><td>${L.one}</td></tr><tr><td>${L.cond}</td><td>${L.newu}</td></tr></table></div>
    <div><div class="pp-h">${L.yours}</div><div class="pp-price"><div class="sub">${L.annual}</div><div class="big">${money(u.r)}</div>
     <div class="ln"><span>${L.pay}</span><b>${L.ch}</b></div>
+    <div class="ln"><span>${L.ten}</span><b style="white-space:nowrap">${esc(o.mv)} – ${esc(o.end)}</b></div><div class="pp-bk">${esc(o.tenNote)}</div>
     <div class="pp-to">${L.toH}</div>
     <div class="ln"><span>${L.dep} (${DEPOSIT_PCT}%)</span><b>${money(o.dep)}</b></div>
     ${bankLn(PAYEE.hab,A)?`<div class="pp-bk">${esc(bankLn(PAYEE.hab,A))}</div>`:''}
@@ -563,10 +588,12 @@ function pageHtml(o,hero){const u=o.u,A=o.lang==='ar',ag=ME||{};
   ${o.promo?`<div class="pp-promo"><b>${L.promo}</b>${L.promoT}</div>`:''}
   <div class="pp-for" style="margin-top:12px">${o.cn?`${L.pf}: <b style="color:#10192b">${esc(o.cn)}</b> · `:''}${L.date}: ${esc(o.today)} · ${L.valid}: <b style="color:#10192b">${esc(o.vs)}</b></div>
   <div class="pp-foot"><div class="ag">${L.agent}<b>${esc(ag.name||'')}</b>${ag.phone?'+'+esc(ag.phone)+' · ':''}${esc(ag.email||'')}<div style="margin-top:6px;font-size:11px">${L.note}</div></div><div class="brand">fäm<br><span style="font-size:12px;font-weight:600;color:#5b6475">Properties</span></div></div></div>`}
+function fitPdf(){const pg=$('pdfpage'),bd=pg.querySelector('.pp-band'),hr=pg.querySelector('.pp-hero');let ov=pg.scrollHeight-pg.clientHeight;if(ov<=0)return;
+  let c=Math.min(ov,26);bd.style.height=(132-c)+'px';bd.style.paddingTop=bd.style.paddingBottom=(30-c/2)+'px';ov-=c;if(ov>0){c=Math.min(ov,72);hr.style.height=(72-c)+'px';ov-=c}if(ov>0){const ft=pg.querySelector('.pp-foot');ft.style.marginBottom=Math.max(8,28-ov)+'px'}}
 let PDFBUSY=false;
 async function makePdf(){const o=od(),u=o.u,urls=photoUrls(u);
   const pics=o.photos||urls.length?await Promise.all(urls.slice(0,o.photos?7:1).map(x=>imgData(x).catch(()=>null))):[];
-  const hero=pics[0]&&pics[0].url;$('pdfpage').innerHTML=pageHtml(o,hero);
+  const hero=pics[0]&&pics[0].url;$('pdfpage').innerHTML=pageHtml(o,hero);fitPdf();
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const c=await html2canvas($('pdfpage'),{scale:1.6,backgroundColor:'#ffffff',useCORS:true,logging:false});
   const d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});d.addImage(c.toDataURL('image/jpeg',0.88),'JPEG',0,0,595,842);
@@ -584,9 +611,7 @@ async function withPdf(btn,fn){if(PDFBUSY||!await gate())return;PDFBUSY=true;btn
   try{await fn(await makePdf())}catch(e){if(e&&e.name==='AbortError')$('msg').textContent='';else{$('msg').textContent='Could not make the PDF: '+(e.message||e)}}finally{btn.innerHTML=t;btn.disabled=false;PDFBUSY=false}}
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 $('bpdf').onclick=()=>withPdf($('bpdf'),async r=>{saveBlob(r.blob,r.name);logOffer('PDF');$('msg').textContent='PDF downloaded.'});
-$('bshare').onclick=()=>withPdf($('bshare'),async r=>{const f=[new File([r.blob],r.name,{type:'application/pdf'})];
-  if(r.plan){try{f.push(new File([await (await fetch(r.plan)).blob()],`Unit ${cur.u} floor plan.jpg`,{type:'image/jpeg'}))}catch(e){}}
-  if(r.pics.length){for(const [i,u] of r.pics.slice(0,6).entries()){try{f.push(new File([await (await fetch(u)).blob()],`Unit ${cur.u} photo ${i+1}.jpg`,{type:'image/jpeg'}))}catch(e){}}}
+$('bshare').onclick=()=>withPdf($('bshare'),async r=>{const f=[new File([r.blob],r.name,{type:'application/pdf'})];   // the PDF alone: its photos and floor plan are already inside it
   const data={files:f,title:r.name,text:wa(od())};
   if(navigator.canShare&&navigator.canShare(data)){await navigator.share(data);logOffer('Shared PDF');$('msg').textContent='Shared.'}
   else if(navigator.canShare&&navigator.canShare({files:[f[0]]})){await navigator.share({files:[f[0]],title:r.name});logOffer('Shared PDF');$('msg').textContent='Shared.'}
@@ -608,7 +633,7 @@ $('bhold').onclick=async()=>{const b=$('bhold'),m=$('msg');const amt=+String($('
 $('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled)openU(b.dataset.u)};
 $('dx').onclick=()=>$('dlg').close();
 $('b3dv').onclick=async()=>{const u=cur;$('dlg').close();VIEW='tower';tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-tower');const t=await tower3d();if(t)setTimeout(()=>t.viewFrom(u),300)};
-['cn','cp','cph','cpl'].forEach(i=>$(i).addEventListener('input',drawOffer));
+['cn','cp','cph','cpl','mvd'].forEach(i=>$(i).addEventListener('input',drawOffer));
 ['q','ft','fv','ff','fr'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
 $('fa').onclick=()=>{SF=SF==='available'?'all':'available';$('fa').classList.toggle('on',SF==='available');shown=60;render()};
 $('more').onclick=()=>{shown+=60;render()};
@@ -769,7 +794,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   function paint(){if(INC)return;let lo=1e9,hi=0;const val=u=>HEAT==='hp'?u.r/u.s:HEAT==='hd'?Math.log(1+((DEM||{})[u.u]||0)):0;
     if(HEAT)meshes.forEach(m=>{const u=m.userData.u;if(st(u)==='booked')return;const v=val(u);lo=Math.min(lo,v);hi=Math.max(hi,v)});
     meshes.forEach(m=>{const u=m.userData.u,s=st(u);const ok=s!=='booked'&&(HEAT||TF==='all'||(TF==='avail'?s==='available':String(u.t).startsWith(TF)));
-    m.visible=ok&&!VIEWU&&!REAL;if(HEAT){const t=hi>lo?(val(u)-lo)/(hi-lo):0;m.material.color.setHSL(.6*(1-t),.78,.5)}else m.material.color.setHex(COL[s]||0x7d8aa5);m.material.emissive.setHex(m===sel?0x666666:0);m.material.emissiveIntensity=1});
+    m.visible=ok&&!VIEWU&&!REAL;if(HEAT){const t=hi>lo?(val(u)-lo)/(hi-lo):0;m.material.color.setHSL(.6*(1-t),.78,.5)}else m.material.color.setHex(COL[s]||0x7d8aa5);m.material.emissive.setHex(m===sel?0x666666:0);m.material.emissiveIntensity=1;if(GUEST){m.visible=!VIEWU;m.material.color.setHex(0xf2c66d);m.material.emissive.setHex(0x8a5f10)}});
     if(HEAT==='hp')$('t3lg').innerHTML=`<b>Annual rent per sq ft</b><div class="heatbar"></div><div style="display:flex;justify-content:space-between"><span>AED ${Math.round(lo)}</span><span>AED ${Math.round(hi)}</span></div>`;
     else if(HEAT==='hd')$('t3lg').innerHTML=`<b>Demand (offers sent)</b><div class="heatbar"></div><div style="display:flex;justify-content:space-between"><span>none</span><span>${Math.round(Math.exp(hi)-1)} offers</span></div>`;
     else $('t3lg').innerHTML=LEG0}
@@ -1132,9 +1157,13 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const widen=rad=>{lineW.geometry.dispose();lineW.geometry=new THREE.TubeGeometry(curve,SEG,rad,RAD,false);lineWC.geometry.dispose();lineWC.geometry=new THREE.TubeGeometry(curve,SEG,rad*1.55,RAD,false)};
     return Object.assign(r,{P,L,curve,set,widen,hideTag:()=>{tg.visible=false}})});
   // the three amenity floors (from the tower's brochure), as glowing bands with their names
-  // ---- which view each side of the tower looks at, named round the tower (taken from the unit list itself) ----
-  {tw.updateMatrixWorld();const acc={};UNITS.forEach(u=>{if(!u.v)return;const r=unitCam(u);if(!r)return;const a=acc[u.v]=acc[u.v]||[0,0];a[0]+=r.lt.x-r.lp.x;a[1]+=r.lt.z-r.lp.z});
-    Object.entries(acc).sort((a,b)=>Math.atan2(a[1][0],a[1][1])-Math.atan2(b[1][0],b[1][1])).forEach(([v,a],k)=>{const L=Math.hypot(a[0],a[1])||1,sp=tagSprite(/skyline/i.test(v)?v:v+' view',null,.9,'#5fd0c5');sp.position.set(a[0]/L*122,54+(k%3)*34,a[1]/L*122);sp.userData.pri=9;sp.userData.vw=1;sc.add(sp)})}
+  // ---- the view names round the tower: each sits on the side whose units carry that view in the unit list; Burj Khalifa on its true bearing ----
+  [['Sea and Canal view',354],['Burj Khalifa view',52],['Canal and Business Bay view',86],['Meydan view',138],['City skyline (Abu Dhabi side)',166],['City skyline (Sheikh Zayed Road side)',220],['City skyline (Abu Dhabi side)',276],['Sea and Al Safa view',312]].forEach(([n,b],k)=>{const a=b*Math.PI/180,sp=tagSprite(n,null,.9,'#5fd0c5');sp.position.set(Math.sin(a)*122,54+(k%3)*34,-Math.cos(a)*122);sp.userData.pri=9;sp.userData.vw=1;sc.add(sp)});
+  // ---- a client's own unit: a gold line round the tower at its floor, and its name on the side it looks out from ----
+  let GRING=null;
+  if(GUEST){tw.updateMatrixWorld(true);const u=GUEST.u,r=unitCam(u),y=u.f*FH+FH/2;
+    const c2=new THREE.CatmullRomCurve3(ZP[ZONE(u.f)].map(p=>V3(p.x*1.03,y,-(p.y-5)*1.03-5)),true,'centripetal');GRING=new THREE.Mesh(new THREE.TubeGeometry(c2,220,.75,6,true),new THREE.MeshBasicMaterial({color:0xf7c552,fog:false}));tw.add(GRING);
+    if(r){const d=r.lt.clone().sub(r.lp).setY(0).normalize(),sp=tagSprite(GUEST.A?'بيتك':'Your home',(GUEST.A?'وحدة ':'Unit ')+u.u,.8,'#f7c552');sp.position.copy(r.lp).addScaledVector(d,9).setY(y+9);sp.userData.pri=12;sp.userData.shop=1;sc.add(sp)}}
   // ---- street names: small and quiet, only when you are close enough to need them ----
   {const streetSprite=t=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F='600 40px Inter,system-ui,sans-serif';g.font=F;const W=Math.ceil(g.measureText(t).width)+24;c.width=W;c.height=60;g.font=F;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=7;g.strokeStyle='rgba(14,22,38,.82)';g.strokeText(t,12,31);g.fillStyle='#f4f7fb';g.fillText(t,12,31);
       const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,fog:false,transparent:true}));sp.renderOrder=8;sp.userData={lbl:[W/60,.6],name:t,pri:2,st:1};LBL.push(sp);return sp};
@@ -1156,13 +1185,44 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const M=new THREE.Matrix4(),t1=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.3,4.4,6),new THREE.MeshLambertMaterial({color:0x6d5a45}),tp.length),t2=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.5,1),new THREE.MeshLambertMaterial({color:0x4f9a57}),tp.length);
     tp.forEach(([x,z],i)=>{t1.setMatrixAt(i,M.makeTranslation(x,3.2,z));t2.setMatrixAt(i,M.makeTranslation(x,6.6,z))});t1.castShadow=t2.castShadow=true;t1.frustumCulled=t2.frustumCulled=false;tw.add(t1,t2);
     const pts=rrect(110+30,81+30,26).map(p=>{const v=new THREE.Vector3(p.x,0,-p.y);tw.localToWorld(v);return v});WALKP=new THREE.CatmullRomCurve3(pts,true,'centripetal');const p2=rrect(110+11,81+11,18).map(p=>{const v=new THREE.Vector3(p.x,0,-p.y);tw.localToWorld(v);return v});p2.concat([p2[0]]).forEach(v=>WALKW.push(v.x,v.z))}
-  // ---- street level: walk round the foot of the tower, drag to look around ----
-  let WALK=null,wdrag=null;const WALKL=WALKP.getLength();
-  function walkOn(v){const wb=$('t3x').querySelector('[data-x=walk]');if(v&&!WALK){if(TOUR)stopTour();if(VIEWU)$('t3vb').onclick();if(SUN)$('t3x').querySelector('[data-x=sun]').click();FLY=null;ctl.autoRotate=false;if(!REAL)setReal(true);
-      WALK={s:.04,yaw:0,pitch:.1,last:performance.now(),back:[cam.position.clone(),ctl.target.clone()]};ctl.enabled=false;cam.fov=66;cam.near=.5;cam.updateProjectionMatrix();wb.classList.add('on');setLabels('all');$('t3i').hidden=false;$('t3i').innerHTML='<b>Street level</b>A walk round the foot of the tower · drag to look around · tap to stop or carry on · press Walk again to leave'}
-    else if(!v&&WALK){ctl.enabled=true;cam.fov=42;cam.near=8;cam.updateProjectionMatrix();cam.position.copy(WALK.back[0]);ctl.target.copy(WALK.back[1]);WALK=null;wb.classList.remove('on');$('t3i').hidden=true}}
-  function walkStep(now){const W=WALK,dt=Math.min(.1,Math.max(0,(now-W.last)/1000));W.last=now;if(!wdrag&&!W.stop)W.s=(W.s+dt*3.4/WALKL)%1;const P=WALKP.getPointAt(W.s),T=WALKP.getTangentAt(W.s),side=(T.x*-P.z-T.z*-P.x)>0?-1:1,a=Math.atan2(T.x,T.z)+side*.42+W.yaw;
-    const ax=(P.x-HCT.x)/HCT.s,az=(P.z-HCT.z)/HCT.s,px=ax*HCc-az*HCs,py=ax*HCs+az*HCc,din=Math.min(px-300,1220-px,py-160,990-py)*HCT.s,y=2.75+(din>0?2.85*Math.min(1,din/5):0);
+  // ---- street level: walk round the foot of the tower, to the canal or to the metro; drag to look around ----
+  let WALK=null,wdrag=null;
+  const wpath=(p,up)=>{const pts=[];for(let i=0;i<p.length;i+=2){const k=i/2;pts.push(new THREE.Vector3(p[i],up&&k>=up[0]&&k<=up[1]?9.25:0,p[i+1]))}const c=new THREE.CatmullRomCurve3(pts,false,'centripetal');c.arcLengthDivisions=Math.max(200,p.length*20);return c};
+  const WALKS={tower:{c:WALKP,loop:1,v:3.4,n:'Round the tower',t:'A walk round the foot of the tower'},
+    canal:{c:wpath(ROUTES[0].p),v:6,n:'To the canal',t:'Through Al Habtoor City to the canal promenade · 480 m, about 6 min on foot (shown faster)',end:'You are at the canal promenade'},
+    metro:{c:wpath(ROUTES.find(r=>r.walk&&/Metro/.test(r.n)).p,[8,9]),v:11,n:'To the metro',t:'The lift in front of V Hotel, up to the footbridge, then along to Business Bay Metro · 1.4 km, about 14 min on foot (shown faster)',end:'You are at Business Bay Metro'}};
+  Object.values(WALKS).forEach(w=>w.L=w.c.getLength());
+  // ---- real 360° photos: each one is a point that opens from the walk or from above (the list fills up as the photos arrive) ----
+  const PANOS=[],PSP=[];
+  PANOS.forEach(p=>{const sp=tagSprite('360° · '+p.n,'real photo',.62,'#7fd4ff');sp.position.set(p.at[0],p.at[1],p.at[2]);sp.userData.pri=10;sp.userData.shop=1;sp.userData.pano=p;sc.add(sp);PSP.push(sp)});
+  function openPano(p){if(WALK)WALK.stop=true;const o=document.createElement('div');o.className='pano';o.innerHTML=`<canvas></canvas><b>${esc(p.n)}</b><span>Real photo · drag to look around</span><button>✕ Close</button>`;document.body.appendChild(o);
+    const cv=o.querySelector('canvas'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true}),s=new THREE.Scene(),c=new THREE.PerspectiveCamera(70,1,.1,400);c.rotation.order='YXZ';r.outputEncoding=THREE.sRGBEncoding;
+    let yaw=0,pit=0,base=0,arc=2*Math.PI,vh=Math.PI/2,dg=null,raf=0,dirty=true,f0=70;
+    const fit=()=>{const w=o.clientWidth||1,h=o.clientHeight||1;r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(w,h,false);c.aspect=w/h;c.fov=Math.min(f0,vh*2*180/Math.PI*.98);c.updateProjectionMatrix();dirty=true};
+    const clampv=()=>{const vf=c.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*c.aspect),py=Math.max(0,vh-vf),yy=arc>6.2?1e9:Math.max(0,arc/2-hf);pit=Math.max(-py,Math.min(py,pit));yaw=Math.max(-yy,Math.min(yy,yaw))};
+    new THREE.TextureLoader().load(p.f,tx=>{tx.encoding=THREE.sRGBEncoding;const ar=tx.image.width/tx.image.height;let g;
+      if(ar<2.6&&!p.deg){g=new THREE.SphereGeometry(100,72,48);vh=Math.PI/2;base=Math.PI/2}
+      else{arc=Math.min(360,p.deg||(ar>5.2?360:180))*Math.PI/180;const h=100*arc/ar;g=new THREE.CylinderGeometry(100,100,h,96,1,true,Math.PI-arc/2,arc);vh=Math.atan(h/200)}
+      g.scale(-1,1,1);s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide})));fit()},undefined,()=>{o.querySelector('span').textContent='This photo could not be loaded.'});
+    const draw=()=>{raf=requestAnimationFrame(draw);if(!dirty)return;dirty=false;clampv();c.rotation.set(pit,base+(p.yaw||0)+yaw,0);r.render(s,c)};
+    cv.addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY,yaw,pit];try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+    cv.addEventListener('pointermove',e=>{if(!dg)return;const k=c.fov/70*.0045;yaw=dg[2]+(e.clientX-dg[0])*k;pit=dg[3]+(e.clientY-dg[1])*k;dirty=true});
+    cv.addEventListener('pointerup',()=>{dg=null});cv.addEventListener('wheel',e=>{e.preventDefault();f0=Math.max(30,Math.min(85,f0+Math.sign(e.deltaY)*4));fit()},{passive:false});
+    const close=()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);s.traverse(m=>{if(m.geometry){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});r.dispose();try{r.forceContextLoss()}catch(x){}o.remove()};
+    o.querySelector('button').onclick=close;addEventListener('resize',fit);fit();draw()}
+  const walkHide=h=>{(FLAT.metro||[]).forEach(m=>m.visible=!h);TRAINS.forEach(t=>{if(t.cars[0]&&t.cars[0].parent)t.cars[0].parent.visible=!h})};
+  const walkInfo=m=>{const R=WALKS[WALK.k];$('t3i').hidden=false;$('t3i').innerHTML=`<b>Street level</b>${m||R.t} · drag to look around · tap to stop or carry on<div class="wk">${Object.entries(WALKS).map(([k,w])=>`<button data-w="${k}"${k===WALK.k?' class="on"':''}>${w.n}</button>`).join('')}${PANOS.map((p,i)=>`<button data-p="${i}">360° ${esc(p.n)}</button>`).join('')}<button data-w="x">✕ Leave</button></div>`};
+  function walkOn(v,k){const wb=$('t3x').querySelector('[data-x=walk]');
+    if(v&&!WALK){if(TOUR)stopTour();if(VIEWU)$('t3vb').onclick();if(SUN)$('t3x').querySelector('[data-x=sun]').click();FLY=null;ctl.autoRotate=false;if(!REAL)setReal(true);
+      WALK={k:'tower',s:.04,yaw:0,pitch:.1,last:performance.now(),back:[cam.position.clone(),ctl.target.clone()]};ctl.enabled=false;cam.fov=66;cam.near=.5;cam.updateProjectionMatrix();wb.classList.add('on');setLabels('all');walkHide(true)}
+    if(v){if(k&&WALKS[k]&&(k!==WALK.k||WALK.s>=1)){WALK.k=k;WALK.s=k==='tower'?.04:0;WALK.h=undefined;WALK.yaw=0;WALK.pitch=.1}WALK.stop=false;walkInfo()}
+    else if(WALK){ctl.enabled=true;cam.fov=42;cam.near=8;cam.updateProjectionMatrix();cam.position.copy(WALK.back[0]);ctl.target.copy(WALK.back[1]);WALK=null;wb.classList.remove('on');$('t3i').hidden=true;walkHide(false)}}
+  $('t3i').addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-p]');if(!b||!WALK)return;if(b.dataset.p!==undefined){openPano(PANOS[+b.dataset.p]);return}if(b.dataset.w==='x')walkOn(false);else walkOn(true,b.dataset.w)});
+  function walkStep(now){const W=WALK,R=WALKS[W.k],dt=Math.min(.1,Math.max(0,(now-W.last)/1000));W.last=now;
+    if(!wdrag&&!W.stop){W.s+=dt*R.v/R.L;if(R.loop)W.s%=1;else if(W.s>=1){W.s=1;W.stop=true;walkInfo(R.end)}}
+    const P=R.c.getPointAt(W.s),T=R.c.getTangentAt(Math.min(.999,W.s));let a=Math.atan2(T.x,T.z);if(R.loop)a+=((T.x*-P.z-T.z*-P.x)>0?-1:1)*.42;
+    if(W.h===undefined)W.h=a;else W.h+=Math.atan2(Math.sin(a-W.h),Math.cos(a-W.h))*Math.min(1,dt*3);a=W.h+W.yaw;
+    const ax=(P.x-HCT.x)/HCT.s,az=(P.z-HCT.z)/HCT.s,px=ax*HCc-az*HCs,py=ax*HCs+az*HCc,din=Math.min(px-300,1220-px,py-160,990-py)*HCT.s,y=2.75+Math.max(din>0?2.85*Math.min(1,din/5):0,Math.min(9.25,Math.max(0,P.y)));
     cam.position.set(P.x,y,P.z);tmp.set(P.x+Math.sin(a)*Math.cos(W.pitch)*12,y+Math.sin(W.pitch)*12,P.z+Math.cos(a)*Math.cos(W.pitch)*12);cam.lookAt(tmp);ctl.target.copy(tmp)}
   ren.domElement.addEventListener('pointerdown',e=>{if(WALK)wdrag=[e.clientX,e.clientY,WALK.yaw,WALK.pitch]});addEventListener('pointerup',()=>{wdrag=null});
   ren.domElement.addEventListener('pointermove',e=>{if(WALK&&wdrag){WALK.yaw=wdrag[2]+(e.clientX-wdrag[0])*.005;WALK.pitch=Math.max(-.45,Math.min(1.1,wdrag[3]+(e.clientY-wdrag[1])*.004))}});
@@ -1224,7 +1284,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     if(SUN){SUN=false;SUNSET=false;$('t3s').hidden=true;PATH.visible=false;if(PLAY){clearInterval(PLAY);PLAY=null;$('t3sp').textContent='▶ Play the day'}}
     DAY=true;if(!REAL)setReal(true);ROUTES.forEach(r=>r.set(0));box.classList.add('touring');TBTN().textContent='■ Stop tour';
     // the last scene: a real available unit, as high as possible, that looks towards Burj Khalifa or towards the sunset over the sea (whichever is on offer today)
-    const bz=Math.atan2(2115,1662),sz=sunAt(riseSet[1]).az,ad=(a,b)=>{const d=Math.abs(a-b)%(2*Math.PI);return Math.min(d,2*Math.PI-d)},av=UNITS.filter(u=>st(u)==='available'),hi=av.filter(u=>u.f>=20);
+    const bz=Math.atan2(2115,1662),sz=sunAt(riseSet[1]).az,ad=(a,b)=>{const d=Math.abs(a-b)%(2*Math.PI);return Math.min(d,2*Math.PI-d)},av=GUEST?UNITS:UNITS.filter(u=>st(u)==='available'),hi=av.filter(u=>GUEST||u.f>=20);
     const cands=(hi.length?hi:av).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));return{u,az,d:Math.min(ad(az,bz),ad(az,sz)+.1)-u.f/300}}).filter(Boolean).sort((a,b)=>a.d-b.d);
     const best=(cands[0]&&cands[0].u)||null,bestAz=cands[0]?cands[0].az:0,uc=best&&unitCam(best);
     const spline=K=>{const P=new THREE.CatmullRomCurve3(K.map(k=>k[0]),false,'centripetal'),Q=new THREE.CatmullRomCurve3(K.map(k=>k[1]),false,'centripetal');return k=>[P.getPoint(sm(k)),Q.getPoint(sm(k))]};
@@ -1269,10 +1329,10 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     TOUR={t0:performance.now(),SEQ,end:t,best,bestAz,i:-1,ci:-1};['am-8','am-47','am-70a','am-70b','am-gym','am-spa','am-kids','am-cafe'].forEach(f=>{new Image().src='area/'+f+'.webp'});ACCI=-2;applyMode();music('tour')}
   function tourStep(now){const T=TOUR,el=(now-T.t0)/1000;
     if(el>=T.end){stopTour(true);setTimeout(()=>{if(!TOUR)stopMusic()},9000);
-      if(T.best){viewFrom(T.best);$('t3i').hidden=false;$('t3i').innerHTML=`<b>View from unit ${T.best.u}</b>Floor ${T.best.f} · facing ${dirOf((T.bestAz+2*Math.PI)%(2*Math.PI))} · AED ${fmt(T.best.r)} a year`}else{$('t3i').hidden=true;flyTo(V3(-650,520,1250),V3(0,170,0),2600)}
+      if(T.best){viewFrom(T.best);$('t3i').hidden=false;$('t3i').innerHTML=`<b>${GUEST?'The view from your home':'View from unit '+T.best.u}</b>${GUEST?'Unit '+T.best.u+' · ':''}Floor ${T.best.f} · facing ${dirOf((T.bestAz+2*Math.PI)%(2*Math.PI))}${T.best.r?' · AED '+fmt(T.best.r)+' a year':''}`}else{$('t3i').hidden=true;flyTo(V3(-650,520,1250),V3(0,170,0),2600)}
       applyMode();setSun(riseSet[1]-.45,true);
       // the tour ends inside the unit: its sunset plays, night falls, then the closing card
-      if(T.best){setTimeout(()=>{if(VIEWU&&!TOUR&&!VPLAY)$('t3vs').onclick()},900);CARDT=setTimeout(()=>{if(VIEWU&&!TOUR){card(`<small>exclusive leasing</small><h2>AL HABTOOR TOWER</h2><p>fäm Properties · Royals Team${ME&&ME.name?' · '+esc(ME.name):''}</p>`,true);CARDT=setTimeout(()=>card(null),8000)}},12500)}return}
+      if(T.best){setTimeout(()=>{if(VIEWU&&!TOUR&&!VPLAY)$('t3vs').onclick()},900);CARDT=setTimeout(()=>{if(VIEWU&&!TOUR){card(`<small>exclusive leasing</small><h2>AL HABTOOR TOWER</h2><p>fäm Properties · Royals Team${AGN()?' · '+esc(AGN()):''}</p>`,true);CARDT=setTimeout(()=>card(null),8000)}},12500)}return}
     let i=0;while(i<T.SEQ.length-1&&T.SEQ[i+1].t0<=el)i++;const s=T.SEQ[i],nx=T.SEQ[i+1],te=el-s.t0;
     if(i!==T.i){T.i=i;T.ci=-1;if(s.lab)setLabels(s.lab);ROUTES.forEach(r=>{if(r!==s.route){r.set(s.all?1:0,'over',1,2.2);if(s.all&&r.dup)r.hideTag()}});if(!s.acc&&!ACC_ON){ACCG.visible=false;ACCK=null}sc.fog.near=s.far?9000:3000;sc.fog.far=s.far?36000:11000}
     const pre=s.pre||0,k=Math.max(0,Math.min(1,(te-pre)/(s.d-pre))),[P,Q]=s.f(k,te-pre),dt=Math.min(.25,Math.max(0,(now-(T.lt||now))/1000));T.lt=now;
@@ -1292,14 +1352,14 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
   ren.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||VIEWU||WALK)return;const o=pick(e),t=$('t3t');if(!o){t.hidden=true;return}const u=o.userData.u,r=box.getBoundingClientRect();
     t.hidden=false;t.style.left=(e.clientX-r.left)+'px';t.style.top=(e.clientY-r.top)+'px';t.textContent=`${u.u} · ${TYPE_EN[u.t]||u.t} · ${u.s.toLocaleString()} sqft`});
-  ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||VIEWU)return;if(WALK){WALK.stop=!WALK.stop;return}
+  ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||VIEWU)return;if(PSP.length){ray(e);const ph=rc.intersectObjects(PSP.filter(q=>q.visible))[0];if(ph){openPano(ph.object.userData.pano);return}}if(WALK){WALK.stop=!WALK.stop;return}
     ray(e);if(SUN){const dh=rc.intersectObjects(DOTS)[0];if(dh){sunTo(dh.object.userData.hour);return}}const lh=rc.intersectObjects(LBL.filter(s=>s.visible&&s.parent&&s.parent.visible))[0];if(lh){showPlace(lh.object);return}
-    const o=pick(e);if(!o){$('t3i').hidden=true;if(dline){sc.remove(dline);dline=null}return}sel=o;paint();openU(o.userData.u.u)});
+    const o=pick(e);if(!o){$('t3i').hidden=true;if(dline){sc.remove(dline);dline=null}return}if(GUEST){viewFrom(o.userData.u);return}sel=o;paint();openU(o.userData.u.u)});
   function resize(){const w=box.clientWidth,h=box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   addEventListener('resize',resize);resize();setSun(15.5,true);
   const tmp=new THREE.Vector3();
   (function loop(now){requestAnimationFrame(loop);if(VIEW!=='tower')return;if(FLY&&!TOUR){const k=S01((performance.now()-FLY.t0)/FLY.ms);cam.position.lerpVectors(FLY.p0,FLY.p1,k);ctl.target.lerpVectors(FLY.q0,FLY.q1,k);if(k>=1)FLY=null}
-    if(TOUR){tourStep(performance.now());if(TOUR)cam.lookAt(ctl.target)}else if(WALK)walkStep(performance.now());else if(SUN&&SUNCAM)cam.lookAt(ctl.target);else ctl.update();if(ACCG.visible)accStep(performance.now());if(INC)incStep(performance.now());
+    if(GUEST){box.classList.toggle('gbusy',!!(VIEWU||WALK||TOUR));if(GRING)GRING.visible=!VIEWU}if(TOUR){tourStep(performance.now());if(TOUR)cam.lookAt(ctl.target)}else if(WALK)walkStep(performance.now());else if(SUN&&SUNCAM)cam.lookAt(ctl.target);else ctl.update();if(ACCG.visible)accStep(performance.now());if(INC)incStep(performance.now());
     {const now=performance.now();if(CTX.visible)lifeStep(now);TRAINS.forEach(t=>{const span=t.L+400,d=((now/1000*38)+t.off*span)%span;t.cars.forEach((m,k)=>{let s=d-k*19.5;if(t.dir<0)s=t.L-s;const u=s/t.L;m.visible=u>0&&u<1;if(!m.visible)return;const A=t.c.getPointAt(u),tg=t.c.getTangentAt(u);m.position.copy(A);m.rotation.y=Math.atan2(tg.x,tg.z)})});
       // if frames stay slow, draw fewer pixels (phones): never below the screen's own size
       const dt=now-(FT[0]||now);FT[0]=now;if(dt<400){FT[1]=FT[1]*.95+dt*.05;FT[2]++}if(FT[2]>140&&FT[1]>44&&ren.getPixelRatio()>1){ren.setPixelRatio(Math.max(1,ren.getPixelRatio()-.25));resize();FT[2]=0}}if(!VIEWU&&!TOUR&&!WALK){if(cam.position.y<30)cam.position.y=30;if(!SUN&&ctl.target.y<0)ctl.target.y=0;const cr=Math.hypot(cam.position.x,cam.position.z);if(cr<85&&cam.position.y<TOP*FH+20){const k=85/Math.max(cr,1);cam.position.x*=k;cam.position.z*=k;if(cr<1)cam.position.z=85}}
@@ -1307,7 +1367,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=(VIEWU||WALK)?.5:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
       const nearHC=LMODE==='city'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}labelsStep(LK);ren.render(sc,cam)})();
-  T3={resize,paint,viewFrom,cam,ctl,tw,sc,ren,walkAt:v=>{if(WALK)WALK.s=((v%1)+1)%1}};return T3}
+  T3={resize,paint,viewFrom,cam,ctl,tw,sc,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined}}};return T3}
 
 const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
 const bankLn=(p,A)=>p.iban?(A?`${p.bank} · آيبان ${p.iban}`:`${p.bank} · IBAN ${p.iban}`):'';
@@ -1375,10 +1435,10 @@ $('non').onclick=async()=>{const b=$('non');b.disabled=true;b.textContent='…';
 const BASE=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
 $('blink').onclick=async()=>{if(!await gate())return;const b=$('blink'),o=od(),u=o.u,A=o.lang==='ar',ph=photosFor(u);b.disabled=true;const t=b.textContent;b.textContent='Creating the page…';
   try{const data={unit:u.u,type:u.t,typeL:A?ta(u.t):(TYPE_EN[u.t]||u.t),floor:u.f,size:u.s,viewL:A?va(u.v):u.v,rent:u.r,cq:o.cq,lang:o.lang,promo:o.promo,client:o.cn,phone:$('cpn').value,
-      sched:o.sched,dep:o.dep,fee:o.fee,vat:o.vat,feeTotal:o.feeTotal,depPct:DEPOSIT_PCT,feePct:FEE_PCT,vatPct:VAT_PCT,vs:o.vs,
+      sched:o.sched,dep:o.dep,fee:o.fee,vat:o.vat,feeTotal:o.feeTotal,depPct:DEPOSIT_PCT,feePct:FEE_PCT,vatPct:VAT_PCT,vs:o.vs,mv:o.mv,end:o.end,tenNote:o.tenNote,
       photos:ph.unit?Array.from({length:Math.min(ph.n,10)},(_,i)=>BASE+`photos/${ph.unit}-${i+1}.jpg`):[],plan:planFor(u)?BASE+planFor(u):''};
     const r=await call('createLink',TOKEN,data);if(!r.ok){$('msg').textContent=`This client is already registered to ${r.owner} until ${r.until}.`;return}
-    const url=BASE+'offer.html?o='+r.id,txt=(A?`مرحبا ${o.cn}، هذا عرض الإيجار للوحدة ${u.u} في برج الحبتور:\n`:`Hello ${o.cn}, here is your rent offer for unit ${u.u} at Al Habtoor Tower:\n`)+url;
+    const url=BASE+'offer.html?o='+r.id,txt=(A?`مرحبا ${o.cn}، هذا عرض الإيجار للوحدة ${u.u} في برج الحبتور:\n`:`Hello ${o.cn}, here is your rent offer for unit ${u.u} at Al Habtoor Tower:\n`)+url+(A?'\n\nوجولة ثلاثية الأبعاد توصلك لبيتك:\n':'\n\nAnd a 3D tour that ends at your home:\n')+BASE+'?o='+r.id;
     open('https://wa.me/'+normPh($('cpn').value)+'?text='+encodeURIComponent(txt),'_blank');$('msg').textContent='Live page sent. You will get a notification when the client opens it.'}
   catch(e){$('msg').textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.textContent=t}};
 // ---- team ranking ----
@@ -1478,7 +1538,21 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 document.addEventListener('submit',async e=>{if(e.target.id!=='addu')return;e.preventDefault();
   try{AD=await call('addUser',TOKEN,$('au_n').value,$('au_e').value,$('au_r').value,$('au_p').value);drawAdmin();alertMsg('Added. They can sign in and choose a password.')}catch(x){err(x)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-refresh();setInterval(()=>{if(TOKEN&&!document.hidden)refresh()},30000);
+// ---- a client's own tour: opened from their offer link, no sign-in, nothing but the tower and their unit ----
+async function guestBoot(){document.documentElement.classList.add('guest');$('login').hidden=true;$('app').hidden=false;VIEW='tower';document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-tower');
+  try{let d=null;try{d=JSON.parse(sessionStorage.getItem('tour_'+GID)||'null')}catch(e){}if(!d||!d.unit)d=await call('getOffer',GID);
+    const u={u:String(d.unit).padStart(4,'0'),t:d.type||'',f:+d.floor||Math.floor(+d.unit/100),s:+d.size||0,v:'',r:+d.rent||0};GUEST={u,d,A:d.lang==='ar'};UNITS=[u];ST={};
+    document.title=(GUEST.A?'برج الحبتور · وحدة ':'Al Habtoor Tower · Unit ')+u.u;await tower3d();if(T3)guestUI()}
+  catch(e){$('t3l').hidden=false;$('t3l').innerHTML='This tour link is not valid.<br>رابط الجولة غير صالح.'}}
+function guestUI(){const G=GUEST,A=G.A,u=G.u,box=$('t3'),ag=G.d.agent||{},ph=String(ag.phone||'').replace(/[^0-9]/g,''),tl=G.d.typeL||TYPE_EN[u.t]||u.t;
+  box.classList.add('guest');T3.resize();const rb=$('t3x').querySelector('[data-x=real]');if(!rb.classList.contains('on'))rb.click();   // a client sees the finished building, with their own unit lit in gold
+  const bar=document.createElement('div');bar.className='gbar';bar.dir=A?'rtl':'ltr';
+  bar.innerHTML=`<div><small>${A?'برج الحبتور':'AL HABTOOR TOWER'}</small><b>${A?'وحدة':'Unit'} ${esc(u.u)}${tl?' · '+esc(tl):''} · ${A?'الطابق':'Floor'} ${u.f}</b></div><div class="gb"><button data-g="tour">▶ ${A?'الجولة':'Tour'}</button><button data-g="view">👁 ${A?'الإطلالة من بيتك':'View from your home'}</button><button data-g="walk">🚶 ${A?'تمشّى حول البرج':'Walk around'}</button>${ph?`<a target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent((A?'مرحبا، بخصوص الوحدة ':'Hello, about unit ')+u.u)}">💬 ${A?'واتساب':'WhatsApp'}</a>`:''}<a href="offer.html?o=${GID}">📄 ${A?'العرض':'Your offer'}</a></div>`;box.appendChild(bar);
+  bar.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='tour')T3.startTour();else if(g==='view')T3.viewFrom(u);else T3.walkOn(true)};
+  const go=document.createElement('div');go.className='gstart';go.dir=A?'rtl':'ltr';
+  go.innerHTML=`<div><small>fäm Properties · Royals Team</small><h2>AL HABTOOR TOWER</h2><p>${A?'جولة إلى بيتك · وحدة '+esc(u.u):'A tour to your home · Unit '+esc(u.u)}</p><button>▶ ${A?'ابدأ الجولة':'Start the tour'}</button><a>${A?'أو تجوّل بحرية':'or explore freely'}</a></div>`;box.appendChild(go);
+  go.querySelector('button').onclick=()=>{go.remove();T3.startTour()};go.querySelector('a').onclick=()=>go.remove()}
+if(GID)guestBoot();else refresh();setInterval(()=>{if(TOKEN&&!GID&&!document.hidden)refresh()},30000);
 </script>
 </body>
 </html>
