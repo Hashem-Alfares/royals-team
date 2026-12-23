@@ -772,7 +772,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const skyU={top:{value:new THREE.Color(0x0b1222)},hor:{value:new THREE.Color(0x1b2a44)},sun:{value:new THREE.Vector3(0,1,0)},glow:{value:new THREE.Color(0xffc477)},gs:{value:0}};
   const sky=new THREE.Mesh(new THREE.SphereGeometry(20000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
     vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform vec3 top,hor,glow,sun;uniform float gs;varying vec3 vP;void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.55));float d=max(dot(vP,normalize(sun)),0.);c+=glow*gs*(pow(d,14.)*.9+pow(d,3.)*.25);if(vP.y<0.)c=hor;gl_FragColor=vec4(c,1.);}'}));
+    fragmentShader:'uniform vec3 top,hor,glow,sun;uniform float gs;varying vec3 vP;void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.55));float d=max(dot(vP,normalize(sun)),0.);vec3 g=min(glow*gs*(pow(d,14.)*.9+pow(d,3.)*.25),vec3(1.));c=1.-(1.-c)*(1.-g);if(vP.y<0.)c=hor;gl_FragColor=vec4(c,1.);}'}));
   sky.renderOrder=-1;sc.add(sky);
   function S01(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
   const C_DAY=new THREE.Color(0xfff3df),C_MOON=new THREE.Color(0x9fb6ff),C_NH=new THREE.Color(0x8296cc),C_NG=new THREE.Color(0x141b2c),C_RED=new THREE.Color(0xff6a2c);
@@ -1092,7 +1092,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
 #include <encodings_fragment>
 #include <fog_fragment>
 }`});m.color=new THREE.Color();return m})();
-  const HCL=[],HCM=[];let HCDEC=null;
+  const HCL=[],HCM=[],HCN=new THREE.Color(.5,.45,.39),HCNK=(m,k)=>{if(m.userData.c0!==undefined){m.color.setHex(m.userData.c0);m.color.r*=1-(1-HCN.r)*k;m.color.g*=1-(1-HCN.g)*k;m.color.b*=1-(1-HCN.b)*k}};let HCDEC=null;
   // a label: a name, and an optional second line under it
   const tagSprite=(t1,t2,size,acc)=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F1='700 46px Inter,system-ui,sans-serif',F2='600 34px Inter,system-ui,sans-serif';g.font=F1;let W=g.measureText(t1).width;if(t2){g.font=F2;W=Math.max(W,g.measureText(t2).width)}
     W=Math.ceil(W)+60;const H=t2?140:92;c.width=W;c.height=H;g.fillStyle='rgba(16,25,43,.93)';g.beginPath();g.roundRect?g.roundRect(0,0,W,H,22):g.rect(0,0,W,H);g.fill();g.fillStyle=acc||'#e3c48f';g.fillRect(0,0,10,H);
@@ -1105,12 +1105,21 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       ge.setAttribute('uv',new THREE.Float32BufferAttribute([u0,v1,u1,v1,u0,v0,u1,v0],2));
       const m=new THREE.Mesh(ge,DETAIL(new THREE.MeshLambertMaterial({map:tex,transparent:!!alpha,depthWrite:!alpha,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2*s,y,(y0+y1)/2*s);m.receiveShadow=true;g.add(m);return m};
     HCDEC=patch(CR[0],CR[1],CR[2],CR[3],1.06,true);HCDEC.renderOrder=1;
-    const fac=(map,col,sh,rep)=>{const t=map.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep,rep);const m=new THREE.MeshPhongMaterial({map:t,color:col,shininess:sh,specular:0x333a44,envMap:ENV,reflectivity:.12,combine:THREE.MixOperation,side:THREE.DoubleSide});HCM.push(m);return m};
+    const fac=(map,col,sh,rep)=>{const t=map.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep,rep);const m=new THREE.MeshPhongMaterial({map:t,color:col,shininess:sh,specular:0x333a44,envMap:ENV,reflectivity:.12,combine:THREE.MixOperation,side:THREE.DoubleSide});m.userData.c0=col;HCM.push(m);return m};
     // residential towers: blue glass between stone piers (canvas texture), hotels in stone
     const T_DECO=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
       for(let r=0;r<4;r++){const Y=r*64,gr=x.createLinearGradient(0,Y,0,Y+64);gr.addColorStop(0,'#5f86b3');gr.addColorStop(1,'#33557f');x.fillStyle=gr;x.fillRect(0,Y,256,64);x.fillStyle='#c9d2dc';x.fillRect(0,Y+60,256,4)}
       x.fillStyle='#e6dcc6';for(let k=0;k<4;k++){x.fillRect(k*64,0,14,256);x.fillStyle='#d8ccb2';x.fillRect(k*64+30,0,5,256);x.fillStyle='#e6dcc6'}
       const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
+    // the hotels' fronts: cream limestone with a fine, regular grid of tall windows in pairs (ten floors and eight bays to every 32 m), a string course under each floor; and the same windows lit, for the night
+    const hotelTex=lit=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),FL=102.4,BW=128;let h=7;const rnd=()=>(h=(h*16807)%2147483647)/2147483647;
+      x.fillStyle=lit?'#000':'#efe6d3';x.fillRect(0,0,1024,1024);
+      for(let r=0;r<10;r++){const Y=r*FL;if(!lit){x.fillStyle='#d9ccb2';x.fillRect(0,Y+FL-9,1024,3);x.fillStyle='#f7f0e1';x.fillRect(0,Y+FL-6,1024,6)}
+        for(let k=0;k<8;k++){const X=k*BW;if(!lit){x.fillStyle='rgba(120,100,70,.12)';x.fillRect(X+12,Y,1.5,FL-9);x.fillRect(X+114,Y,1.5,FL-9)}
+          [26,72].forEach(o=>{if(lit){if(rnd()<.4){const w=170+rnd()*85|0;x.fillStyle='rgb('+w+','+(w*.8|0)+','+(w*.5|0)+')';x.fillRect(X+o,Y+20,30,FL-44)}}
+            else{const g=x.createLinearGradient(0,Y+20,0,Y+FL-24);g.addColorStop(0,'#6f86a3');g.addColorStop(1,'#2b394b');x.fillStyle='#d3c6aa';x.fillRect(X+o-2,Y+18,34,FL-40);x.fillStyle=g;x.fillRect(X+o,Y+20,30,FL-44);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(X+o,Y+20,30,2)}})}}
+      const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=lit?THREE.LinearEncoding:THREE.sRGBEncoding;t.anisotropy=8;return t};
+    const mHotel=fac(hotelTex(false),0xfff7ea,14,.5),mBand=fac(T_GLASS,0x70849c,70),mSlate=new THREE.MeshLambertMaterial({color:0x566069}),mVerd=new THREE.MeshLambertMaterial({color:0x7fa193});mHotel.userData.lit=hotelTex(true);
     const mDeco=fac(T_DECO,0xffffff,45),mStone=fac(T_DAY,0xf3e8d2,10),mDark=fac(T_GLASS,0xa99b84,60),mPod=(()=>{const mk=()=>{const c=document.createElement('canvas');c.width=c.height=512;return c},c=mk(),e=mk(),x=c.getContext('2d'),y=e.getContext('2d'),S=32,Y=m=>512-m*S;y.fillStyle='#000';y.fillRect(0,0,512,512);
       x.fillStyle='#d8ccb6';x.fillRect(0,0,512,512);x.strokeStyle='rgba(118,102,78,.2)';x.lineWidth=1;for(let m=0;m<16;m+=.5){x.beginPath();x.moveTo(0,Y(m)+.5);x.lineTo(512,Y(m)+.5);for(let k=(m*2%2?.6:0);k<16;k+=1.2){x.moveTo(k*S+.5,Y(m));x.lineTo(k*S+.5,Y(m+.5))}x.stroke()}
       const R=(q,X,B,W,H,f)=>{q.fillStyle=f;q.fillRect(X*S,Y(B+H),W*S,H*S)},arch=(q,cx,r,b,f)=>{q.beginPath();q.moveTo((cx-r)*S,Y(b));q.lineTo((cx-r)*S,Y(3.1));q.arc(cx*S,Y(3.1),r*S,Math.PI,0);q.lineTo((cx+r)*S,Y(b));q.closePath();q.fillStyle=f;q.fill()};
@@ -1131,15 +1140,18 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     const name=(t,px,py,y)=>{const sp=tagSprite(t,null,1.05);sp.position.set(px*s,y,py*s);g.add(sp);HCL.push(sp)};
     // hotels block: podium with the pool courtyard, Habtoor Palace, V Hotel (with The Atrium and La Perle), Hilton
     prism([590,230,1140,520],0,12,mPod,'plan');
-    [[637,237,727,513],[727,237,847,264],[727,488,847,513]].forEach(R=>prism(R,12,56,mStone,'plan'));
-    [[637,237],[821,237],[637,487],[821,487]].forEach(([x,y])=>{prism([x,y,x+26,y+26],56,64,mStone,0x7c8a94);dome(x+13,y+13,64,3.8,0x6aa392)});dome(668,378,56,10,0x6aa392);
-    prism([873,239,1037,310],12,150,mDark,'plan');prism([1053,233,1133,517],12,157,mStone,'plan');dome(1090,378,157,8,0x9fb7c9);
+    [[637,237,727,513],[727,237,847,264],[727,488,847,513]].forEach(R=>{prism(R,12,56,mHotel,0xcfc7b8);prism(ins(R,2.5),56,60.5,mSlate,0x4d565f)});       // Al Habtoor Palace: limestone wings under slate mansard roofs
+    [[637,237],[821,237],[637,487],[821,487]].forEach(([x,y])=>{prism([x,y,x+26,y+26],56,64,mHotel,0x7c8a94);dome(x+13,y+13,64,3.8,0x6aa392)});dome(668,378,60.5,10,0x6aa392);
+    // V Hotel: a limestone tower with a tall bay of glass in the middle of each long side, a recessed band of glass under its top
+    {const R=[873,239,1037,310];prism(R,12,134,mHotel,0xcfc7b8);prism(ins(R,4),134,145,mBand,0x8f9aa5);prism(ins(R,2),145,150,mHotel,0xcfc7b8);prism([925,R[1]-.8,985,R[3]+.8],18,138,mBand,0x8f9aa5)}
+    // Hilton: the same stone and windows, the glass bay on both long sides, and a top that steps back twice to a glass crown under the dome
+    {const R=[1053,233,1133,517];prism(R,12,142,mHotel,0xcfc7b8);prism(ins(R,5),142,152,mHotel,0xcfc7b8);prism(ins(R,12),152,158,mHotel,0xcfc7b8);prism(ins(R,14),158,163,mVerd,0x6f9082);prism([R[0]-.8,345,R[2]+.8,405],18,146,mBand,0x8f9aa5);dome(1093,375,163,7,0x8fb3a5)}
     // residences: podium with the leisure deck, then Meera (213 m), Noora and Amna (307 m each), with stepped crowns
     prism([643,593,1163,947],0,18,mPod2,'plan');
     [['Meera Tower',[870,597,1023,683],213],['Noora Tower',[1003,810,1157,903],307],['Amna Tower',[677,850,830,943],307]].forEach(([n,R,H])=>{
       prism(R,18,H*.8,mDeco,0xcfc7b8);prism(ins(R,10),H*.8,H*.88,mDeco,0xcfc7b8);prism(ins(R,22),H*.88,H*.95,mDeco,0xcfc7b8);prism(ins(R,34),H*.95,H,mStone,0x8f9aa5);
       name(n,(R[0]+R[2])/2,(R[1]+R[3])/2,H+16)});
-    name('Hilton Dubai Al Habtoor City',1093,375,157+18);name('V Hotel Dubai',955,275,150+16);name('Al Habtoor Palace',700,375,82);name('La Perle',905,330,34);
+    name('Hilton Dubai Al Habtoor City',1093,375,163+18);name('V Hotel Dubai',955,275,150+16);name('Al Habtoor Palace',700,375,82);name('La Perle',905,330,34);
 
     // trees along the boulevard, in the gardens and around the blocks
     {const P=[],G=[];for(let x=320;x<=1240;x+=40){P.push([x,546.4],[x+20,585.7])}for(let y=250;y<=500;y+=36)G.push([578,y],[1150,y+10]);
@@ -1336,7 +1348,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
           sw([[-PRW,0,-PRW],[-.45,0,-.45],[-.45,.14,0],[0,.14,0]],mDeck);sw([[0,.14,0],[0,-2.4,0]],mWall,1);sw([[-PRW-6,-PRH+.02,0],[-PRW,0,0]],mBank);
           [[1.08,1.02],[.58,.54]].forEach(q=>sw([[-.26,q[0],0],[-.14,q[0],0],[-.14,q[1],0],[-.26,q[1],0],[-.26,q[0],0]],mRail));
           const posts=along(a,2.6,-.2),pi=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,1.1,.08),mRail,posts.length);posts.forEach((q,i)=>pi.setMatrixAt(i,M.makeTranslation(q[0],Y+.55,q[1])));pi.frustumCulled=false;CTX.add(pi);
-          const bn=along(a,23,-4.2,9),bi=new THREE.InstancedMesh(new THREE.BoxGeometry(2,.46,.55),mWood,bn.length);bn.forEach((q,i)=>bi.setMatrixAt(i,M.makeRotationY(q[2]).setPosition(q[0],Y+.23,q[1])));bi.castShadow=true;bi.frustumCulled=false;CTX.add(bi);
+          const bn=along(a,23,-4.2,9);[[mergeG([-.19,0,.19].map(z=>new THREE.BoxGeometry(2,.06,.17).translate(0,.45,z))),mWood],[mergeG([-.72,.72].map(x=>new THREE.BoxGeometry(.14,.42,.5).translate(x,.21,0))),mWall]].forEach(([ge,mt])=>{const bi=new THREE.InstancedMesh(ge,mt,bn.length);bn.forEach((q,i)=>bi.setMatrixAt(i,M.makeRotationY(q[2]).setPosition(q[0],Y,q[1])));bi.castShadow=true;bi.frustumCulled=false;CTX.add(bi)});
           along(a,MOB?30:21,-11.6,5).forEach(q=>palms.push([q[0],Y,q[1]]));along(a,29,-13.4,14).forEach(q=>lamps.push([q[0],Y,q[1]]))});
       LAMP.add('low',lamps);PRTREE=palms;if(PLANT)PLANT();
       // the Godolphin water-bus station: a floating pontoon under a white canopy, a gangway down from the quay, and a water bus alongside
@@ -1357,7 +1369,8 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   const MAPG=new THREE.Group();MAPG.visible=false;sc.add(MAPG);let mapOK=false,mapBusy=false;
   // the ground as it looks, not as a street map draws it: asphalt roads with kerbs, paved paths, sand-coloured land, green parks, deep water, and no names printed on the ground
   // (names stand up as labels instead). A second drawing of the same map, black with the roads lit, becomes the street lighting at night.
-  const GREAL=(()=>{try{return !(/[?&]ground=map/.test(location.search)||localStorage.getItem('ground')==='map')}catch(e){return true}})();   // the ground as it looks is the normal one; ?ground=map brings the plain street map backlet DAYP=null,NGTP=null;
+  const GREAL=(()=>{try{return !(/[?&]ground=map/.test(location.search)||localStorage.getItem('ground')==='map')}catch(e){return true}})();   // the ground as it looks is the normal one; ?ground=map brings the plain street map back
+  let DAYP=null,NGTP=null;
   const realGround=style=>{const A='#4b4f56',A2='#5a5e65',K='#a8a59b';DAYP={};NGTP={};
     style.layers=style.layers.filter(l=>l.type!=='symbol'&&l.type!=='raster'&&!/hatching|boundary/.test(l.id));
     style.layers.forEach(l=>{const id=l.id,t=l.type,sl=l['source-layer'],prop=t==='background'?'background-color':t==='fill'?'fill-color':t==='line'?'line-color':null;if(!prop)return;let d=null,n='#000000';
@@ -1418,7 +1431,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     const C={walk:[0xe9dcc0,0x5a5446],sea:[0x1f6aa8,0x0f3552],water:[0x2b86c2,0x15507c],park:[0x5f9a43,0x1a3a2b],road:[0x7f7a72,0x2a3348],metro:[0xd23f3f,0xc23b3b]};
     if(GREAL){C.sea=[0x24688a,0x0b2a40];C.water=[0x2a6f8f,0x0c2c44]}Object.entries(FLAT).forEach(([k,ms])=>ms.forEach(m=>{if(m.material!==WATER)m.material.color.setHex(C[k][DAY?0:1]);m.visible=k==='metro'||!(SAT||mapOK)||(GREAL&&!SAT&&(k==='water'||k==='sea'))}));MAPG.visible=mapOK&&!SAT&&CTX.visible;MAPG.children.forEach(m=>{m.material.color.setHex(DAY?0xffffff:0x56617a);m.material.emissiveIntensity=(DAY?0:.16)*(m.userData.ek||1);m.material.needsUpdate=true});STARS.visible=!DAY;STARS.material.opacity=DAY?0:1;if(!SUN)SUNSET=false;box.classList.toggle('sunmode',SUN);
     BME((m,kd)=>{const T=kd!=='low';m.material.vertexColors=DAY;m.material.map=DAY?(kd==='tall'?T_GLS:kd==='tallS'?T_STN:T_DAY):null;m.material.emissiveMap=T?T_LIT:null;m.material.emissive.setHex(T?0xffd9a0:DAY?0xffe1b0:0x10141d);m.userData.e0=DAY?0:T?.55:1;m.material.needsUpdate=true});bmDim();
-    HCM.forEach(m=>{m.emissiveMap=T_LIT;m.emissive.setHex(0xffd9a0);m.emissiveIntensity=DAY?0:.5;m.reflectivity=DAY?.12:.04;m.needsUpdate=true});if(HCDEC)HCDEC.visible=!SAT;
+    HCM.forEach(m=>{HCNK(m,DAY?0:1);m.emissiveMap=m.userData.lit||T_LIT;m.emissive.setHex(0xffd9a0);m.emissiveIntensity=DAY?0:.5;m.reflectivity=DAY?.12:.04;m.needsUpdate=true});if(HCDEC)HCDEC.visible=!SAT;
     if(BURJ)BURJ.traverse(o=>{if(o.material){o.material.emissiveMap=T_LIT;o.material.emissive.setHex(0xfff0d0);o.material.emissiveIntensity=DAY?0:.5;o.material.needsUpdate=true}});
     shellMat.color.setHex(DAY?0x9fc0e6:0x8fb3e6);SATG.visible=SAT&&CTX.visible;SATG.children.forEach(m=>m.material.color.setHex(DAY?0xffffff:0x4d5870));
     ren.shadowMap.enabled=DAY;dl.castShadow=DAY;Object.values(BM).concat([g0,facade]).forEach(m=>m&&(m.material.needsUpdate=true));Object.values(FLAT).flat().forEach(m=>m.material.needsUpdate=true);SATG.children.forEach(m=>m.material.needsUpdate=true);
@@ -1467,7 +1480,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     $('t3sun1').textContent=`🌅 Sunrise ${fmtH(riseSet[0])} (${dirOf(r.az)})`;$('t3sun2').textContent=`🌇 Sunset ${fmtH(riseSet[1])} (${dirOf(s.az)})`})();
   PATH.visible=false;
   // lights come on in the windows and along the streets as night falls (k: 0 day, 1 night)
-  function dusk(k){if(BAR)BAR.userData.mats.forEach(m=>m.emissiveIntensity=k*.9);BME((m,kd)=>{m.userData.e0=k*(kd==='low'?.07:.75)});bmDim();HCM.forEach(m=>m.emissiveIntensity=k*.7);if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;facade.material.reflectivity=.19-.1*k;WAVEM.reflectivity=.3-.15*k;VAULTM.reflectivity=.32-.16*k;GDW.forEach(w=>w.m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k));MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1*(m.userData.ek||1)});STARS.material.opacity=k;STARS.visible=k>.02}
+  function dusk(k){if(BAR)BAR.userData.mats.forEach(m=>m.emissiveIntensity=k*.9);BME((m,kd)=>{m.userData.e0=k*(kd==='low'?.07:.75)});bmDim();HCM.forEach(m=>{m.emissiveIntensity=k*.7;HCNK(m,k)});if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;facade.material.reflectivity=.19-.1*k;WAVEM.reflectivity=.3-.15*k;VAULTM.reflectivity=.32-.16*k;GDW.forEach(w=>w.m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k));MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1*(m.userData.ek||1)});STARS.material.opacity=k;STARS.visible=k>.02}
   // how far along the sunset direction the sea begins
   function seaStart(az){if(SEAP){const sx=Math.sin(az),sz=-Math.cos(az),inside=(x,z)=>{let c=false;for(let i=0,j=SEAP.length-2;i<SEAP.length-1;j=i,i+=2){const xi=SEAP[i],zi=SEAP[i+1],xj=SEAP[j],zj=SEAP[j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};for(let d=1500;d<=14000;d+=250)if(inside(sx*d,sz*d))return d+300}return 9000}
   // a smooth camera move (used for the sunset view)
@@ -1745,7 +1758,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       B(36,.14,3.5,0,-1.69,-.75,new THREE.MeshLambertMaterial({map:ft}));B(36,.16,3.6,0,1.41,-.7,L(0xf3f0ea));
       const bw=new THREE.Mesh(new THREE.PlaneGeometry(36,2.96),new THREE.MeshLambertMaterial({map:tx}));bw.position.set(0,-.14,-2.45);BALC.add(bw);
       const gl=new THREE.Mesh(new THREE.PlaneGeometry(36,1.02),new THREE.MeshPhongMaterial({color:0xbfe2ea,transparent:true,opacity:.16,shininess:120,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false}));gl.position.set(0,-1.11,.95);BALC.add(gl);
-      B(36,.05,.08,0,-.575,.95,L(0x9aa1a8));for(let x=-17.6;x<=17.61;x+=2.2)B(.05,1.05,.05,x,-1.1,.95,L(0x9aa1a8));BALC.visible=false}
+      B(36,.03,.045,0,-.585,.95,L(0x4d535b));for(let x=-17.6;x<=17.61;x+=2.2)B(.03,1.03,.03,x,-1.1,.95,L(0x4d535b));BALC.visible=false}
     const d=r.lt.clone().sub(r.lp).setY(0).normalize();BALC.position.copy(r.lp);BALC.rotation.y=Math.atan2(d.x,d.z);return BALC}
   // What a home really looks at: each landmark is counted only when it lies within the sweep of the home's own facade and no tall building stands between the two
   // (the same record of how high the city stands that the tour's flights read).
@@ -2175,8 +2188,9 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     // the last scene: a real available unit, as high as possible, that looks towards Burj Khalifa or towards the sunset over the sea (whichever is on offer today)
     const bz=Math.atan2(2115,1662),sz=sunAt(riseSet[1]).az,ad=(a,b)=>{const d=Math.abs(a-b)%(2*Math.PI);return Math.min(d,2*Math.PI-d)},av=GUEST?UNITS:UNITS.filter(u=>st(u)==='available'),hi=av.filter(u=>GUEST||u.f>=20);
     // a home whose outlook is open (nothing of the tower itself, nor the twin towers next door, in front of it) comes first: rays are cast across its outlook on the floor plan
-    const shut=u=>{const n=+u.u,f=Math.floor(n/100),Z=TG[ZONE(f)],pts=Z.s[n%100];if(!pts)return 11;let cx=0,cy=0;pts.forEach(p=>{cx+=p[0]/pts.length;cy+=p[1]/pts.length});let dx=cx,dy=cy-5;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
-      const ex=Math.max(...pts.map(p=>(p[0]-cx)*dx+(p[1]-cy)*dy)),ox=cx+dx*(ex+4),oy=cy+dy*(ex+4),Q=[Z.o].concat(Object.values(Z.s));let b=0;
+    const shut=u=>{const n=+u.u,f=Math.floor(n/100),zn=ZONE(f),Z=TG[zn],pts=Z.s[n%100];if(!pts)return 11;let cx=0,cy=0;pts.forEach(p=>{cx+=p[0]/pts.length;cy+=p[1]/pts.length});let dx=cx,dy=cy-5;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+      const fc=unitFace(zn,n%100,u.v);let ex;if(fc){dx=fc.n[0];dy=fc.n[1];cx=fc.c[0];cy=fc.c[1];ex=.6}else ex=Math.max(...pts.map(p=>(p[0]-cx)*dx+(p[1]-cy)*dy));      // the same place and outlook the view from the home uses
+      const ox=cx+dx*(ex+4),oy=cy+dy*(ex+4),Q=[Z.o].concat(Object.values(Z.s));let b=0;
       for(let a=-50;a<=50;a+=10){const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180),rx=dx*c-dy*s,ry=dx*s+dy*c;let hit=0;
         for(let j=0;j<Q.length&&!hit;j++){const q=Q[j];for(let i=0;i<q.length;i++){const A=q[i],B=q[(i+1)%q.length],ex2=B[0]-A[0],ey2=B[1]-A[1],den=rx*ey2-ry*ex2;if(Math.abs(den)<1e-9)continue;const t=((A[0]-ox)*ey2-(A[1]-oy)*ex2)/den,w=((A[0]-ox)*ry-(A[1]-oy)*rx)/den;if(t>.5&&t<70&&w>=0&&w<=1){hit=1;break}}}b+=hit}return b};
     const cands=(hi.length?hi:av).map(u=>{const r=unitCam(u);if(!r)return null;const az=Math.atan2(r.lt.x-r.lp.x,-(r.lt.z-r.lp.z));return{u,az,d:Math.min(ad(az,bz),ad(az,sz)+.1)-u.f/300+(GUEST?0:shut(u)*.25+.6*sm(1-ad(az,4.05)/.45))}}).filter(Boolean).sort((a,b)=>a.d-b.d);
@@ -2221,7 +2235,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       {d:25,f:sAm,st:.75,caps:[[0,'<b>Five infinity pools</b>three full amenity floors: 8th, 47th and 70th','none',1],[.16,'<b>Level 8</b>270° outdoor pool, indoor pool and leisure deck','none',0,'am-8','Level 8 · pool and leisure deck'],[.37,'<b>Level 47</b>infinity pools and leisure decks','none',0,'am-47','Level 47 · infinity pool'],
         [.59,'<b>Level 70</b>infinity pools, leisure decks and the Sky Restaurant','none',0,'am-70b','Level 70 · infinity pool'],[.72,'<b>Level 70</b>infinity pools, leisure decks and the Sky Restaurant','none',0,'am-70a','Level 70 · Sky Restaurant'],
         [.84,"<b>Also in the tower</b>high-tech gyms · sauna and spa · kids' centre · sports café",'none',0,'am-gym','High-tech gyms'],[.88,"<b>Also in the tower</b>high-tech gyms · sauna and spa · kids' centre · sports café",'none',0,'am-spa','Sauna and spa'],[.92,"<b>Also in the tower</b>high-tech gyms · sauna and spa · kids' centre · sports café",'none',0,'am-kids',"Kids' centre"],[.96,"<b>Also in the tower</b>high-tech gyms · sauna and spa · kids' centre · sports café",'none',0,'am-cafe','Sports café']]}];
-    {const F=(t,lat,y)=>{const q=SZF.P(t,lat);return V3(q[0],y,q[1])},sM=spline([[F(900,-78,9),F(1100,-33,16)],[F(985,-64,8),F(1108,-33,16.5)],[F(1046,-60,9),F(1113,-33,17)]]);let called=0;
+    {const F=(t,lat,y)=>{const q=SZF.P(t,lat);return V3(q[0],y,q[1])},sM=spline([[F(900,-78,19),F(1100,-33,15)],[F(985,-64,12.5),F(1108,-33,16)],[F(1046,-60,9),F(1113,-33,17)]]);let called=0;
       SEQ.push({d:11,cut:1,street:1,near:.6,fov:50,lab:'none',f:glide([[V3(238,4.1,-307),V3(330,3.4,-240)],[V3(268,3.9,-285),V3(362,3.6,-216)],[V3(298,4,-260),V3(410,6,-205)],[V3(326,4.8,-238),V3(470,55,-335)]]),caps:[[0,'<b>The canal at your door</b>a promenade of palms, water buses and yachts, minutes from the tower','none']]},
         {d:9.5,cut:1,street:1,near:.6,fov:46,lab:'none',f:spline([[F(112,-34,27),F(200,-20,11)],[F(168,-21.4,16),F(262,-19.6,11.8)],[F(246,-18.5,14.5),F(345,-19.4,12.2)],[F(322,-18.5,14.4),F(440,-34,15)]]),caps:[[0,'<b>Across the canal on foot</b>a lift up to the walkway on the bridge, the water below and the metro beside you','none']]},
         {d:8.5,cut:1,street:1,near:.6,fov:46,lab:'none',f:(k,dt)=>{if(!called){called=1;const t=TRAINS[0];if(t)t.off=(((t.t1-5)-performance.now()/1000)/t.T%1+1)%1}return sM(k)},caps:[[0,'<b>Business Bay Metro</b>Red Line · one stop to Burj Khalifa and Dubai Mall','none']]})}
@@ -2294,7 +2308,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=VIEWU?.3:WALK?.5:TOUR&&TOUR.nr?TOUR.nr:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
       const nearHC=LMODE==='city'||LMODE==='hc'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}if(STREET&&!WALK){const q=TOUR&&TOUR.SEQ[TOUR.i],v=TOUR?!!(q&&q.street):cam.position.y<600&&Math.hypot(cam.position.x-120,cam.position.z+100)<1100;if(v!==STV){STV=v;STREET.visible=v;STW.forEach(m=>m.visible=false)}}/* the streets built by hand show in the tour's scenes at street level, and in the ordinary view whenever the camera is close enough to see them */gdStep(now);labelsStep(LK);ren.render(sc,cam);if(TOUR&&(TOUR.grab||TOUR.xg))tsnap()})();
-  T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
+  T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},get TOUR(){return TOUR},stopTour,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
 
 const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
 const bankLn=(p,A)=>p.iban?(A?`${p.bank} · آيبان ${p.iban}`:`${p.bank} · IBAN ${p.iban}`):'';
