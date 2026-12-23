@@ -1161,7 +1161,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  Promise.all([fetch('area/ctx.json?v=28').then(r=>r.json()),fetch('area/bb.json?v=4').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/gd.json?v=1').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
+  Promise.all([fetch('area/ctx.json?v=28').then(r=>r.json()),fetch('area/bb.json?v=5').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/gd.json?v=1').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
     flat('sea',[D.SEA],0x17496e,.3);flat('water',D.W,0x1f6aa0,.55);flat('park',D.K,0x1f4a35,.45);
     // with the realistic ground the water is a real surface on top of it, drawn to the surveyed banks near the tower: it moves, mirrors the sky and catches the sun
     if(GREAL){flat('water',[BANK[0].concat(BANK[1])],0x1f6aa0,.57);['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=WATER;m.receiveShadow=false;if(k==='water')m.position.y=.97-.55}))}
@@ -1330,9 +1330,9 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         if(/rail/.test(id)){d='#7a7a78'}
         else if(/path_pedestrian/.test(id)){d=/casing/.test(id)?'#b9ae98':'#c8bda7';n='#1c160e'}
         else if(/casing/.test(id)){d=K;n='#2a2014'}
-        else if(/motorway|trunk_primary/.test(id)){d=A;n='#ffdca8'}
-        else if(/secondary_tertiary|link/.test(id)){d=A2;n='#e9bf86'}
-        else{d=A2;n='#7d6442'}}
+        else if(/motorway|trunk_primary/.test(id)){d=A;n='#8c7a5e'}
+        else if(/secondary_tertiary|link/.test(id)){d=A2;n='#6e5c44'}
+        else{d=A2;n='#3d3225'}}
       if(!d)return;l.paint=l.paint||{};l.paint[prop]=d;if(t==='fill'){delete l.paint['fill-pattern'];delete l.paint['fill-outline-color']}if(/path_pedestrian/.test(id))delete l.paint['line-dasharray'];
       DAYP[id]=[prop,d];NGTP[id]=[prop,n]})};
   async function loadMapGround(){if(mapOK||mapBusy||!GEO)return;mapBusy=true;let map,div;
@@ -1573,6 +1573,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   // ---- the district's ground: every street of Business Bay and Downtown painted from the map's own road data (lanes, kerbs, pavements, crossings, parks, plots),
   //      on two sheets that follow the place the camera looks at: a sharp one close by and a wider one around it. Within 370 m of the tower the hand-built streets stay. ----
   const GDW=[],GDG=new THREE.Group();let GD=null,GDR=null;CTX.add(GDG);
+  const GDLAMP=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,214,158,.78)');q.addColorStop(.3,'rgba(255,200,138,.4)');q.addColorStop(.65,'rgba(255,190,120,.12)');q.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();   // the light one street lamp throws on the ground
   const gdInit=(d,WAT,REG)=>{GDR=REG;const dec=(a,i0)=>{const p=[];let x=0,z=0;for(let i=i0;i<a.length-1;i+=2){x=i===i0?a[i]:x+a[i];z=i===i0?a[i+1]:z+a[i+1];p.push(x/10,z/10)}return p},bb=p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<z0)z0=p[i+1];if(p[i+1]>z1)z1=p[i+1]}return[x0,z0,x1,z1]};
     const DEFL={m:4,t:3,p:3,s:2,e:2,r:2,u:2,M:1,T:1,P:1,S:1,E:1,v:1,k:2},RANK={f:0,a:0,c:0,d:0,v:1,r:2,u:2,k:2,e:3,E:3,s:4,S:4,p:5,P:5,t:6,T:6,m:7,M:7};
     const R=d.R.map(a=>{const c=a[0],f=a[4]||'',p=dec(a,5),n=a[1]||DEFL[c]||1,w=c==='v'?(f.includes('a')?5.6:f.includes('d')?3.2:4.6):c==='f'||c==='a'?2.2:c==='c'?2.6:c==='d'?6:n*3.5+(c==='m'||c==='t'?2.4:1);return{c,n,o:a[2],y:a[3],f,p,w,k:RANK[c]||0,b:bb(p)}});
@@ -1613,9 +1614,12 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     if(fine){g.fillStyle='rgba(255,255,255,.9)';[...ids[2]].forEach(i=>{const x=GD.X[i];if(x[0]<x0||x[0]>x1||x[1]<z0||x[1]>z1)return;g.save();g.translate(x[0],x[1]);g.rotate(x[2]*Math.PI/180);const w=x[3];for(let v=-w/2+.4;v<w/2-.3;v+=1.1)g.fillRect(-1.6,v,3.2,.55);g.restore()})}
     // the tower's own streets are built by hand: leave them clear
     g.globalCompositeOperation='destination-out';const gr=g.createRadialGradient(0,0,338,0,0,372);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,374,0,7);g.fill();g.globalCompositeOperation='source-over';
-    // the same streets as they glow after dark, in the base map's night colours
-    {const L=W.lg,h=px>>1,s2=s/2;L.setTransform(1,0,0,1,0,0);L.fillStyle='#05070b';L.fillRect(0,0,h,h);L.setTransform(s2,0,0,s2,-x0*s2,-z0*s2);L.lineJoin='round';L.lineCap='round';
-      RR.forEach(o=>{if(o.k<1)return;const p=o.p;L.beginPath();for(let i=0;i<p.length;i+=2)i?L.lineTo(p[i],p[i+1]):L.moveTo(p[i],p[i+1]);L.lineWidth=o.w*.82;L.strokeStyle=o.k>=4?'#ffdca8':o.k>=2?'#e9bf86':'#7d6442';L.stroke()});W.ltx.needsUpdate=true}
+    // after dark: the carriageway stays asphalt and its markings stay white (the sheet itself, dimmed); what glows is the light under each street lamp, a pool every few dozen metres on alternate sides
+    {const L=W.lg,h=px>>1,s2=s/2;L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.fillStyle='#030407';L.fillRect(0,0,h,h);L.setTransform(s2,0,0,s2,-x0*s2,-z0*s2);L.globalCompositeOperation='lighter';
+      RR.forEach(o=>{if(o.k<1||o.f.includes('o'))return;const p=o.p,gap=o.k>=4?36:o.k>=2?40:48,r=o.k>=4?19:o.k>=2?15:11,off=o.w/2+1.4;let acc=gap/2,side=o.o?1:(p[0]+p[1]&1?1:-1);
+        for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],d=Math.hypot(bx-ax,bz-az);if(d<.01)continue;const ux=(bx-ax)/d,uz=(bz-az)/d;
+          while(acc<d){const x=ax+ux*acc-uz*off*side,z=az+uz*acc+ux*off*side;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r)L.drawImage(GDLAMP,x-r,z-r,2*r,2*r);if(!o.o)side=-side;acc+=gap}acc-=d}});
+      L.globalCompositeOperation='source-over';W.ltx.needsUpdate=true}
     W.tx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz)};
   let GDMN=-1;function gdStep(now){if(!GD)return;if(MAPG.children.length!==GDMN){GDMN=MAPG.children.length;MAPG.children.forEach(m=>{m.renderOrder=-20})}const on=!SAT&&CTX.visible;if(GDG.visible!==on)GDG.visible=on;if(!on)return;const mm=MAPG.children[0];if(mm)for(const W of GDW){W.m.material.color.copy(mm.material.color);W.m.material.emissiveIntensity=mm.material.emissiveIntensity/(mm.userData.ek||1)*6}const fx=ctl.target.x,fz=ctl.target.z,d=cam.position.distanceTo(ctl.target);
     for(const W of GDW){const act=d<W.far&&fx>GDR.x0-900&&fx<GDR.x1+900&&fz>GDR.z0-900&&fz<GDR.z1+900;if(!act){W.m.visible=false;continue}
@@ -1709,15 +1713,15 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     let top=P[0];P.forEach(p=>{if(p[1]<top[1])top=p});const tg=tagSprite(`${min} min`,'by car',1.1);tg.position.set(top[0],60,top[1]);tg.renderOrder=13;REACHG.add(f,ln,tg);return P});
   // ---- ways in and out by car: where the road map's routing reaches and leaves the tower's entrance (to be confirmed on site) ----
   const ACCG=new THREE.Group();ACCG.visible=false;sc.add(ACCG);
-  const ACCTXT='<b>4 ways in · 3 ways out</b>In: from Sheikh Zayed Road, from the south road, along Al Habtoor City Boulevard, and from Business Bay under the bridge at the canal. Out: to Sheikh Zayed Road, along Al Habtoor City Boulevard, and to Business Bay under the bridge at the canal.';
+  const ACCTXT='<b>4 ways in · 3 ways out</b>In: from Sheikh Zayed Road, from the south road, along Al Habtoor City Boulevard, and under the bridge at the canal in front of V Hotel. Out: to Sheikh Zayed Road, along Al Habtoor City Boulevard, and under the bridge at the canal in front of V Hotel.';
   const ACC=[{k:'in',n:'Entrance 1',s:'from Sheikh Zayed Road',p:[-173,69,-161,26,-129,-19,-104,-33,-51,-96,-18,-113,59,-209,74,-201,-89,-10,-98,-12,-103,-5,-101,3,-88,4,2,78,40,33]},
     {k:'in',n:'Entrance 2',s:'from the south road',p:[62,499,65,485,136,395,137,370,-19,234,-17,221,55,133,49,115,2,78,40,33]},
     {k:'in',n:'Entrance 3',s:'along Al Habtoor City Boulevard',p:[336,-178,271,-233,139,-75,118,-59,56,40,17,89,2,78,40,33]},
-    // from Al Mustaqbal Street: the slip road under the bridge beside the canal, in at the Noora Tower corner, round behind the residences (OpenStreetMap one-way streets, routed)
-    {k:'in',n:'Entrance 4',s:'from Business Bay, under the bridge at the canal',p:[881,223,811,162,771,114,728,69,694,45,649,20,581,-29,550,-45,512,-64,447,-99,409,-121,385,-137,378,-142,365,-128,357,-112,343,-101,265,-8,252,-4,212,-34,203,-35,190,-30,170,-40,160,-46,138,-57,130,-64,118,-60,116,-50,107,-35,82,-3,59,36,17,89,2,78,40,33]},
+    // from the far side of Sheikh Zayed Road: Dubai Water Canal 1 Street runs up to the canal, turns under the bridge and comes out at the corner in front of V Hotel; then down the hotels' front road and in by the roundabout (OpenStreetMap one-way streets, routed)
+    {k:'in',n:'Entrance 4',s:'under the bridge at the canal, in front of V Hotel',p:[-310,48,-151,-138,-104,-198,-73,-246,-5,-326,17,-338,44,-335,60,-328,130,-267,74,-201,18,-135,35,-130,43,-124,53,-97,73,-78,104,-69,116,-53,107,-35,82,-3,59,36,17,89,2,78,40,33]},
     {k:'out',n:'Exit 1',s:'to Sheikh Zayed Road',p:[40,33,2,78,49,115,55,133,-17,221,-33,227,-37,235,-6,253,129,370,128,397,58,491,45,491,-28,433,-43,432,-120,372]},
     {k:'out',n:'Exit 2',s:'along Al Habtoor City Boulevard',p:[40,33,2,78,22,93,89,-2,120,-38,136,-46,143,-68,276,-228]},
-    {k:'out',n:'Exit 3',s:'to Business Bay, under the bridge at the canal',p:[40,33,2,78,22,93,66,36,89,-2,125,-42,136,-46,160,-46,170,-40,188,-24,205,-36,250,-4,265,-8,343,-101,357,-112,365,-128,378,-142,409,-121,447,-99,477,-72,507,-37,532,-13,568,12,619,44,665,77,719,116,759,160,783,201]}].map(a=>{
+    {k:'out',n:'Exit 3',s:'in front of V Hotel, under the bridge at the canal',p:[40,33,2,78,-19,61,-59,27,-88,4,-89,-10,-37,-70,18,-135,74,-201,99,-230,130,-267,110,-286,74,-317,52,-332,35,-337,17,-338,2,-331,-66,-254,-107,-206,-166,-136]}].map(a=>{
     const pts=[];for(let i=0;i<a.p.length;i+=2)pts.push([a.p[i],a.p[i+1]]);const inn=a.k==='in',off=inn?7:-7;   // each direction keeps to its own side of the street
     const P=pts.map((p,i)=>{const q=pts[Math.min(pts.length-1,i+1)],o=pts[Math.max(0,i-1)],dx=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dx,dz)||1;return V3(p[0]-dz/l*off,7,p[1]+dx/l*off)});
     const curve=new THREE.CatmullRomCurve3(P,false,'centripetal'),L=curve.getLength(),SEG=Math.max(40,Math.round(L/8));
@@ -1781,7 +1785,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     [['Sheikh Zayed Road',265,-537],['Sheikh Zayed Road',-597,492],['Al Meydan Street',-294,269],["Al A'amal Street",991,-403],['Marasi Drive',1172,-386],['Al Mustaqbal Street',1178,-1117],['Burj Khalifa Street',1489,-1204],['Al Wasl Road',-839,-1297],['Al Hadiqa Street',-1176,-378],['Al Asayel Street',1314,1076],['First Al Khail Street',173,1039],['Al Khail Road',2067,781],['Umm Amara Street',361,-1164]].forEach(([t,x,z])=>{const sp=streetSprite(t);sp.position.set(x,9,z);CTX.add(sp)})}
   {const place=t=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F='600 34px Inter,system-ui,sans-serif';g.font=F;const W=Math.ceil(g.measureText(t).width)+44;c.width=W;c.height=56;g.font=F;g.fillStyle='rgba(16,25,43,.86)';g.beginPath();g.moveTo(10,4);g.lineTo(W-10,4);g.quadraticCurveTo(W-2,4,W-2,12);g.lineTo(W-2,44);g.quadraticCurveTo(W-2,52,W-10,52);g.lineTo(10,52);g.quadraticCurveTo(2,52,2,44);g.lineTo(2,12);g.quadraticCurveTo(2,4,10,4);g.fill();g.fillStyle='#e3c48f';g.beginPath();g.arc(20,28,6,0,7);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(t,34,29);
       const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,fog:false,transparent:true}));sp.renderOrder=9;sp.userData={lbl:[W/56,.62],name:t,pri:5,poi:1};LBL.push(sp);return sp};
-    [['World Cut Steakhouse',134,-119],['BQ French Kitchen & Bar',73,-157],['Le Patio',173,-233],['The Market',213,-234],['Fuze Caffe',221,-144],['Il Pastaio Dubai',175,-93],['Sirali',188,-120],['Made Café & Eatery',349,-152],['Motto by Made',336,-168],['Entrance · Business Bay side',381,-139,24]].forEach(([t,x,z,y])=>{const sp=place(t);sp.userData.hc=1;sp.position.set(x,y||13,z);CTX.add(sp)})}
+    [['World Cut Steakhouse',134,-119],['BQ French Kitchen & Bar',73,-157],['Le Patio',173,-233],['The Market',213,-234],['Fuze Caffe',221,-144],['Il Pastaio Dubai',175,-93],['Sirali',188,-120],['Made Café & Eatery',349,-152],['Motto by Made',336,-168],['Way in and out · under the bridge',118,-282,20]].forEach(([t,x,z,y])=>{const sp=place(t);sp.userData.hc=1;sp.position.set(x,y||13,z);CTX.add(sp)})}
   // ---- the foot of the tower at street level: paving, lit shopfronts under a canopy, trees, and the two car showrooms on the Sheikh Zayed Road corners ----
   const WALKW=[],LIFTS=[];let WALKP=null,PTX=null,TWRING=null;
   {const pv=new THREE.Shape(rrect(128.5,112.5,18).map(q=>V2(q.x+5.25,q.y-.25)));pv.holes.push(new THREE.Path(scl(POD,.99)));const pc=document.createElement('canvas');pc.width=pc.height=256;{const q=pc.getContext('2d'),T=['#d6d0c3','#cfc8ba','#dbd5c9','#cac3b4','#d2cbbd','#d8d1c2'];q.fillStyle='#b7af9f';q.fillRect(0,0,256,256);let h=5;for(let r=0;r<16;r++)for(let k=-1;k<8;k++){h=(h*16807)%2147483647;q.fillStyle=T[h%6];q.fillRect(k*32+(r%2?16:0)+.6,r*16+.6,30.8,14.8)}}const ptx=new THREE.CanvasTexture(pc);ptx.wrapS=ptx.wrapT=THREE.RepeatWrapping;ptx.repeat.set(1/4.8,1/4.8);ptx.encoding=THREE.sRGBEncoding;ptx.anisotropy=8;PTX=ptx;
