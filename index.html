@@ -1038,6 +1038,10 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true,fog:false}));sp.renderOrder=hero?10:9;sp.userData={lbl:[w/46/k,hero?1.6:big?1.25:1],name:t0};sp.position.set(x,y,z);CTX.add(sp);LBL.push(sp);
     if(y>25){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0,z),new THREE.Vector3(x,y-6,z)]),ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:big?0xffd9a0:0xffffff,transparent:true,opacity:.55}));CTX.add(ln);sp.userData.ln=ln}};
   const BM={};let GEO=null,BURJ=null,LMODE='all',TWR=[],SELT=-1,SELG=null,MKT=null,BBMH=0,HCF=false;
+  // how high the city stands, place by place (30 m squares): every tall building of the district and beyond it, the hotels and residences of Al Habtoor City, the Marriott Marquis.
+  // The flights of the tour read it to rise over whatever stands in their way. Al Habtoor Tower itself and Burj Khalifa are left out: the tour goes round the first and ends its drive at the second.
+  const TOPG=new Map(),topAdd=(x0,z0,x1,z1,h)=>{for(let i=Math.floor((x0-18)/30);i<=Math.floor((x1+18)/30);i++)for(let j=Math.floor((z0-18)/30);j<=Math.floor((z1+18)/30);j++){const k=i*4096+j;if((TOPG.get(k)||0)<h)TOPG.set(k,h)}},
+    topPts=(pts,h)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(p=>{if(p[0]<a)a=p[0];if(p[1]<b)b=p[1];if(p[0]>c)c=p[0];if(p[1]>d)d=p[1]});topAdd(a,b,c,d,h)},topAt=(x,z)=>TOPG.get(Math.floor(x/30)*4096+Math.floor(z/30))||0;
   // tower names in Business Bay and Downtown: each one is drawn only when it is first shown, so a few hundred of them cost nothing at the start
   const TW0=new THREE.SpriteMaterial({transparent:true,opacity:0,depthTest:false});
   const twSprite=(t,y)=>{const sp=new THREE.Sprite(TW0),p=t.fl&2?1.6:1+Math.min(1.9,t.hr/320*1.9);sp.renderOrder=9;sp.visible=false;sp.center.set(.5,0);sp.userData={lbl:[5,.82],name:t.n,tw:t.i,lazy:1,pri:p,p0:p,dk:0};sp.position.set(t.x,y,t.z);CTX.add(sp);LBL.push(sp)};
@@ -1049,6 +1053,7 @@ async function tower3d(){if(T3){T3.resize();T3.paint();return T3}
   const toPlan=(x,z)=>{const dx=x-HCT.x,dz=z-HCT.z;return[(dx*HCc-dz*HCs)/HCT.s,(dx*HCs+dz*HCc)/HCT.s]};
   const hcW=(px,py,y)=>new THREE.Vector3(HCT.x+(px*HCc+py*HCs)*HCT.s,y,HCT.z+(-px*HCs+py*HCc)*HCT.s);
   const inHC=(x,z)=>{const[px,py]=toPlan(x,z);return px>305&&px<1215&&py>165&&py<985&&!(px<575&&py>705)};
+  [[870,597,1023,683,213],[1003,810,1157,903,307],[677,850,830,943,307],[873,239,1037,310,150],[1053,233,1133,517,157],[637,237,847,513,64]].forEach(R=>topPts([[R[0],R[1]],[R[2],R[1]],[R[2],R[3]],[R[0],R[3]]].map(q=>{const v=hcW(q[0],q[1],0);return[v.x,v.z]}),R[4]));topAdd(440,-460,560,-310,360);
   const WATU={uT:{value:0},uSunDir:{value:new THREE.Vector3(.3,.8,.4)},uSun:{value:new THREE.Color(1,1,1)},uDeep:{value:new THREE.Color(.03,.19,.26)},uTop:skyU.top,uHor:skyU.hor},WFALL=[];
   const WATER=(()=>{const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),WATU),fog:true,side:THREE.DoubleSide,
       vertexShader:'varying vec3 vW;\n#include <fog_pars_vertex>\nvoid main(){vec4 wp=modelMatrix*vec4(position,1.0);vW=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
@@ -1161,7 +1166,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  Promise.all([fetch('area/ctx.json?v=28').then(r=>r.json()),fetch('area/bb.json?v=6').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/gd.json?v=1').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
+  Promise.all([fetch('area/ctx.json?v=28').then(r=>r.json()),fetch('area/bb.json?v=7').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/gd.json?v=1').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
     flat('sea',[D.SEA],0x17496e,.3);flat('water',D.W,0x1f6aa0,.55);flat('park',D.K,0x1f4a35,.45);
     // with the realistic ground the water is a real surface on top of it, drawn to the surveyed banks near the tower: it moves, mirrors the sky and catches the sun
     if(GREAL){flat('water',[BANK[0].concat(BANK[1])],0x1f6aa0,.57);['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=WATER;m.receiveShadow=false;if(k==='water')m.position.y=.97-.55}))}
@@ -1237,7 +1242,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         G.uv.push(U(L),W(y0),U(L+l),W(y0),U(L),W(ya),U(L+l),W(yq));L+=l;for(let k=0;k<4;k++){const f=k<2?lo:1;G.col.push(c[0]*f,c[1]*f,c[2]*f)}G.idx.push(G.base,G.base+1,G.base+2,G.base+1,G.base+3,G.base+2);G.base+=4}
       let tri;try{tri=THREE.ShapeUtils.triangulateShape(pts.map(p=>new THREE.Vector2(p[0],p[1])),[])}catch(e){tri=[]}pts.forEach(p=>{G.pos.push(p[0],yt(p),p[1]);G.uv.push(.005,.005);G.col.push(c[0]*.92,c[1]*.92,c[2]*.92)});tri.forEach(t=>G.idx.push(G.base+t[0],G.base+t[1],G.base+t[2]));G.base+=n};
     const EXTRA=[],addB=(b,bi)=>{let h=b[0];if(b.ci!==undefined)bi=b.ci;const pts=[];for(let i=1;i<b.length-1;i+=2)pts.push([b[i],b[i+1]]);const n=pts.length;if(n<3)return;
-      const cx=pts.reduce((s,p)=>s+p[0],0)/n,cz=pts.reduce((s,p)=>s+p[1],0)/n;if((Math.hypot(cx-BKX,cz-BKZ)<75&&h>150)||inHC(cx,cz)||inBB(cx,cz))return;
+      const cx=pts.reduce((s,p)=>s+p[0],0)/n,cz=pts.reduce((s,p)=>s+p[1],0)/n;if((Math.hypot(cx-BKX,cz-BKZ)<75&&h>150)||inHC(cx,cz)||inBB(cx,cz))return;if(h>=60&&Math.hypot(cx-BKX,cz-BKZ)>140)topPts(pts,h);
       const ar=Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%n];return s+p[0]*q[1]-q[0]*p[1]},0))/2;
       if(Math.hypot(cx+100,cz-85)<20&&h>150&&!b.split){const pod=[26];pts.forEach(p=>pod.push(p[0],p[1]));pod.split=1;EXTRA.push(pod);return}
       if(h>=90&&ar>2600&&!b.split){const k=Math.max(.45,Math.min(.8,Math.sqrt(1750/ar)));const pod=[Math.min(28,h*.1)],shaft=[h];pts.forEach(p=>{pod.push(p[0],p[1]);shaft.push(cx+(p[0]-cx)*k,cz+(p[1]-cz)*k)});pod.split=shaft.split=1;EXTRA.push(pod,shaft);return}
@@ -1253,7 +1258,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         if(!site)for(let y=y0+36;y<y1-12;y+=36)for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n];GE.push(a[0],y,a[1],q[0],y,q[1])}};
       // a facade colour recorded on the map (15 bits) as a tint for the window texture; the direction and fall of every single-slope roof
       const C15=tn=>[(tn>>10&31)/31,(tn>>5&31)/31,(tn&31)/31].map(x=>Math.min(1,Math.max(.05,Math.pow(x,2.2)*1.15))),SLM={};(BB.S||[]).forEach(r=>{const a=r[2]*Math.PI/180;SLM[r[0]]=[r[1],Math.sin(a),-Math.cos(a)]});
-      BB.V.forEach((v,vi)=>{const ti=v[0],tn=v[1],hm=v[2],h=v[3],mh=v[4],fl=v[5],pts=[];for(let i=6;i<v.length-1;i+=2)pts.push([v[i],v[i+1]]);if(pts.length<3)return;
+      BB.V.forEach((v,vi)=>{const ti=v[0],tn=v[1],hm=v[2],h=v[3],mh=v[4],fl=v[5],pts=[];for(let i=6;i<v.length-1;i+=2)pts.push([v[i],v[i+1]]);if(pts.length<3)return;if(h>=60)topPts(pts,h);
         if(ti>=0)(TWV[ti]=TWV[ti]||[]).push([pts,mh,h,fl]);
         if(fl&1){vol(ghost,fl&16?[1,.62,.22]:[1,.86,.6],pts,mh,h,16);wire(pts,mh,h,fl&16);return}
         if(fl&64){vol(low,[.55,.55,.56],pts,mh,h,16,1);return}      // what already stands of a tower under construction: bare concrete, floor by floor, no glass and no lights
@@ -1846,18 +1851,21 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       const pal=[],shd=[];
       const ZA=44.7,ZB=49.9,ZC=55.7,ZD=60.5,ZE=61.7,ZF=66.5,ZG=72.2,XI=-64.2,XS=67.4,XM=39.6,FB=[];
       const tSd=cvs(256,256,q=>{q.fillStyle='#d9ceb6';q.fillRect(0,0,256,256);grain(q,256,256,2200,.14)});tSd.repeat.set(1/7,1/7);const mSand=LM({map:tSd}),mZeb=LM({map:tZeb});
-      flat(XI,ZA,XM,ZG,1.072,mAs);flat(XM,ZB,XS,ZG,1.072,mAs);      // the court, in asphalt (the pavement in front of the showroom stays pavement)
+      flat(XI,ZA,-52,ZG,1.072,mAs);flat(-52,ZA,-42.1,ZC,1.072,mAs);flat(-42.1,ZA,XM,ZG,1.072,mAs);flat(XM,ZB,XS,ZG,1.072,mAs);      // the court, in asphalt (the pavement in front of the showroom stays pavement); the boulevard of Al Habtoor City starts at the lane in front of the tower's inland end: its street at x -63.3 to -52.2, its wide pavement at x -52 to -42.1, from z 54.6 outwards
       flat(-24,ZA,18,ZB,Y,mSett);flat(-2,ZB,2,ZC,Y+.006,mZeb,[1,6]);   // the drop-off under the canopy, in setts, and the crossing from the doors to the cars
       // a row of bays: n bays from x0, between z0 and z1, the cars nose in towards the tower (-1) or away from it (1); about three bays in four are taken
       const row=(x0,n,z0,z1,nose)=>{flat(x0,z0,x0+n*BW,z1,Y+.004,mBay,[n,nose<0?1:-1]);for(let i=0;i<n;i++)if(i%11!==6&&rnd()<.76)FB.push([x0+(i+.5)*BW+(rnd()-.5)*.16,(z0+z1)/2+(rnd()-.5)*.3,(nose<0?1:-1)*Math.PI/2+(rnd()-.5)*.05])};
-      row(-55.6,12,ZA,ZB,-1);row(18.2,8,ZA,ZB,-1);row(-52,40,ZC,ZD,1);row(-52,40,ZE,ZF,-1);
+      row(-42.6,7,ZA,ZB,-1);row(18.2,8,ZA,ZB,-1);row(-41.6,36,ZC,ZD,1);row(-41.6,36,ZE,ZF,-1);   // every row stops short of the boulevard and of the crossing that leads to it
+      // the first metres of the boulevard, from the lane in front of the tower outwards: its street, the narrow pavement on the residences' side and the wide one on the hotels' side, with their kerbs
+      flat(-52,ZC,-42.1,ZG+4.2,1.078,mPath);flat(-66.7,ZC,-63.6,ZG+4.2,1.078,mPath);[-52.15,-63.45].forEach(x=>box(.3,.16,ZG+4.2-ZC,x,1.14,(ZG+4.2+ZC)/2,mKerb,0));flat(-63.3,ZG,-52.3,ZG+4.2,1.066,mAs);
+      flat(-49.35,ZB,-45.35,ZC,Y+.006,mZeb,[1,6]);   // the crossing from the tower's pavement over the lane to the boulevard's wide pavement
       // the kerbed strip between the two middle rows: a palm every third bay, a lamp post between the palms
-      box(105.2,.2,ZE-ZD,0,1.17,(ZD+ZE)/2,mKerb);for(let x=-46.8;x<=47;x+=7.8)pal.push([x,1.25,(ZD+ZE)/2]);
-      {const LP=[];for(let x=-42.9;x<=43;x+=15.6)LP.push(x);const M=new THREE.Matrix4(),mPole=new THREE.MeshLambertMaterial({color:0x2c2f34}),mHead=new THREE.MeshLambertMaterial({color:0x4a4336,emissive:0xfff0c8,emissiveIntensity:.15});NIGHTM.push([mHead,.15,1.6]);
+      box(94.4,.2,ZE-ZD,5.4,1.17,(ZD+ZE)/2,mKerb);for(let x=-39;x<=47;x+=7.8)pal.push([x,1.25,(ZD+ZE)/2]);
+      {const LP=[];for(let x=-27.3;x<=43;x+=15.6)LP.push(x);const M=new THREE.Matrix4(),mPole=new THREE.MeshLambertMaterial({color:0x2c2f34}),mHead=new THREE.MeshLambertMaterial({color:0x4a4336,emissive:0xfff0c8,emissiveIntensity:.15});NIGHTM.push([mHead,.15,1.6]);
         const pole=new THREE.InstancedMesh(mergeG([new THREE.CylinderGeometry(.07,.1,8.3,6).translate(0,4.15,0),new THREE.BoxGeometry(.1,.1,3.4).translate(0,8.3,0)]),mPole,LP.length),head=new THREE.InstancedMesh(mergeG([new THREE.BoxGeometry(.42,.09,.9).translate(0,8.22,-1.45),new THREE.BoxGeometry(.42,.09,.9).translate(0,8.22,1.45)]),mHead,LP.length);
         LP.forEach((x,i)=>{M.makeTranslation(x,1.25,(ZD+ZE)/2);pole.setMatrixAt(i,M);head.setMatrixAt(i,M)});pole.castShadow=true;pole.frustumCulled=head.frustumCulled=false;tw.add(pole,head)}
       // the far kerb with its verge and shade trees, the kerb round the inland end, and the open sandy ground beyond, as far as the hotels' garden
-      box(XS-XI,.18,.4,(XS+XI)/2,1.15,ZG+.2,mKerb);flat(XI,ZG+.4,XS,ZG+4.2,1.09,mPath);for(let x=-58;x<=62;x+=9.5)shd.push([x,1.1,ZG+2.3]);flat(-46,ZG+4.2,56,125.2,1.066,mSand);
+      box(XS+41.9,.18,.4,(XS-41.9)/2,1.15,ZG+.2,mKerb);flat(-41.9,ZG+.4,XS,ZG+4.2,1.09,mPath);for(let x=-39;x<=62;x+=9.5)shd.push([x,1.1,ZG+2.3]);flat(-42.7,ZG+4.2,56,125.2,1.066,mSand);
       [-22.4,19.6].forEach(x=>pal.push([x,1.1,43.4]));
       // the service lane round the tower: along the canal side and across the inland end, joining the court to the street in front (both are on OpenStreetMap)
       flat(-71,-63.2,67.4,-56.6,1.072,mAs);flat(67.4,-63.2,75.9,-60,1.072,mAs);flat(-71,-56.6,XI,ZG,1.072,mAs);
@@ -1951,7 +1959,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   const WALKS={tower:{c:WALKP,loop:1,m:2,n:'Round the tower',t:'Along the front of the tower: out past the showrooms, back along the shopfronts'},
     canal:{c:wpath(WAYS.canal),m:4,n:'To the canal',t:'Along the pavement, under the bridge on Sheikh Zayed Road, then along the canal promenade · 760 m',end:'You are on the canal promenade'},
     metro:{c:wpath(WAYS.metro),m:8,n:'To the metro',t:'Along the pavement, up in the lift to the walkway on the bridge, across the canal, down the slope on the far side and along beside the metro line to Business Bay station · 1.4 km',end:'You are at Business Bay Metro station'},
-    blvd:{c:wpath([[-6,43],[-57,43],[-58.6,46.5],[-58.2,60],[-56.5,68],[-52.5,76]].map(q=>{const v=tw.localToWorld(new THREE.Vector3(q[0],0,q[1]));return[v.x,v.z]}).concat([[400,535.5],[600,535.5],[800,535.5],[1000,535.5],[1150,535.5],[1236,535.5]].map(q=>{const v=hcW(q[0],q[1],0);return[v.x,v.z]}))),m:2,n:'Habtoor City boulevard',t:'Along the boulevard of Al Habtoor City, between the hotels and the residences: palms, cafés and restaurants, with the canal at the far end · 330 m',end:'You are at the canal end of the boulevard'}};
+    blvd:{c:wpath([[-6,43],[-46.2,43],[-47.35,44.4],[-47.35,60],[-47.35,78]].map(q=>{const v=tw.localToWorld(new THREE.Vector3(q[0],0,q[1]));return[v.x,v.z]}).concat([[400,535.5],[600,535.5],[800,535.5],[1000,535.5],[1150,535.5],[1236,535.5]].map(q=>{const v=hcW(q[0],q[1],0);return[v.x,v.z]}))),m:2,n:'Habtoor City boulevard',t:'Along the boulevard of Al Habtoor City, between the hotels and the residences: palms, cafés and restaurants, with the canal at the far end · 330 m',end:'You are at the canal end of the boulevard'}};
   // how high the walker stands at a point of a way: on the raised Al Habtoor City deck, on a footbridge, or on the ground
   const wup=P=>PROMH(P.x,P.z);
   Object.values(WALKS).forEach(w=>{w.L=w.c.getLength();if(w.loop)return;if(w===WALKS.metro){const at=q=>{let b=0,bd=1e18;for(let i=0;i<=6000;i++){const P=w.c.getPointAt(i/6000),d=(P.x-q[0])*(P.x-q[0])+(P.z-q[1])*(P.z-q[1]);if(d<bd){bd=d;b=i/6000}}return b*w.L};w.lv={a:at(WAYS.LIFT[0]),b:at(WAYS.LIFT[1]),h:FPY-1.02}}
@@ -1981,7 +1989,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     cv.addEventListener('pointerup',()=>{dg=null});cv.addEventListener('wheel',e=>{e.preventDefault();f0=Math.max(30,Math.min(85,f0+Math.sign(e.deltaY)*4));fit()},{passive:false});
     const close=()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit);s.traverse(m=>{if(m.geometry){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});r.dispose();try{r.forceContextLoss()}catch(x){}o.remove()};
     o.querySelector('button').onclick=close;addEventListener('resize',fit);fit();draw()}
-  const walkHide=h=>{if(STREET)STREET.visible=!!h;STW.forEach(m=>m.visible=true)};let STV=false;
+  const walkHide=h=>{if(STREET)STREET.visible=!!h;STW.forEach(m=>m.visible=true);STV=null};let STV=false;
   const walkInfo=m=>{const R=WALKS[WALK.k];Object.entries(WALKS).forEach(([k,w])=>{if(w.line)w.line.visible=k===WALK.k});$('t3i').hidden=false;
     $('t3i').innerHTML=`<b>Street level</b>${m||R.t} · drag to look around · tap to stop or carry on<div class="wk">${Object.entries(WALKS).map(([k,w])=>`<button data-w="${k}"${k===WALK.k?' class="on"':''}>${w.n}</button>`).join('')}${PANOS.map((p,i)=>`<button data-p="${i}">360° ${esc(p.n)}</button>`).join('')}<button data-sv="1">📍 Real street photos here</button><button data-w="x">✕ Leave</button></div>
       <div class="wk ws"><span>Speed</span><button data-s="-1" aria-label="Slower">−</button><em id="wsp"></em><button data-s="1" aria-label="Faster">+</button><span id="wtm"></span></div><input type="range" id="wsl" min="0" max="1000" value="${Math.round(WALK.s*1000)}" aria-label="Where you are on the way">`;walkMeter()};
@@ -2107,16 +2115,17 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     const twL=(x,y,z)=>tw.localToWorld(V3(x,y,z)),glide=K=>{const P=new THREE.CatmullRomCurve3(K.map(k=>k[0]),false,'centripetal'),Q=new THREE.CatmullRomCurve3(K.map(k=>k[1]),false,'centripetal');return k=>{const e=.68*k+.32*sm(k);return[P.getPoint(e),Q.getPoint(e)]}};
     //    0. from over the canal towards Al Habtoor City · then down at street level along its boulevard · then across the arrival court to the tower's main entrance
     const s0=spline([[hcW(1740,650,165),hcW(900,560,12)],[hcW(1530,615,112),hcW(830,558,14)],[hcW(1350,585,62),hcW(770,562,14)],[hcW(1200,568,26),hcW(690,566,10)]]);
-    const sBv=glide([[hcW(930,566,3.3),hcW(700,566,4.2)],[hcW(850,566,3.2),hcW(620,566,4.4)],[hcW(770,566,3.2),hcW(540,563,5.5)],[hcW(700,566,3.3),hcW(470,548,9)],[hcW(640,566,3.6),hcW(400,500,24)]]);
-    const sEn=glide([[twL(88,6.2,-14),twL(66,3,30)],[twL(84,6,22),twL(58,3,50)],[twL(70,5.8,47),twL(34,3.4,53)],[twL(50,5.6,54.4),twL(10,4.6,49)],[twL(32,5.6,54.6),twL(2,6,45)],[twL(23,5.6,56.5),twL(0,10,41)],[twL(21,5.8,61),twL(-1,60,30)]]);   // it starts out in the open, well clear of the showroom's glass, and rides above the roofs of the cars in the car park
+    const sBv=glide([[hcW(930,537.5,3.3),hcW(700,552,4.2)],[hcW(850,537.5,3.2),hcW(620,552,4.4)],[hcW(770,537.5,3.2),hcW(540,551,5.5)],[hcW(700,537.5,3.3),hcW(470,541,9)],[hcW(640,537.5,3.6),hcW(400,500,24)]]);   // on the wide pavement: three metres inside the row of palms, clear of the people who walk further in
+    const sEn=glide([[twL(89.5,6.2,-14),twL(66,3,30)],[twL(89,6,10),twL(60,3,48)],[twL(86.5,5.9,27),twL(52,3.1,52)],[twL(79,5.85,39.5),twL(40,3.3,53)],[twL(67,5.8,49),twL(26,3.8,52)],[twL(50,5.6,54.4),twL(10,4.6,49)],[twL(32,5.6,54.6),twL(2,6,45)],[twL(23,5.6,56.5),twL(0,10,41)],[twL(21,5.8,61),twL(-1,60,30)]]);   // it starts out in the open, well clear of the showroom's glass, outside the row of palms along Sheikh Zayed Road, crosses that row midway between two palms and rides above the roofs of the cars in the car park
     // 2. up and around the tower. Each pose: direction from the tower (degrees from north), distance, height, height looked at.
-    //    It passes level with the crown, where Burj Khalifa stands right behind it, and ends south of the tower.
-    const ORB=[[60,129,40,170],[46,150,100,165],[22,200,175,180],[-8,265,250,200],[-40,330,318,222],[-72,400,362,236],[-100,340,384,288],[-126,200,392,340],[-148,212,384,338],[-174,370,305,220],[-200,470,250,172]];
+    //    It passes level with the crown, where Burj Khalifa stands right behind it, crosses high above the roofs of the towers next door on the south side,
+    //    and ends on the open south-east side, where nothing stands between the camera and the tower.
+    const ORB=[[60,129,40,170],[46,150,100,165],[22,200,175,180],[-8,265,250,200],[-40,330,318,222],[-72,400,362,236],[-100,340,384,288],[-126,200,392,340],[-150,205,388,335],[-180,215,352,280],[-210,290,292,212],[-235,430,235,172]];
     const oC=new THREE.CatmullRomCurve3(ORB.map(a=>V3(a[0],a[1],a[2]))),oT=new THREE.CatmullRomCurve3(ORB.map((a,i)=>V3(i,a[3],0)));
     const s1=k=>{const e=sm(k),p=oC.getPoint(e),b=p.x*Math.PI/180;return[V3(Math.sin(b)*p.y,p.z,-Math.cos(b)*p.y),V3(0,oT.getPoint(e).y,0)]};
     const over=overPose,AO=overPose(ACCP,0,1,100,1.22);
     // 3. one landmark at a time: close on the tower, the arrow sets off along the street, the camera goes with it, then the whole route from above
-    const drive=r=>{const walk=r.walk,lag=r.lag||(walk?120:400),H=r.H||(walk?84:150),lead=walk?45:150,be=(walk?150:172)*Math.PI/180,RE=walk?400:540,E=V3(Math.sin(be)*RE,walk?240:300,-Math.cos(be)*RE),a0=r.far?150:walk?70:650,a1=r.far?600:walk?280:1400,LK=V3(r.look[0],r.look[1],r.look[2]);
+    const drive=r=>{const walk=r.walk,lag=r.lag||(walk?120:400),H=r.H||(walk?84:150),lead=walk?45:150,be=(walk?330:130)*Math.PI/180,RE=walk?400:540,E=V3(Math.sin(be)*RE,walk?240:300,-Math.cos(be)*RE),a0=r.far?150:walk?70:650,a1=r.far?600:walk?280:1400,LK=V3(r.look[0],r.look[1],r.look[2]);
       const P0=r.curve.getPointAt(0),t0=r.curve.getTangentAt(0),e=r.P[r.P.length-1],dx=e.x-P0.x,dz=e.z-P0.z,dl=Math.hypot(dx,dz)||1;let OV=null;
       return(k,dt)=>{if(!OV){OV=over(r.P.map(p=>[p.x,p.z]).concat([[0,0]]),dx/dl,dz/dl);r.widen(OV.H*.0052)}
         const u=eio(dt/r.T),s=u*r.L,af=dt-r.T,arr=sm(af/1.1),A=r.set(dt<=0?.0001:u,af<0?'go':af<2.4?'done':'over',af/.6,OV.H/1000);
@@ -2131,12 +2140,12 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     // the subject sits left of centre (the picture of the real place is on the right); on a tall phone it sits in the upper half
     const orb=(T,b0,b1,r,h,e,r1,h1)=>{const b=(b0+(b1-b0)*e)*Math.PI/180,R=r+((r1||r)-r)*e,Hh=h+((h1===undefined?h:h1)-h)*e,land=cam.aspect>=1,sh=land?R*.2:0,dn=land?0:R*.16;return[V3(T.x+Math.sin(b)*R-Math.cos(b)*sh,T.y+Hh-dn,T.z-Math.cos(b)*R-Math.sin(b)*sh),V3(T.x-Math.cos(b)*sh,T.y-dn,T.z-Math.sin(b)*sh)]};
     const T8=V3(-5,33,-25),T47=twW(43,189,0),T70=twW(22,281,-12);
-    const sAm=k=>{if(k<.16){const e=sm(k/.16),g=sm((e-.45)/.55),p=orb(T8,160,105,470,250,e,122,58);p[1].lerp(V3(0,172,0),1-g);return p}
+    const sAm=k=>{if(k<.16){const e=sm(k/.16),g=sm((e-.45)/.55),p=orb(T8,125,105,430,202,e,122,58);p[1].lerp(V3(0,172,0),1-g);return p}
       if(k<.37)return orb(T8,105,60,122,58,(k-.16)/.21);if(k<.59){const e=(k-.37)/.22,g=1-sm(e*2.2);return orb(T47,345,300,50+48*g,17+10*g,e)}
       if(k<.84)return orb(T70,310,395,88,42,(k-.59)/.25);return orb(T70,395,420,88,42,sm((k-.84)/.16),215,84)};
     const SEQ=[{d:10.5,f:s0,cut:1,street:1,lab:'city',caps:[[0,'<b>Al Habtoor City</b>Hilton, V Hotel Dubai, Al Habtoor Palace, La Perle and the residences']]},
       {d:15,f:sBv,cut:1,street:1,near:.6,fov:50,st:.6,lab:'none',caps:[[0,'<b>Al Habtoor City Boulevard</b>palms, cafés and restaurants between the hotels and the residences','none']]},
-      {d:14,f:sEn,street:1,near:.6,fov:50,st:.8,lab:'none',caps:[[0,'<b>The main entrance</b>a drop-off under the white canopy, and the car park right at the door','none']]},
+      {d:14,f:sEn,cut:1,street:1,near:.6,fov:50,st:.8,lab:'none',caps:[[0,'<b>The main entrance</b>a drop-off under the white canopy, and the car park right at the door','none']]},
       {d:17,f:s1,caps:[[0,'<b>Al Habtoor Tower</b>345 m · homes on levels 8 to 85','city'],[.56,'<b>Above the city</b>Burj Khalifa and Downtown, right behind the crown','none'],[.82,'<b>Exclusive leasing</b>by fäm Properties · Royals Team','tour']]},
       {d:25,f:sAm,st:.75,caps:[[0,'<b>Five infinity pools</b>three full amenity floors: 8th, 47th and 70th','none',1],[.16,'<b>Level 8</b>270° outdoor pool, indoor pool and leisure deck','none',0,'am-8','Level 8 · pool and leisure deck'],[.37,'<b>Level 47</b>infinity pools and leisure decks','none',0,'am-47','Level 47 · infinity pool'],
         [.59,'<b>Level 70</b>infinity pools, leisure decks and the Sky Restaurant','none',0,'am-70b','Level 70 · infinity pool'],[.72,'<b>Level 70</b>infinity pools, leisure decks and the Sky Restaurant','none',0,'am-70a','Level 70 · Sky Restaurant'],
@@ -2167,6 +2176,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
           const e=(k-kC)/(1-kC);if(T&&!T.bx)onB(T);return[uc.lp.clone(),look(uc.lp,yawD(e),-.7+.1*sm(e)),55,.3]},
         caps:[[0,A?`<b>بيتك في البرج</b>وحدة ${best.u} · الطابق ${best.f}`:`<b>${GUEST?'Your home in the tower':'A home in the tower'}</b>Unit ${best.u} · floor ${best.f}${best.t?' · '+(TYPE_EN[best.t]||best.t):''}`],[kB+.02,A?`<b>الإطلالة من بيتك</b>وحدة ${best.u} · الطابق ${best.f}`:`<b>The view from ${GUEST?'your home':'unit '+best.u}</b>floor ${best.f} · facing ${dirOf((bestAz+2*Math.PI)%(2*Math.PI))} · golden hour`]]})}
     if(!full)for(let i=SEQ.length-1;i>=0;i--){const q=SEQ[i];if(q.acc||q.all||(q.route&&!/Burj/.test(q.route.n)))SEQ.splice(i,1)}   // the short tour: the city, the tower, its amenity floors, the walk to the metro, Burj Khalifa, the unit
+    SEQ.forEach((q,i)=>{if(i&&(q.route||q.acc)&&SEQ[i-1].street)q.cut=1});   // from the street up to a view from the air: a dissolve, not a dash across the city
     let t=0;SEQ.forEach(s=>{s.t0=t;t+=s.d});
     TOUR={t0:performance.now(),SEQ,end:t,best,bestAz,i:-1,ci:-1};['am-8','am-47','am-70a','am-70b','am-gym','am-spa','am-kids','am-cafe'].forEach(f=>{new Image().src='area/'+f+'.webp'});ACCI=-2;applyMode();music('tour')}
   function tourStep(now){const T=TOUR;{const d=Math.min(250,Math.max(0,now-(T.rl||now)));T.rl=now;T.t0-=d*(TSPD-1)}const el=(now-T.t0)/1000;
@@ -2181,7 +2191,10 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     if(s.keep&&P.y<400){const r=Math.hypot(P.x,P.z),R=s.keep+45;if(r<R){const q=R/Math.max(r,1);P.x*=q;P.z*=q}}   // the aim point of the camera stays clear of the tower
     if(!T.cp||(s.cut&&te<.3)){T.cp=P.clone();T.ct=Q.clone();T.vp=V3(0,0,0);T.vt=V3(0,0,0)}else{sdamp(T.cp,P,T.vp,s.st||.55,dt);sdamp(T.ct,Q,T.vt,(s.st||.55)*.85,dt)}
     if(s.keep&&T.cp.y<400){const r=Math.hypot(T.cp.x,T.cp.z);if(r<s.keep){const nx=T.cp.x/Math.max(r,1),nz=T.cp.z/Math.max(r,1),vr=T.vp.x*nx+T.vp.z*nz;T.cp.x=nx*s.keep;T.cp.z=nz*s.keep;if(vr<0){T.vp.x-=vr*nx;T.vp.z-=vr*nz}}}   // and the camera itself slides round it, never through
-    cam.position.copy(T.cp);ctl.target.copy(T.ct);{const f=FV||s.fov||42;if(Math.abs(cam.fov-f)>.03){cam.fov=s.cut&&te<.3?f:cam.fov+(f-cam.fov)*Math.min(1,dt*3.2);cam.updateProjectionMatrix()}}
+    // a flight along a route clears whatever stands in its way: it looks along its own course for the next second, rises ahead of a tower and comes down behind it
+    {let want=0;if(s.route&&T.cp.y<700){let nd=0;const vx=T.vp.x,vz=T.vp.z,n=Math.max(1,Math.min(26,Math.ceil(Math.hypot(vx,vz)/26)));for(let i=0;i<=n;i++){const f=i/n,h=topAt(T.cp.x+vx*f,T.cp.z+vz*f);if(h>nd)nd=h}if(nd)want=Math.max(0,nd+30-T.cp.y)}
+      T.lf=T.lf||0;T.lf+=want>T.lf?Math.min(want-T.lf,dt*300):-Math.min(T.lf-want,dt*(s.route?60:170))}
+    cam.position.copy(T.cp);cam.position.y+=T.lf;ctl.target.copy(T.ct);{const f=FV||s.fov||42;if(Math.abs(cam.fov-f)>.03){cam.fov=s.cut&&te<.3?f:cam.fov+(f-cam.fov)*Math.min(1,dt*3.2);cam.updateProjectionMatrix()}}
     {const dz=i>0&&s.cut&&T.snap===i;$('t3k').style.opacity=Math.max(i===0?1-(el-1.7)/1.1:s.cut&&!dz?1-te/.5:0,0);$('t3kc').style.opacity=dz?Math.max(0,1-te/.9):T.xt?Math.max(0,1-(el-T.xt)/.75):0;T.grab=nx&&nx.cut&&s.d-te<.14?i+1:0}if(i===0&&!T.ttl){T.ttl=1;card(tx(TITLE))}if(T.ttl===1&&el>2.3){T.ttl=2;card(null)}if(el<2.6)$('t3i').hidden=true;else if(T.ttl===2){T.ttl=3;$('t3i').hidden=false}
     const hs=riseSet[0]+.7+(riseSet[1]-.6-riseSet[0]-.7)*Math.min(1,el/T.end);setSun(hs,true);
     let ci=0;while(ci<s.caps.length-1&&s.caps[ci+1][0]<=k)ci++;
@@ -2209,7 +2222,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   if(!VIEWU&&!TOUR&&!WALK){const t=ctl.target,r=Math.hypot(t.x,t.z),R0=6500;if(r>R0){const k=1-R0/r;cam.position.x-=t.x*k;cam.position.z-=t.z*k;t.x-=t.x*k;t.z-=t.z*k}}sky.position.copy(cam.position);STARS.position.copy(cam.position);
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=VIEWU?.3:WALK?.5:TOUR&&TOUR.nr?TOUR.nr:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
-      const nearHC=LMODE==='city'||LMODE==='hc'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}if(STREET&&!WALK){const q=TOUR&&TOUR.SEQ[TOUR.i],v=!!(q&&q.street);if(v!==STV){STV=v;STREET.visible=v;STW.forEach(m=>m.visible=false)}}gdStep(now);labelsStep(LK);ren.render(sc,cam);if(TOUR&&(TOUR.grab||TOUR.xg))tsnap()})();
+      const nearHC=LMODE==='city'||LMODE==='hc'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}if(STREET&&!WALK){const q=TOUR&&TOUR.SEQ[TOUR.i],v=TOUR?!!(q&&q.street):cam.position.y<600&&Math.hypot(cam.position.x-120,cam.position.z+100)<1100;if(v!==STV){STV=v;STREET.visible=v;STW.forEach(m=>m.visible=false)}}/* the streets built by hand show in the tour's scenes at street level, and in the ordinary view whenever the camera is close enough to see them */gdStep(now);labelsStep(LK);ren.render(sc,cam);if(TOUR&&(TOUR.grab||TOUR.xg))tsnap()})();
   T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
 
 const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
