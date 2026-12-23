@@ -1685,9 +1685,10 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     if(q){q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();go()}});q.addEventListener('keyup',e=>e.stopPropagation());
       q.addEventListener('input',()=>{const v=nrm(q.value);if(v&&(v===nrm('Al Habtoor Tower')||v==='al habtoor city'||TWR.some(t=>nrm(t.n)===v)))go()});['pointerdown','click','wheel'].forEach(k=>q.addEventListener(k,e=>e.stopPropagation()))}}
 
-  // ---- the district's ground: every street of Business Bay and Downtown painted from the map's own road data (lanes, kerbs, pavements, crossings, parks, plots),
-  //      on two sheets that follow the place the camera looks at: a sharp one close by and a wider one around it. Within 370 m of the tower the hand-built streets stay. ----
-  const GDW=[],GDG=new THREE.Group();let GD=null,GDR=null;CTX.add(GDG);
+  // ---- the ground: every street painted from the map's own road data (lanes, kerbs, pavements, crossings, parks, plots), kept as tiles on a fixed grid in a few levels -
+  //      wide ones for the whole view, finer ones round the place the camera looks at, the finest right under a close camera. When the view moves on, only the tiles newly in reach
+  //      are painted, one at a time and a little each frame, while the others stay as they are: the picture never halts. Within 370 m of the tower the hand-built streets stay. ----
+  const GDW=[],GDL=[],GDG=new THREE.Group();let GD=null,GDR=null;CTX.add(GDG);
   const GDLAMP=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,222,170,.62)');q.addColorStop(.32,'rgba(255,206,146,.3)');q.addColorStop(.68,'rgba(255,196,130,.09)');q.addColorStop(1,'rgba(255,196,130,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();   // the light one street lamp throws on the ground
   const gdInit=(d,WAT,REG)=>{GDR=REG;const dec=(a,i0)=>{const p=[];let x=0,z=0;for(let i=i0;i<a.length-1;i+=2){x=i===i0?a[i]:x+a[i];z=i===i0?a[i+1]:z+a[i+1];p.push(x/10,z/10)}return p},bb=p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<z0)z0=p[i+1];if(p[i+1]>z1)z1=p[i+1]}return[x0,z0,x1,z1]};
     const DEFL={m:4,t:3,p:3,s:2,e:2,r:2,u:2,M:1,T:1,P:1,S:1,E:1,v:1,k:2},RANK={f:0,a:0,c:0,d:0,v:1,r:2,u:2,k:2,e:3,E:3,s:4,S:4,p:5,P:5,t:6,T:6,m:7,M:7};
@@ -1698,13 +1699,13 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     R.forEach((o,i)=>put(o,i,0));L.forEach((o,i)=>put(o,i,1));d.X.forEach((x,i)=>put({b:[x[0],x[1],x[0],x[1]]},i,2));
     // the district itself: south-east of Sheikh Zayed Road, between its two ends
     const cl=[[GDR.t0,GDR.l0],[GDR.t1,GDR.l0],[GDR.t1,GDR.l1],[GDR.t0,GDR.l1]].map(([t,l])=>[-14+t*.6428-l*.7661,-176-t*.7661-l*.6428]);
-    GD={R,L,X:d.X,G,cl,ext:[GDR.x0-900,GDR.z0-900,GDR.x1+900,GDR.z1+900]};const an=ren.capabilities.getMaxAnisotropy();
+    GD={R,L,X:d.X,G,cl,ver:0,ext:[GDR.x0-900,GDR.z0-900,GDR.x1+900,GDR.z1+900]};const an=ren.capabilities.getMaxAnisotropy();
     // the horse-training track beside the tower (on the map: a sand track for horse racing, 'Godolphin') and the lakes inside it
     GD.GT=L.find(o=>o.k==='s'&&!o.rs&&Math.abs(o.b[0]-119)<5&&Math.abs(o.b[1]-20)<5&&Math.abs(o.b[2]-684)<5&&Math.abs(o.b[3]-519)<5)||null;GD.GW=GD.GT?L.filter(o=>o.k==='w'&&o.rs&&o.b[0]>=GD.GT.b[0]-5&&o.b[1]>=GD.GT.b[1]-5&&o.b[2]<=GD.GT.b[2]+5&&o.b[3]<=GD.GT.b[3]+5):[];
     // the rest of the map, out to six kilometres: its streets, greens, sands, waters, the land and the sea themselves, from a second file
     GD.add=d2=>{const r0=GD.R.length,l0=GD.L.length,x0=GD.X.length;(d2.R||[]).forEach(a=>GD.R.push(mkR(a)));(d2.L||[]).forEach(a=>GD.L.push(mkL(a)));(d2.W||[]).forEach(w=>GD.L.push(mkW(w)));(d2.Y||[]).forEach(w=>GD.L.push(mkW(w,'y')));(d2.E||[]).forEach(w=>GD.L.push(mkW(w,'e')));(d2.X||[]).forEach(x=>GD.X.push(x));
       for(let i=r0;i<GD.R.length;i++)put(GD.R[i],i,0);for(let i=l0;i<GD.L.length;i++)put(GD.L[i],i,1);for(let i=x0;i<GD.X.length;i++){const x=GD.X[i];put({b:[x[0],x[1],x[0],x[1]]},i,2)}
-      if(d2.B)GD.ext=[Math.min(GD.ext[0],d2.B[0]),Math.min(GD.ext[1],d2.B[1]),Math.max(GD.ext[2],d2.B[2]),Math.max(GD.ext[3],d2.B[3])];GD.full=1;GDW.forEach(W=>{W.job=null;W.lok=false;W.cx=1e9})};
+      if(d2.B)GD.ext=[Math.min(GD.ext[0],d2.B[0]),Math.min(GD.ext[1],d2.B[1]),Math.max(GD.ext[2],d2.B[2]),Math.max(GD.ext[3],d2.B[3])];GD.full=1;GD.ver++};
     try{const wm=(FLAT.water||[])[0];if(wm&&d.W&&d.W.length){const pos=[],idx=[];let base=0;// a water mapped as several separate pieces (two lakes as one), each with its own islands: a ring that lies inside no other is a piece, the rings inside it are its islands
       const inR=(r,p)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c}return c};
       d.W.forEach(w=>{const rs=w.map(r=>{const p=dec(r,0),v=[];for(let i=0;i<p.length;i+=2)v.push(new THREE.Vector2(p[i],p[i+1]));if(v.length>1&&v[0].equals(v[v.length-1]))v.pop();return v}).filter(v=>v.length>2);if(!rs.length)return;
@@ -1712,19 +1713,29 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         rs.forEach((r,i)=>{if(dep[i]&1)return;const hs=rs.filter((q,j)=>dep[j]===dep[i]+1&&inR(r,q[0])),all=[r].concat(hs);let tri;try{tri=THREE.ShapeUtils.triangulateShape(r,hs)}catch(e){return}
           all.forEach(q=>q.forEach(v=>pos.push(v.x,.55,v.y)));tri.forEach(t=>idx.push(base+t[0],base+t[1],base+t[2]));base+=all.reduce((n,q)=>n+q.length,0)})});
       if(idx.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wm.geometry.dispose();wm.geometry=g}}}catch(e){console.warn('water banks:',e&&e.message)}
-    [[720,MOB?1024:2048,.86,1500,60,130],[3000,MOB?1024:4096,.84,7000,250,560]].concat(MOB?[]:[[200,2048,.88,430,16,36]]).forEach(([size,px,y,far,snap,thr],i)=>{const c=document.createElement('canvas');c.width=c.height=px;const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=an;const lc=document.createElement('canvas');lc.width=lc.height=px>>1;const ltx=new THREE.CanvasTexture(lc);ltx.encoding=THREE.sRGBEncoding;
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshLambertMaterial({map:tx,emissiveMap:ltx,emissive:0xffffff,emissiveIntensity:0,transparent:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthTest:false,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;m.renderOrder=i===1?-15:i?-13:-14;m.visible=false;GDG.add(m);GDW.push({c,g:c.getContext('2d'),tx,lg:lc.getContext('2d'),ltx,m,size,px,y,far,snap,thr,cx:1e9,cz:1e9,t:0})});GDW.sort((a,b)=>b.size-a.size)};
-  // one repaint of a sheet, as a job that can stop between its strokes: the frame loop gives it a few milliseconds at a time, so the picture never halts.
+    // the levels: [a tile's side in metres, its picture's side in pixels, tiles a side, height, the camera distance up to which the level shows, drawing order, lane lines or not].
+    // One drawing surface for each picture size is shared by all the tiles of that size: a tile's picture is painted on it and sent up to that tile's own texture at once.
+    const CV={},mkC=(k,px)=>CV[k]||(CV[k]=(c=>{c.width=c.height=px;return{c,g:c.getContext('2d')}})(document.createElement('canvas')));
+    (MOB?[[1000,512,3,.84,7000,-15,0],[240,512,3,.86,1500,-14,1]]:[[750,1024,4,.84,7000,-15,0],[180,512,4,.86,1500,-14,1],[50,512,4,.88,430,-13,1]]).forEach(([ts,px,N,y,far,ro,lanes])=>{
+      const cv=mkC('d'+px,px),lv=mkC('n'+px,px>>1),size=ts*1.03,geo=new THREE.PlaneGeometry(size,size),L={ts,px,N,y,far,on:false,ci:1e9,cj:1e9,night:null,ver:-1,tiles:[]};GDL.push(L);
+      for(let k=0;k<N*N;k++){const tx=new THREE.Texture(cv.c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=an;const ltx=new THREE.Texture(lv.c);ltx.encoding=THREE.sRGBEncoding;
+        const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tx,emissiveMap:ltx,emissive:0xffffff,emissiveIntensity:0,transparent:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthTest:false,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;m.renderOrder=ro;m.visible=false;GDG.add(m);
+        const W={L,g:cv.g,lg:lv.g,tx,ltx,m,size,px,y,lanes,key:null,want:null,stale:false,lok:false,job:null,cx:0,cz:0};L.tiles.push(W);GDW.push(W)}})};
+  // the painting of one tile, as a job that can stop between its strokes: the frame loop gives it a little time each frame, so the picture never halts.
   // The day picture always; the picture of the lit streets only after dark.
-  function* gdJob(W,cx,cz,night){const g=W.g,px=W.px,s=px/W.size,x0=cx-W.size/2,z0=cz-W.size/2,x1=x0+W.size,z1=z0+W.size,fine=s>=1.1,ids=[new Set(),new Set(),new Set()];let n=0;
+  function* gdJob(W,cx,cz,night){const g=W.g,px=W.px,s=px/W.size,x0=cx-W.size/2,z0=cz-W.size/2,x1=x0+W.size,z1=z0+W.size,fine=!!W.lanes,ids=[new Set(),new Set(),new Set()];let n=0;
+    // a long outline (the land, the sea, the canal) is cut to the tile, a little beyond its edge, before it is drawn: a small picture then costs a small drawing
+    const KX0=x0-30,KX1=x1+30,KZ0=z0-30,KZ1=z1+30,clipP=p=>{let a=p;for(let e=0;e<4&&a.length>=6;e++){const o=[],m=a.length;for(let i=0;i<m;i+=2){const x=a[i],z=a[i+1],j=(i+2)%m,X=a[j],Z=a[j+1],
+          ins=e===0?x>=KX0:e===1?x<=KX1:e===2?z>=KZ0:z<=KZ1,INS=e===0?X>=KX0:e===1?X<=KX1:e===2?Z>=KZ0:Z<=KZ1;if(ins)o.push(x,z);
+          if(ins!==INS){if(e<2){const xe=e?KX1:KX0;o.push(xe,z+(Z-z)*(xe-x)/(X-x))}else{const ze=e===2?KZ0:KZ1;o.push(x+(X-x)*(ze-z)/(Z-z),ze)}}}a=o}return a.length>=6?a:null},cl=p=>p.length>160?clipP(p):p;
     for(let gx=Math.floor(x0/250);gx<=Math.floor(x1/250);gx++)for(let gz=Math.floor(z0/250);gz<=Math.floor(z1/250);gz++){const q=GD.G[gx+','+gz];if(q)q.forEach((a,t)=>a.forEach(i=>ids[t].add(i)))}
     const hit=b=>b[2]>=x0-20&&b[0]<=x1+20&&b[3]>=z0-20&&b[1]<=z1+20,path=p=>{g.beginPath();for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1])};
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);g.setTransform(s,0,0,s,-x0*s,-z0*s);g.lineJoin='round';g.lineCap='round';g.setLineDash([]);g.globalCompositeOperation='source-over';
     // the land and the sea themselves (where the second file has them), the district's own paving over that, then plots, sites, greens, sands, courts, pools, squares, water
     const LC={y:'#d3cdc1',e:'#2c6f8e',h:'#e6dab8',b:'#d5cdb9',c:'#cfc4a8',g:'#8aa873',p:'#585c63',s:'#6f9f69',o:'#57b3d4',q:'#d9d4c8',w:'#2c6f8e'},LO={y:-3,e:-2,h:-1,b:0,c:1,q:2,g:3,p:4,s:5,o:6,w:7},LL=[...ids[1]].map(i=>GD.L[i]).filter(o=>hit(o.b)).sort((a,b)=>LO[a.k]-LO[b.k]);
     let paved=0;const pave=()=>{if(paved)return;paved=1;g.save();g.beginPath();g.rect(Math.max(x0,GDR.x0),Math.max(z0,GDR.z0),Math.min(x1,GDR.x1)-Math.max(x0,GDR.x0),Math.min(z1,GDR.z1)-Math.max(z0,GDR.z0));g.clip();path(GD.cl.flat());g.closePath();g.fillStyle='#d1cbbf';g.fill();g.restore()};
-    for(const o of LL){if((++n&15)===0)yield;if(o===GD.GT||(GD.GW.length&&GD.GW.includes(o)))continue;if(LO[o.k]>=0)pave();if(o.rs){g.beginPath();o.rs.forEach(p=>{for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1]);g.closePath()});g.fillStyle=LC[o.k];g.fill('evenodd');if(o.k==='w'){g.lineWidth=Math.max(1.4/s,.8);g.strokeStyle='#9a968c';g.stroke()}else if(o.k==='e'){g.lineWidth=Math.max(1.1/s,.6);g.strokeStyle='#cdbf9c';g.stroke()}continue}
-      path(o.p);g.closePath();g.fillStyle=LC[o.k];g.fill();if(o.k==='c'||o.k==='b'){g.lineWidth=Math.max(1.2/s,.5);g.strokeStyle=o.k==='c'?'#b0935a':'#b9b09a';g.stroke()}else if(o.k==='g'||o.k==='s'){g.lineWidth=Math.max(1/s,.4);g.strokeStyle='#789566';g.stroke()}}
+    for(const o of LL){if((++n&15)===0)yield;if(o===GD.GT||(GD.GW.length&&GD.GW.includes(o)))continue;if(LO[o.k]>=0)pave();if(o.rs){const RS=o.rs.map(cl).filter(Boolean);if(!RS.length)continue;g.beginPath();RS.forEach(p=>{for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1]);g.closePath()});g.fillStyle=LC[o.k];g.fill('evenodd');if(o.k==='w'){g.lineWidth=Math.max(1.4/s,.8);g.strokeStyle='#9a968c';g.stroke()}else if(o.k==='e'){g.lineWidth=Math.max(1.1/s,.6);g.strokeStyle='#cdbf9c';g.stroke()}continue}
+      {const P=cl(o.p);if(!P)continue;path(P)}g.closePath();g.fillStyle=LC[o.k];g.fill();if(o.k==='c'||o.k==='b'){g.lineWidth=Math.max(1.2/s,.5);g.strokeStyle=o.k==='c'?'#b0935a':'#b9b09a';g.stroke()}else if(o.k==='g'||o.k==='s'){g.lineWidth=Math.max(1/s,.4);g.strokeStyle='#789566';g.stroke()}}
     pave();const RR=[...ids[0]].map(i=>GD.R[i]).filter(o=>o.y>=0&&hit(o.b)).sort((a,b)=>a.y-b.y||a.k-b.k),st=(o,w,c)=>{path(o.p);g.lineWidth=w;g.strokeStyle=c;g.stroke()};yield;
     // paths and promenades
     for(const o of RR){if(o.k===0){st(o,o.w,o.c==='c'?'#7fa9a3':o.c==='d'?'#d9d4c8':'#dedacf');if((++n&63)===0)yield}}
@@ -1742,7 +1753,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     // zebra crossings
     if(fine){g.fillStyle='rgba(255,255,255,.9)';[...ids[2]].forEach(i=>{const x=GD.X[i];if(x[0]<x0||x[0]>x1||x[1]<z0||x[1]>z1)return;g.save();g.translate(x[0],x[1]);g.rotate(x[2]*Math.PI/180);const w=x[3];for(let v=-w/2+.4;v<w/2-.3;v+=1.1)g.fillRect(-1.6,v,3.2,.55);g.restore()})}
     // the tower's own streets are built by hand: leave them clear
-    g.globalCompositeOperation='destination-out';const gr=g.createRadialGradient(0,0,338,0,0,372);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,374,0,7);g.fill();g.globalCompositeOperation='source-over';
+    if(x0<376&&x1>-376&&z0<376&&z1>-376){g.globalCompositeOperation='destination-out';const gr=g.createRadialGradient(0,0,338,0,0,372);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,374,0,7);g.fill();g.globalCompositeOperation='source-over'}
     // the horse-training track beside the tower: its oval of sand inside white rails, the grass within it and the two lakes. Drawn whole, after the clearing: none of the tower's own streets lies on it
     {const T=GD.GT;if(T&&hit(T.b)){path(T.p);g.closePath();g.fillStyle='#8fae78';g.fill();g.save();path(T.p);g.closePath();g.clip();path(T.p);g.closePath();g.lineWidth=50;g.strokeStyle='#f4f1e8';g.stroke();g.lineWidth=48.6;g.strokeStyle='#dcd2b4';g.stroke();g.restore();path(T.p);g.closePath();g.lineWidth=Math.max(.7,1.2/s);g.strokeStyle='#f4f1e8';g.stroke();
       for(const o of GD.GW){g.beginPath();o.rs.forEach(p=>{for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1]);g.closePath()});g.fillStyle=LC.w;g.fill('evenodd');g.lineWidth=Math.max(1.4/s,.8);g.strokeStyle='#9a968c';g.stroke()}}}
@@ -1767,14 +1778,28 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
           while(acc<d){for(const sd of both?[1,-1]:[side]){const x=ax+ux*acc-uz*of*sd,z=az+uz*acc+ux*of*sd;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r){L.drawImage(GDLAMP,x-r,z-r,2*r,2*r);L.fillRect(x-hd/2,z-hd/2,hd,hd)}}if(!both)side=-side;acc+=gap}acc-=d}
         if((++n&31)===0)yield}
       L.globalCompositeOperation='source-over'}}
-  // the same repaint in one go (for tools and tests)
-  const gdPaint=W=>{const j=gdJob(W,W.cx,W.cz,true);while(!j.next().done);W.lok=true;W.tx.needsUpdate=true;W.ltx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz)};
-  let GDMN=-1;function gdStep(now){if(!GD)return;if(MAPG.children.length!==GDMN){GDMN=MAPG.children.length;MAPG.children.forEach(m=>{m.renderOrder=-20})}const on=!SAT&&CTX.visible;if(GDG.visible!==on)GDG.visible=on;if(!on)return;const mm=MAPG.children[0];if(mm)for(const W of GDW){W.m.material.color.copy(mm.material.color);W.m.material.emissiveIntensity=mm.material.emissiveIntensity/(mm.userData.ek||1)*6}const fx=ctl.target.x,fz=ctl.target.z,d=cam.position.distanceTo(ctl.target),night=!!(mm&&mm.material.emissiveIntensity>0);
-    for(const W of GDW){const E=GD.ext,act=d<W.far&&fx>E[0]&&fx<E[2]&&fz>E[1]&&fz<E[3];W.act=act;if(!act){W.m.visible=false;continue}
-      const sx=Math.round(fx/W.snap)*W.snap,sz=Math.round(fz/W.snap)*W.snap;if(!W.job&&(Math.abs(sx-W.cx)>W.thr||Math.abs(sz-W.cz)>W.thr||(night&&!W.lok))&&(W.cx>1e8||now-W.t>(TOUR?700:220))){W.job=gdJob(W,sx,sz,night);W.jc=[sx,sz,night];W.t=now}W.m.visible=W.cx<1e8}
-    // the repaints in hand, the closest sheet first: about four milliseconds a frame for all of them together
-    const t0=performance.now();for(let i=GDW.length-1;i>=0;i--){const W=GDW[i];if(!W.job)continue;let r;do{r=W.job.next()}while(!r.done&&performance.now()-t0<4);
-      if(r.done){W.job=null;W.cx=W.jc[0];W.cz=W.jc[1];W.lok=W.jc[2];W.tx.needsUpdate=true;if(W.jc[2])W.ltx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz);W.m.visible=!!W.act}if(performance.now()-t0>=4)break}}
+  // every tile that is wanted now, painted at once (for tools and tests)
+  const gdAll=()=>{if(!GD)return 0;const sv=window.GDBUD;window.GDBUD=1e9;let n=0;try{for(;n<600;n++){gdStep(performance.now());if(!GDJ&&!GDL.some(L=>L.on&&L.tiles.some(W=>W.want)))break}}finally{window.GDBUD=sv}return n};
+  let GDMN=-1,GDJ=null;
+  function gdStep(now){if(!GD)return;if(MAPG.children.length!==GDMN){GDMN=MAPG.children.length;MAPG.children.forEach(m=>{m.renderOrder=-20})}const on=!SAT&&CTX.visible;if(GDG.visible!==on)GDG.visible=on;if(!on)return;
+    const mm=MAPG.children[0],ei=mm?mm.material.emissiveIntensity/(mm.userData.ek||1)*6:0;if(mm)for(const W of GDW){W.m.material.color.copy(mm.material.color);W.m.material.emissiveIntensity=W.lok?ei:0}
+    const fx=ctl.target.x,fz=ctl.target.z,d=cam.position.distanceTo(ctl.target),night=!!(mm&&mm.material.emissiveIntensity>0),E=GD.ext,inE=fx>E[0]&&fx<E[2]&&fz>E[1]&&fz<E[3];
+    for(const L of GDL){if(!(d<L.far&&inE)){if(L.on){L.on=false;L.tiles.forEach(W=>{W.m.visible=false;W.want=null});if(GDJ&&GDJ.L===L){GDJ.job=null;GDJ=null}}continue}
+      const h=L.N>>1,ci=L.N&1?Math.floor(fx/L.ts):Math.round(fx/L.ts),cj=L.N&1?Math.floor(fz/L.ts):Math.round(fz/L.ts);if(L.on&&ci===L.ci&&cj===L.cj&&night===L.night&&GD.ver===L.ver)continue;
+      if(!L.on){L.on=true;L.tiles.forEach(W=>{W.m.visible=W.key!==null})}if(GD.ver!==L.ver)L.tiles.forEach(W=>{W.stale=true});L.ci=ci;L.cj=cj;L.night=night;L.ver=GD.ver;
+      // the cells in reach now. A tile that already shows one of them keeps it (and is painted again only if the map has grown since, or if its lit picture is missing after dark);
+      // the cells not shown yet take the other tiles, the nearest cell first, each taking the tile that lies farthest out - which goes on showing its old place until its new picture is ready
+      const want=new Map(),free=[];for(let i=ci-h;i<ci-h+L.N;i++)for(let j=cj-h;j<cj-h+L.N;j++)want.set(i+','+j,[i,j]);
+      for(const W of L.tiles){const q=W.key!==null&&want.get(W.key);if(q){want.delete(W.key);W.want=W.stale||(night&&!W.lok)?q:null}else{W.want=null;free.push(W)}}
+      const far=W=>W.key===null?1e9:Math.hypot(W.cx-fx,W.cz-fz),dc=q=>Math.hypot((q[0]+.5)*L.ts-fx,(q[1]+.5)*L.ts-fz);free.sort((a,b)=>far(a)-far(b));[...want.values()].sort((a,b)=>dc(a)-dc(b)).forEach(q=>{const W=free.pop();if(W)W.want=q});
+      if(GDJ&&GDJ.L===L&&(!GDJ.want||GDJ.want[0]+','+GDJ.want[1]!==GDJ.jk||GDJ.jn!==night)){GDJ.job=null;GDJ=null}}
+    // one tile at a time, the one nearest the place looked at first (counted in tiles of its own level); a little of it each frame, and when it is done its picture goes up to its texture at once
+    const t0=performance.now(),bud=window.GDBUD||(TOUR?.7:2);
+    for(;;){if(!GDJ){let best=null,bs=1e18;for(const L of GDL){if(!L.on)continue;for(const W of L.tiles){if(!W.want)continue;const sc=Math.hypot((W.want[0]+.5)*L.ts-fx,(W.want[1]+.5)*L.ts-fz)/L.ts;if(sc<bs){bs=sc;best=W}}}
+        if(!best)break;const q=best.want;best.jk=q[0]+','+q[1];best.jn=night;best.jx=(q[0]+.5)*best.L.ts;best.jz=(q[1]+.5)*best.L.ts;best.job=gdJob(best,best.jx,best.jz,night);GDJ=best}
+      const W=GDJ;let r;do{r=W.job.next()}while(!r.done&&performance.now()-t0<bud);if(!r.done)break;
+      W.job=null;GDJ=null;W.tx.needsUpdate=true;ren.initTexture(W.tx);if(W.jn){W.ltx.needsUpdate=true;ren.initTexture(W.ltx)}W.key=W.jk;W.want=null;W.stale=false;W.lok=W.jn;W.cx=W.jx;W.cz=W.jz;W.m.position.set(W.jx,W.y,W.jz);W.m.visible=true;
+      if(!window.GDBUD||performance.now()-t0>=bud)break}}
   // ---- Al Habtoor City as one place: its name on the map (or in the search) shows the city alone - the rest of the district dims and a card lists what stands in it ----
   const HCLIST=[['Homes',['Al Habtoor Tower','Noora Tower','Amna Tower','Meera Tower']],['Hotels',['Al Habtoor Palace','V Hotel Dubai','Hilton Dubai Al Habtoor City']],['Caf\u00e9s and restaurants on the Boulevard',['Fuze Caffe','Made Caf\u00e9 & Eatery','Motto by Made','Il Pastaio Dubai','Sirali']],['In the hotels',['World Cut Steakhouse','BQ French Kitchen & Bar','Le Patio','The Market']],['Show',['La Perle']]];
   const hcCard=()=>{const un=n=>{const t=TWR.find(q=>q.n===n),v=t&&t.un?t.un:n==='Al Habtoor Tower'?1739:0;return v?' <small>'+v.toLocaleString('en-US')+' units</small>':''};
@@ -2394,7 +2419,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=VIEWU?.3:WALK?.5:TOUR&&TOUR.nr?TOUR.nr:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
       const nearHC=LMODE==='city'||LMODE==='hc'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}if(STREET&&!WALK){const q=TOUR&&TOUR.SEQ[TOUR.i],v=TOUR?!!(q&&q.street):cam.position.y<600&&Math.hypot(cam.position.x-120,cam.position.z+100)<1100;if(v!==STV){STV=v;STREET.visible=v;STW.forEach(m=>m.visible=false)}}/* the streets built by hand show in the tour's scenes at street level, and in the ordinary view whenever the camera is close enough to see them */gdStep(now);labelsStep(LK);ren.render(sc,cam);if(TOUR&&(TOUR.grab||TOUR.xg))tsnap()})();
-  T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},get TOUR(){return TOUR},stopTour,get GDW(){return GDW},get GD(){return GD},gdPaint,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
+  T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},get TOUR(){return TOUR},stopTour,get GDW(){return GDW},get GDL(){return GDL},get GD(){return GD},gdAll,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
 
 const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
 const bankLn=(p,A)=>p.iban?(A?`${p.bank} · آيبان ${p.iban}`:`${p.bank} · IBAN ${p.iban}`):'';
