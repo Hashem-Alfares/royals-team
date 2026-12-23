@@ -1573,7 +1573,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   // ---- the district's ground: every street of Business Bay and Downtown painted from the map's own road data (lanes, kerbs, pavements, crossings, parks, plots),
   //      on two sheets that follow the place the camera looks at: a sharp one close by and a wider one around it. Within 370 m of the tower the hand-built streets stay. ----
   const GDW=[],GDG=new THREE.Group();let GD=null,GDR=null;CTX.add(GDG);
-  const GDLAMP=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,214,158,.78)');q.addColorStop(.3,'rgba(255,200,138,.4)');q.addColorStop(.65,'rgba(255,190,120,.12)');q.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();   // the light one street lamp throws on the ground
+  const GDLAMP=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,222,170,.62)');q.addColorStop(.32,'rgba(255,206,146,.3)');q.addColorStop(.68,'rgba(255,196,130,.09)');q.addColorStop(1,'rgba(255,196,130,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();   // the light one street lamp throws on the ground
   const gdInit=(d,WAT,REG)=>{GDR=REG;const dec=(a,i0)=>{const p=[];let x=0,z=0;for(let i=i0;i<a.length-1;i+=2){x=i===i0?a[i]:x+a[i];z=i===i0?a[i+1]:z+a[i+1];p.push(x/10,z/10)}return p},bb=p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<z0)z0=p[i+1];if(p[i+1]>z1)z1=p[i+1]}return[x0,z0,x1,z1]};
     const DEFL={m:4,t:3,p:3,s:2,e:2,r:2,u:2,M:1,T:1,P:1,S:1,E:1,v:1,k:2},RANK={f:0,a:0,c:0,d:0,v:1,r:2,u:2,k:2,e:3,E:3,s:4,S:4,p:5,P:5,t:6,T:6,m:7,M:7};
     const R=d.R.map(a=>{const c=a[0],f=a[4]||'',p=dec(a,5),n=a[1]||DEFL[c]||1,w=c==='v'?(f.includes('a')?5.6:f.includes('d')?3.2:4.6):c==='f'||c==='a'?2.2:c==='c'?2.6:c==='d'?6:n*3.5+(c==='m'||c==='t'?2.4:1);return{c,n,o:a[2],y:a[3],f,p,w,k:RANK[c]||0,b:bb(p)}});
@@ -1614,11 +1614,20 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     if(fine){g.fillStyle='rgba(255,255,255,.9)';[...ids[2]].forEach(i=>{const x=GD.X[i];if(x[0]<x0||x[0]>x1||x[1]<z0||x[1]>z1)return;g.save();g.translate(x[0],x[1]);g.rotate(x[2]*Math.PI/180);const w=x[3];for(let v=-w/2+.4;v<w/2-.3;v+=1.1)g.fillRect(-1.6,v,3.2,.55);g.restore()})}
     // the tower's own streets are built by hand: leave them clear
     g.globalCompositeOperation='destination-out';const gr=g.createRadialGradient(0,0,338,0,0,372);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,374,0,7);g.fill();g.globalCompositeOperation='source-over';
-    // after dark: the carriageway stays asphalt and its markings stay white (the sheet itself, dimmed); what glows is the light under each street lamp, a pool every few dozen metres on alternate sides
-    {const L=W.lg,h=px>>1,s2=s/2;L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.fillStyle='#030407';L.fillRect(0,0,h,h);L.setTransform(s2,0,0,s2,-x0*s2,-z0*s2);L.globalCompositeOperation='lighter';
-      RR.forEach(o=>{if(o.k<1||o.f.includes('o'))return;const p=o.p,gap=o.k>=4?36:o.k>=2?40:48,r=o.k>=4?19:o.k>=2?15:11,off=o.w/2+1.4;let acc=gap/2,side=o.o?1:(p[0]+p[1]&1?1:-1);
+    // after dark every street is lit the way streets are: the carriageway evenly lit to a warm grey, the pavements catching some of it, the markings clear, and lamp heads in tidy rows - facing each other across the wide roads, alternating on the narrow ones - each with its pool of light
+    {const L=W.lg,h=px>>1,s2=s/2;L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.fillStyle='#030407';L.fillRect(0,0,h,h);L.setTransform(s2,0,0,s2,-x0*s2,-z0*s2);L.lineJoin='round';L.lineCap='round';
+      const pL=p=>{L.beginPath();for(let i=0;i<p.length;i+=2)i?L.lineTo(p[i],p[i+1]):L.moveTo(p[i],p[i+1])},sL=(o,w,c)=>{pL(o.p);L.lineWidth=w;L.strokeStyle=c;L.stroke()};
+      for(const lay of[0,1]){const A=RR.filter(o=>o.y===lay&&o.k>0);if(!A.length)continue;
+        A.forEach(o=>{if(o.k>=2&&o.k<6)sL(o,o.w+6.4,'#24211c')});A.forEach(o=>sL(o,o.w,o.k>=4?'#4d483f':o.k>=2?'#474239':'#3a362f'));
+        if(fine){L.lineCap='butt';A.forEach(o=>{if(o.k<2||o.f.includes('o'))return;const n=o.n,lw=(o.w-(o.k>=6?2.4:1))/n;
+            if(!o.o&&n>=2){pL(o.p);L.setLineDash([]);L.lineWidth=.3;L.strokeStyle='#a48d45';L.stroke()}
+            L.strokeStyle='#c4c0b1';L.lineWidth=.26;for(let i=1;i<n;i++){const d=(i-n/2)*lw;if(!o.o&&Math.abs(d)<.2)continue;pL(off(o.p,d));L.setLineDash([3,6]);L.stroke()}
+            if(o.k>=4){L.setLineDash([]);for(const e of[-1,1]){pL(off(o.p,e*(o.w/2-.45)));L.stroke()}}});L.setLineDash([]);L.lineCap='round'}}
+      if(fine){L.fillStyle='#c4c0b1';[...ids[2]].forEach(i=>{const x=GD.X[i];if(x[0]<x0||x[0]>x1||x[1]<z0||x[1]>z1)return;L.save();L.translate(x[0],x[1]);L.rotate(x[2]*Math.PI/180);const w=x[3];for(let v=-w/2+.4;v<w/2-.3;v+=1.1)L.fillRect(-1.6,v,3.2,.55);L.restore()})}
+      L.globalCompositeOperation='lighter';const hd=Math.max(1,1.15/s2);L.fillStyle='#ffe6ba';
+      RR.forEach(o=>{if(o.k<1||o.f.includes('o'))return;const p=o.p,both=o.w>=10.5,gap=o.k>=4?36:o.k>=2?38:44,r=o.k>=4?11.5:o.k>=2?9.5:7.5,of=o.w/2+1.3;let acc=gap/2,side=1;
         for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],d=Math.hypot(bx-ax,bz-az);if(d<.01)continue;const ux=(bx-ax)/d,uz=(bz-az)/d;
-          while(acc<d){const x=ax+ux*acc-uz*off*side,z=az+uz*acc+ux*off*side;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r)L.drawImage(GDLAMP,x-r,z-r,2*r,2*r);if(!o.o)side=-side;acc+=gap}acc-=d}});
+          while(acc<d){for(const sd of both?[1,-1]:[side]){const x=ax+ux*acc-uz*of*sd,z=az+uz*acc+ux*of*sd;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r){L.drawImage(GDLAMP,x-r,z-r,2*r,2*r);L.fillRect(x-hd/2,z-hd/2,hd,hd)}}if(!both)side=-side;acc+=gap}acc-=d}});
       L.globalCompositeOperation='source-over';W.ltx.needsUpdate=true}
     W.tx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz)};
   let GDMN=-1;function gdStep(now){if(!GD)return;if(MAPG.children.length!==GDMN){GDMN=MAPG.children.length;MAPG.children.forEach(m=>{m.renderOrder=-20})}const on=!SAT&&CTX.visible;if(GDG.visible!==on)GDG.visible=on;if(!on)return;const mm=MAPG.children[0];if(mm)for(const W of GDW){W.m.material.color.copy(mm.material.color);W.m.material.emissiveIntensity=mm.material.emissiveIntensity/(mm.userData.ek||1)*6}const fx=ctl.target.x,fz=ctl.target.z,d=cam.position.distanceTo(ctl.target);
@@ -1942,7 +1951,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   const WALKS={tower:{c:WALKP,loop:1,m:2,n:'Round the tower',t:'Along the front of the tower: out past the showrooms, back along the shopfronts'},
     canal:{c:wpath(WAYS.canal),m:4,n:'To the canal',t:'Along the pavement, under the bridge on Sheikh Zayed Road, then along the canal promenade · 760 m',end:'You are on the canal promenade'},
     metro:{c:wpath(WAYS.metro),m:8,n:'To the metro',t:'Along the pavement, up in the lift to the walkway on the bridge, across the canal, down the slope on the far side and along beside the metro line to Business Bay station · 1.4 km',end:'You are at Business Bay Metro station'},
-    blvd:{c:wpath([[282,470],[291,512],[318,534],[420,535.5],[600,535.5],[800,535.5],[1000,535.5],[1150,535.5],[1236,535.5]].map(q=>{const v=hcW(q[0],q[1],0);return[v.x,v.z]})),m:2,n:'Habtoor City boulevard',t:'Along the boulevard of Al Habtoor City, between the hotels and the residences: palms, cafés and restaurants, with the canal at the far end · 330 m',end:'You are at the canal end of the boulevard'}};
+    blvd:{c:wpath([[-6,43],[-57,43],[-58.6,46.5],[-58.2,60],[-56.5,68],[-52.5,76]].map(q=>{const v=tw.localToWorld(new THREE.Vector3(q[0],0,q[1]));return[v.x,v.z]}).concat([[400,535.5],[600,535.5],[800,535.5],[1000,535.5],[1150,535.5],[1236,535.5]].map(q=>{const v=hcW(q[0],q[1],0);return[v.x,v.z]}))),m:2,n:'Habtoor City boulevard',t:'Along the boulevard of Al Habtoor City, between the hotels and the residences: palms, cafés and restaurants, with the canal at the far end · 330 m',end:'You are at the canal end of the boulevard'}};
   // how high the walker stands at a point of a way: on the raised Al Habtoor City deck, on a footbridge, or on the ground
   const wup=P=>PROMH(P.x,P.z);
   Object.values(WALKS).forEach(w=>{w.L=w.c.getLength();if(w.loop)return;if(w===WALKS.metro){const at=q=>{let b=0,bd=1e18;for(let i=0;i<=6000;i++){const P=w.c.getPointAt(i/6000),d=(P.x-q[0])*(P.x-q[0])+(P.z-q[1])*(P.z-q[1]);if(d<bd){bd=d;b=i/6000}}return b*w.L};w.lv={a:at(WAYS.LIFT[0]),b:at(WAYS.LIFT[1]),h:FPY-1.02}}
@@ -2012,10 +2021,10 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     (MOB?[0,2,4]:[0,1,2,3,4]).forEach(j=>lanes.push({P:mkP(SZR,SBL[j][0]-34.5),v:SBL[j][1],y:1.12,hf:szh,slow:j===4},{P:mkP(SZR,34.5-NBL[j][0],1),v:NBL[j][1],y:1.12,hf:szh,slow:j===4}));
     [[-3.6,30],[3.6,26]].forEach(([o,v])=>lanes.push({P:mkP(AKR,o),v,y:1,thin:1.7},{P:mkP(AKR,34+o,1),v,y:1,thin:1.7}));
     // round the tower and through its car park, one way round; and Al Habtoor City Boulevard, up one side and back down the other, turning at each end
-    if(TWRING)lanes.push({P:mkP(TWRING,0),v:5.2,y:1.1,n:MOB?3:5});
-    {const W=(px,py)=>{const v=hcW(px,py,0);return[v.x,v.z]},a=W(330,566.5),b=W(1232,566.5),l=Math.hypot(b[0]-a[0],b[1]-a[1]),r=[-(b[1]-a[1])/l,(b[0]-a[0])/l],c0=W(330,574.75),sg=((c0[0]-a[0])*r[0]+(c0[1]-a[1])*r[1])>0?1:-1,o=[],OF=9.6;
+    if(TWRING)lanes.push({P:mkP(TWRING,0),v:5.2,y:1.1,n:MOB?3:5,Y:{h:0}});
+    {const W=(px,py)=>{const v=hcW(px,py,0);return[v.x,v.z]},a=W(384,566.5),b=W(1232,566.5),l=Math.hypot(b[0]-a[0],b[1]-a[1]),r=[-(b[1]-a[1])/l,(b[0]-a[0])/l],c0=W(384,574.75),sg=((c0[0]-a[0])*r[0]+(c0[1]-a[1])*r[1])>0?1:-1,o=[],OF=9.6;
       const ln=(x0,x1,py)=>{for(let k=0;k<=30;k++)o.push(W(x0+(x1-x0)*k/30,py))},ut=(px,dir,sd)=>{for(let k=1;k<12;k++){const t=Math.PI*k/12;o.push(W(px+dir*Math.sin(t)*OF,566.5+sd*Math.cos(t)*OF))}};
-      ln(330,1232,566.5+sg*OF);ut(1232,1,sg);ln(1232,330,566.5-sg*OF);ut(330,-1,-sg);o.push(o[0]);lanes.push({P:mkP(o.flat(),0),v:6.5,y:1,hc:1,n:MOB?3:6})}
+      ln(384,1232,566.5+sg*OF);ut(1232,1,sg);ln(1232,384,566.5-sg*OF);ut(384,-1,-sg);o.push(o[0]);lanes.push({P:mkP(o.flat(),0),v:6.5,y:1,hc:1,n:MOB?3:6,Y:{h:0}})}   // it turns back before the tower's car park, not inside it
     const TYP={sedan:[],suv:[],taxi:[],van:[],bus:[]};lanes.forEach(l=>{const n=l.n||Math.round(l.P.L/gap/(l.thin||1)),by={};for(let i=0;i<n;i++){const r=rnd(),ty=l.slow&&r<.07?'bus':r<.5?'sedan':r<.82?'suv':r<.9?'taxi':'van';(by[ty]=by[ty]||[]).push((i+.15+rnd()*.55)*l.P.L/n)}
       Object.entries(by).forEach(([ty,st])=>TYP[ty].push(Object.assign({},l,{n:st.length,s:st})))});
     carMat=paintMat();const CC=[0xffffff,0xf4f4f4,0xe8e8e6,0xd9dde2,0xb9bec6,0x8d949c,0x2b2f36,0x15171b,0x101113,0x7c1518,0x1d3d6e,0xcfc6ae,0x5b6770,0xffffff];
@@ -2041,7 +2050,10 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       [[330,527,1240,527,5],[450,588.4,1240,588.4,4]].forEach(q=>{const a=hcW(q[0],q[1],0),b=hcW(q[2],q[3],0);PW.push([[a.x,a.z,b.x,b.z],q[4],1.09])});
       const sets={man:[],robe:[]};PW.forEach(([a,n,y,pr])=>{n=MOB?Math.ceil(n/2):n;[0,1].forEach(rv=>{const nr=Math.round(n*.35),P=mkP(a,.95,rv);[['man',n-nr,1.32],['robe',nr,1.12]].forEach(([k,m,v])=>{if(m>0)sets[k].push({P,n:m,v:v*(rv?.93:1),y,fade:3,sc:1.3,pp:1,hf:pr?PROMH:null})})})});
       Object.entries(sets).forEach(([k,st])=>{const m=PEOPLE.crowd(k,st,rnd);if(m){CTX.add(m);LIFE.push({m,sets:st})}})}}
-  function lifeStep(now){const t=now/1000;if(carMat)carMat.emissiveIntensity=.12+1.6*(DAY?NK:1);PEOPLE.U.value=t;LIFE.forEach(f=>{f.sets.forEach(q=>{const P=q.P,S=P.S;for(let i=0;i<q.n;i++){let d=(q.s[i]+t*q.v)%(q.pp?2*P.L:P.L),back=0;if(d>P.L){d=2*P.L-d;back=1}let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=d)lo=m;else hi=m}
+  function lifeStep(now){const t=now/1000;if(carMat)carMat.emissiveIntensity=.12+1.6*(DAY?NK:1);PEOPLE.U.value=t;LIFE.forEach(f=>{f.sets.forEach(q=>{const P=q.P,S=P.S,Y=q.Y;
+      if(Y&&Y.f!==now){const dt=Math.max(0,t-(Y.t===undefined?t:Y.t));Y.t=t;if(Y.need)Y.h+=dt*q.v;Y.need=false;Y.f=now;Y.sw=-1;   // one clock for the whole lane: while someone on foot is in front of a car, the lane holds
+        if(cam.position.y<9&&(WALK||TOUR)){const cx=cam.position.x,cz=cam.position.z;let bd=20;for(let j=0;j+1<S.length;j++){const ax=P.X[j],az=P.Z[j],vx=P.X[j+1]-ax,vz=P.Z[j+1]-az,l2=vx*vx+vz*vz||1,u=Math.max(0,Math.min(1,((cx-ax)*vx+(cz-az)*vz)/l2)),ex=ax+vx*u-cx,ez=az+vz*u-cz,dd=ex*ex+ez*ez;if(dd<bd){bd=dd;Y.sw=S[j]+(S[j+1]-S[j])*u}}}}
+      for(let i=0;i<q.n;i++){let d=Y?((q.s[i]+t*q.v-Y.h)%P.L+P.L)%P.L:(q.s[i]+t*q.v)%(q.pp?2*P.L:P.L),back=0;if(Y&&Y.sw>=0){const a=((Y.sw-d)%P.L+P.L)%P.L;if(a>2.4&&a<16)Y.need=true}if(d>P.L){d=2*P.L-d;back=1}let lo=0,hi=S.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=d)lo=m;else hi=m}
         const u=(d-S[lo])/((S[hi]-S[lo])||1),dx=P.X[hi]-P.X[lo],dz=P.Z[hi]-P.Z[lo];let wx=P.X[lo]+dx*u,wz=P.Z[lo]+dz*u,k=(q.sc||1)*(q.fade&&!q.pp?Math.max(.001,Math.min(1,d/q.fade,(P.L-d)/q.fade)):1);
         if(q.pp){const low=cam.position.y-q.y-(q.hf?q.hf(wx,wz):0);k*=low<7?.77:low<32?.77+.23*(low-7)/25:1;
           if(low<3.4){let ex=wx-cam.position.x,ez=wz-cam.position.z;const dd=Math.hypot(ex,ez),R=2.3;if(dd<R){if(dd<.05){ex=-dz;ez=dx}const l=Math.hypot(ex,ez)||1,p=(R-dd)*.9;wx+=ex/l*p;wz+=ez/l*p}}}
