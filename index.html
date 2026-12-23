@@ -1215,7 +1215,8 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  Promise.all([fetch('area/ctx.json?v=28').then(r=>r.json()),fetch('area/bb.json?v=9').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/gd.json?v=1').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
+  Promise.all([fetch('area/ctx.json?v=28').then(r=>r.json()),fetch('area/bb.json?v=9').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/gd.json?v=1').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
+      fetch('area/gd2.json?v=1').then(r=>r.json()).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
     flat('sea',[D.SEA],0x17496e,.3);flat('water',D.W,0x1f6aa0,.55);flat('park',D.K,0x1f4a35,.45);
     // with the realistic ground the water is a real surface on top of it, drawn to the surveyed banks near the tower: it moves, mirrors the sky and catches the sun
     if(GREAL){flat('water',[BANK[0].concat(BANK[1])],0x1f6aa0,.57);['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=WATER;m.receiveShadow=false;if(k==='water')m.position.y=.97-.55}))}
@@ -1273,7 +1274,11 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         const gold=new THREE.MeshPhongMaterial({map:gt,color:0xfff2d2,shininess:85,specular:0xffe9b0,envMap:ENV,reflectivity:.26,combine:THREE.MixOperation,side:THREE.DoubleSide,emissive:0x6a4a12,emissiveIntensity:0}),
           glass=new THREE.MeshPhongMaterial({color:0x2b3a49,shininess:95,specular:0x9fb4c6,envMap:ENV,reflectivity:.42,combine:THREE.MixOperation,emissive:0xffe2ae,emissiveIntensity:0}),conc=new THREE.MeshLambertMaterial({color:0xc9c4b8}),lamp=new THREE.MeshLambertMaterial({color:0x40382a,emissive:0xfff0c8,emissiveIntensity:.15});
         NIGHTM.push([gold,0,.35],[glass,0,.55],[lamp,.15,1.5]);const add=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=true;(par||G).add(o);return o};
-        add(shell(118,3,13,5,8.5,YS-1),gold);add(new THREE.BoxGeometry(96,YS-2.5,19),glass,0,.9+(YS-2.5)/2,0);add(new THREE.BoxGeometry(99,.9,20.6),gold,0,YS-2,0);[-6.3,6.3].forEach(z=>add(new THREE.BoxGeometry(104,.35,3.4),conc,0,YS+1.1,z));add(new THREE.BoxGeometry(92,.16,.7),lamp,0,YS+9.6,0);
+        add(shell(118,3,13,5,8.5,YS-1),gold);
+        {const cwT=(rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d'),g=q.createLinearGradient(0,0,0,256);g.addColorStop(0,'#48627b');g.addColorStop(1,'#26384a');q.fillStyle=g;q.fillRect(0,0,256,256);q.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<4;i++)q.fillRect(i*64+8,8,18,240);q.fillStyle='#b4bcc3';for(let i=0;i<4;i++)q.fillRect(i*64,0,3,256);q.fillRect(0,0,256,5);q.fillRect(0,126,256,3);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=an;return t},
+            cwM=(rx,ry)=>{const m=new THREE.MeshPhongMaterial({map:cwT(rx,ry),shininess:90,specular:0x9fb4c6,envMap:ENV,reflectivity:.16,combine:THREE.MixOperation,emissive:0xffe2ae,emissiveIntensity:0});NIGHTM.push([m,0,.45]);return m},mL=cwM(15,2),mE=cwM(3,2),o=new THREE.Mesh(new THREE.BoxGeometry(96,YS-2.5,19),[mE,mE,conc,conc,mL,mL]);o.position.set(0,.9+(YS-2.5)/2,0);o.castShadow=true;G.add(o);
+          add(new THREE.BoxGeometry(97.2,.9,20.2),conc,0,.9+.45,0)}      // the concourse under the shell: a curtain wall of glass in aluminium frames on a stone plinth
+        add(new THREE.BoxGeometry(99,.9,20.6),gold,0,YS-2,0);[-6.3,6.3].forEach(z=>add(new THREE.BoxGeometry(104,.35,3.4),conc,0,YS+1.1,z));add(new THREE.BoxGeometry(92,.16,.7),lamp,0,YS+9.6,0);
         // the covered bridge over Sheikh Zayed Road to the far side, and its entrance there
         const br=[[692,-978,8.4],[678,-962,8.4],[597,-1030,8.4],[630,-1069,8.4]],tube=new THREE.Mesh(sweep(br,()=>[[-2.3,3.4,0],[2.3,3.4,0],[2.5,3,0],[2.5,0,0],[-2.5,0,0],[-2.5,3,0],[-2.3,3.4,0]],4),glass),cap=new THREE.Mesh(sweep(br,()=>[[-2.7,3.8,0],[2.7,3.8,0],[2.7,3.45,0],[-2.7,3.45,0],[-2.7,3.8,0]],4),gold);tube.castShadow=cap.castShadow=true;CTX.add(tube,cap);
         [[685,-970],[658,-979],[638,-996],[617,-1013],[600,-1030],[613,-1049],[628,-1066]].forEach(q=>add(new THREE.CylinderGeometry(.7,.7,7.6,8),conc,q[0],.9+3.8,q[1],CTX));
@@ -1309,9 +1314,18 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       // a facade colour recorded on the map (15 bits) as a tint for the window texture; the direction and fall of every single-slope roof
       const C15M=new Map(),C15=(tn,tx,q)=>{const key=tn*4+q;let c=C15M.get(key);if(!c){c=TINT([(tn>>10&31)/31,(tn>>5&31)/31,(tn&31)/31],tx);C15M.set(key,c)}return c},SLM={};(BB.S||[]).forEach(r=>{const a=r[2]*Math.PI/180;SLM[r[0]]=[r[1],Math.sin(a),-Math.cos(a)]});
       BB.V.forEach((v,vi)=>{const ti=v[0],tn=v[1],hm=v[2],h=v[3],mh=v[4],fl=v[5],pts=[];for(let i=6;i<v.length-1;i+=2)pts.push([v[i],v[i+1]]);if(pts.length<3)return;if(h>=10&&!(fl&1))topPts(pts,h);
+        if(ti<0&&Math.hypot(pts[0][0]-727,pts[0][1]+1007)<75)return;      // Business Bay metro station is built by hand (shell, concourse, bridge): the map's own block for it is left out
         if(ti>=0)(TWV[ti]=TWV[ti]||[]).push([pts,mh,h,fl]);
         const ar=fl&4096?2:fl&2048?1:0,bL=bkt('low'+ar);       // the district the building stands in: Business Bay 1, Downtown 2
-        if(fl&1){const gh=gho(ar);ghost=gh.g;GE=gh.e;vol(ghost,fl&16?[1,.62,.22]:[1,.86,.6],pts,mh,h,16);wire(pts,mh,h,fl&16);return}
+        if(fl&1){const gh=gho(ar);ghost=gh.g;GE=gh.e;let y0=mh;
+          // a tower under construction whose final height is published: what stands so far is drawn as it is - glass as far up as the cladding has come, bare floors above that as far as the frame has come -
+          // and only the part still to be built is the planned volume in gold. How far each has come is worked out from the project's official completion percentage (Dubai Land Department).
+          const tr=ti>=0&&!(fl&16)?BB.T[ti]:null,pg=tr?tr[9]:-1;
+          if(tr&&pg>0&&tr[3]>0&&h>3){const Ht=tr[3],Hs=Ht*Math.min(1,Math.max(0,(pg-5)/60)),Hf=Math.min(Hs,Ht*Math.min(1,Math.max(0,(pg-28)/55)));
+            if(Hf>y0+2){const y1=Math.min(h,Hf);vol(bkt('tallU'+ar),tn>=32768?C15(tn,TXG,0):GL[tn%GL.length],pts,y0,y1,[14,16,18,20][tn%4],0);y0=y1}
+            if(Hs>y0+2&&y0<h-.5){const y1=Math.min(h,Hs);vol(bL,CONC,pts,y0,y1,16,1);y0=y1}
+            if(y0>mh+.5&&y0>=10)topPts(pts,y0)}
+          if(y0<h-.5){vol(ghost,fl&16?[1,.62,.22]:[1,.86,.6],pts,y0,h,16);wire(pts,y0,h,fl&16)}return}
         if(fl&64){vol(bL,CONC,pts,mh,h,16,1);return}      // what already stands of a tower under construction: bare concrete, floor by floor, no glass and no lights
         // its own colour where the building's picture or the map gives one; a glass wall or a solid one (stone, render, white frames) with windows in it
         const own=tn>=32768,gls=hm>=100||(fl&128),T=hm>=40,sol=own?!!(fl&1024):!gls||!!((fl&8)&&hm>=60),G=T?bkt((sol?'tallS':'tall')+ar):bL,
@@ -1333,7 +1347,24 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         const sp=new THREE.Mesh(new THREE.CylinderGeometry(.4,2.6,26,8),cap);sp.position.set(cx,334+13,cz);CTX.add(sp)})}
     Object.keys(BK).forEach(k=>{const G=BK[k];if(!G.idx.length)return;const kd=k.replace(/\d$/,''),bg=new THREE.BufferGeometry();
       bg.setAttribute('position',new THREE.Float32BufferAttribute(G.pos,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(G.col,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(G.uv,2));bg.setIndex(G.idx);bg.computeVertexNormals();
-      const m=new THREE.Mesh(bg,kd==='low'?new THREE.MeshLambertMaterial({side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:kd==='tall'?60:14,specular:kd==='tall'?0x2a3440:0x0c0e10,envMap:ENV,reflectivity:.1,combine:THREE.MixOperation}));m.castShadow=m.receiveShadow=true;m.userData.bk=[kd,+k.slice(-1)];CTX.add(m);BM[k]=m});
+      const m=new THREE.Mesh(bg,kd==='low'?new THREE.MeshLambertMaterial({side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:kd==='tall'||kd==='tallU'?60:14,specular:kd==='tall'||kd==='tallU'?0x2a3440:0x0c0e10,envMap:ENV,reflectivity:.1,combine:THREE.MixOperation}));m.castShadow=m.receiveShadow=true;m.userData.bk=[kd,+k.slice(-1)];CTX.add(m);BM[k]=m});
+    // ---- every other building of the map (the villas and blocks of Jumeirah, Al Wasl, Al Safa, Al Quoz, Satwa, Zabeel ...), each on its own outline at its own height (OpenStreetMap):
+    //      low boxes in the same sand and white tones, in one-kilometre pieces so that only the pieces in sight are drawn, and built a few thousand at a time so that the picture never stops ----
+    if(!MOB)fetch('area/bld.json?v=1').then(r=>r.json()).then(d=>{const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
+      const setup=()=>{mat.vertexColors=DAY;mat.map=DAY?T_DAY:null;mat.emissiveMap=null;mat.emissive.setHex(DAY?0xffe1b0:0x10141d);first.userData.e0=DAY?NK*.07:1;mat.needsUpdate=true;bmDim()};
+      const make=()=>{const fx=ctl.target.x,fz=ctl.target.z,dist=k=>{const q=k.split(',');return Math.hypot(q[0]*1000+500-fx,q[1]*1000+500-fz)},ks=Object.keys(cells).sort((a,b)=>dist(a)-dist(b));let n=0;const step=()=>{const t0=performance.now();while(n<ks.length&&performance.now()-t0<9){const G=cells[ks[n++]];if(!G.idx.length)continue;const bg=new THREE.BufferGeometry();
+            bg.setAttribute('position',new THREE.Float32BufferAttribute(G.pos,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(G.col,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(G.uv,2));bg.setIndex(G.idx);bg.computeVertexNormals();
+            const m=new THREE.Mesh(bg,mat);m.userData.outer=1;if(!first){first=m;m.userData.bk=['low',0];BM.lowX0=m;setup()}CTX.add(m);G.pos=G.idx=G.col=G.uv=null}
+          if(n<ks.length)setTimeout(step,0);else paint()};step()};
+      const run=()=>{const t0=performance.now();while(bi<B2.length&&performance.now()-t0<9){const b=B2[bi],h=b[0],n=(b.length-1)>>1,c=LO[bi%LO.length];bi++;if(n<3||!(h>0))continue;const px=[],pz=[];let x=0,z=0,cx=0,cz=0;
+          for(let i=0;i<n;i++){x+=b[1+2*i];z+=b[2+2*i];px.push(x/10);pz.push(z/10);cx+=x;cz+=z}cx/=n*10;cz/=n*10;
+          const key=Math.floor(cx/1000)+','+Math.floor(cz/1000),G=cells[key]||(cells[key]={pos:[],idx:[],col:[],uv:[],base:0}),a=c[0]*.78,e=c[1]*.78,f=c[2]*.78;let L=0;
+          for(let i=0;i<n;i++){const j=(i+1)%n,l=Math.hypot(px[j]-px[i],pz[j]-pz[i]);G.pos.push(px[i],0,pz[i],px[j],0,pz[j],px[i],h,pz[i],px[j],h,pz[j]);G.uv.push(L/16,0,(L+l)/16,0,L/16,h/16,(L+l)/16,h/16);L+=l;
+            G.col.push(a,e,f,a,e,f,c[0],c[1],c[2],c[0],c[1],c[2]);G.idx.push(G.base,G.base+1,G.base+2,G.base+1,G.base+3,G.base+2);G.base+=4}
+          let tri;if(n===3)tri=[[0,1,2]];else{try{tri=THREE.ShapeUtils.triangulateShape(px.map((v,i)=>new THREE.Vector2(v,pz[i])),[])}catch(q){tri=[]}}
+          for(let i=0;i<n;i++){G.pos.push(px[i],h,pz[i]);G.uv.push(.005,.005);G.col.push(c[0]*.92,c[1]*.92,c[2]*.92)}for(const t of tri)G.idx.push(G.base+t[0],G.base+t[1],G.base+t[2]);G.base+=n;
+          if(h>=20)topPts(px.map((v,i)=>[v,pz[i]]),h)}
+        if(bi<B2.length)setTimeout(run,0);else make()};run()}).catch(()=>{});
     CTX.add(burj(BKX,BKZ));CTX.add(habCity());CTX.add(burjArab());
     // the canal walkway on both banks
     (()=>{const W=[];D.R.filter(r=>r[0]===3).forEach(r=>{const a=r.slice(1);[-1,1].forEach(sg=>{const o=[];for(let i=0;i+3<a.length;i+=2){const x1=a[i],z1=a[i+1],x2=a[i+2],z2=a[i+3],L=Math.hypot(x2-x1,z2-z1)||1;o.push(x1-(z2-z1)/L*41*sg,z1+(x2-x1)/L*41*sg)}if(o.length>3)W.push([7,o])})});ribbon('walk',W,0xe9dcc0,.75)})();
@@ -1434,7 +1465,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     dl.intensity=DAY?1.15:.35;dl.color.setHex(DAY?0xfff3df:0x9fb6ff);groundMat.color.setHex(DAY?0xc4b391:0x141c2c);sunDisc.visible=DAY;
     const C={walk:[0xe9dcc0,0x5a5446],sea:[0x1f6aa8,0x0f3552],water:[0x2b86c2,0x15507c],park:[0x5f9a43,0x1a3a2b],road:[0x7f7a72,0x2a3348],metro:[0xd23f3f,0xc23b3b]};
     if(GREAL){C.sea=[0x24688a,0x0b2a40];C.water=[0x2a6f8f,0x0c2c44]}Object.entries(FLAT).forEach(([k,ms])=>ms.forEach(m=>{if(m.material!==WATER)m.material.color.setHex(C[k][DAY?0:1]);m.visible=k==='metro'||!(SAT||mapOK)||(GREAL&&!SAT&&(k==='water'||k==='sea'))}));MAPG.visible=mapOK&&!SAT&&CTX.visible;MAPG.children.forEach(m=>{m.material.color.setHex(DAY?0xffffff:0x56617a);m.material.emissiveIntensity=(DAY?0:.16)*(m.userData.ek||1);m.material.needsUpdate=true});STARS.visible=!DAY;STARS.material.opacity=DAY?0:1;if(!SUN)SUNSET=false;box.classList.toggle('sunmode',SUN);
-    BME((m,kd)=>{const T=kd!=='low';m.material.vertexColors=DAY;m.material.map=DAY?(kd==='tall'?T_GLS:kd==='tallS'?T_STN:T_DAY):null;m.material.emissiveMap=T?T_LIT:null;m.material.emissive.setHex(T?0xffd9a0:DAY?0xffe1b0:0x10141d);m.userData.e0=DAY?0:T?.55:1;m.material.needsUpdate=true});bmDim();
+    BME((m,kd)=>{const T=kd!=='low';m.material.vertexColors=DAY;m.material.map=DAY?(kd==='tall'||kd==='tallU'?T_GLS:kd==='tallS'?T_STN:T_DAY):null;m.material.emissiveMap=T?T_LIT:null;m.material.emissive.setHex(T?0xffd9a0:DAY?0xffe1b0:0x10141d);m.userData.e0=DAY?0:kd==='tallU'?0:T?.55:1;m.material.needsUpdate=true});bmDim();
     HCM.forEach(m=>{HCNK(m,DAY?0:1);m.emissiveMap=m.userData.lit||T_LIT;m.emissive.setHex(0xffd9a0);m.emissiveIntensity=DAY?0:.5;m.reflectivity=DAY?.12:.04;m.needsUpdate=true});if(HCDEC)HCDEC.visible=!SAT;
     if(BURJ)BURJ.traverse(o=>{if(o.material){o.material.emissiveMap=T_LIT;o.material.emissive.setHex(0xfff0d0);o.material.emissiveIntensity=DAY?0:.5;o.material.needsUpdate=true}});
     shellMat.color.setHex(DAY?0x9fc0e6:0x8fb3e6);SATG.visible=SAT&&CTX.visible;SATG.children.forEach(m=>m.material.color.setHex(DAY?0xffffff:0x4d5870));
@@ -1484,7 +1515,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     $('t3sun1').textContent=`🌅 Sunrise ${fmtH(riseSet[0])} (${dirOf(r.az)})`;$('t3sun2').textContent=`🌇 Sunset ${fmtH(riseSet[1])} (${dirOf(s.az)})`})();
   PATH.visible=false;
   // lights come on in the windows and along the streets as night falls (k: 0 day, 1 night)
-  function dusk(k){if(BAR)BAR.userData.mats.forEach(m=>m.emissiveIntensity=k*.9);BME((m,kd)=>{m.userData.e0=k*(kd==='low'?.07:.75)});bmDim();HCM.forEach(m=>{m.emissiveIntensity=k*.7;HCNK(m,k)});if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;facade.material.reflectivity=.19-.1*k;WAVEM.reflectivity=.3-.15*k;VAULTM.reflectivity=.32-.16*k;GDW.forEach(w=>w.m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k));MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1*(m.userData.ek||1)});STARS.material.opacity=k;STARS.visible=k>.02}
+  function dusk(k){if(BAR)BAR.userData.mats.forEach(m=>m.emissiveIntensity=k*.9);BME((m,kd)=>{m.userData.e0=k*(kd==='low'?.07:kd==='tallU'?0:.75)});bmDim();HCM.forEach(m=>{m.emissiveIntensity=k*.7;HCNK(m,k)});if(BURJ)BURJ.traverse(o=>{if(o.material)o.material.emissiveIntensity=k*.55});facade.material.emissiveIntensity=k*.85;facade.material.reflectivity=.19-.1*k;WAVEM.reflectivity=.3-.15*k;VAULTM.reflectivity=.32-.16*k;GDW.forEach(w=>w.m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k));MAPG.children.forEach(m=>{m.material.color.setRGB(1-.74*k,1-.7*k,1-.58*k);m.material.emissiveIntensity=k*.1*(m.userData.ek||1)});STARS.material.opacity=k;STARS.visible=k>.02}
   // how far along the sunset direction the sea begins
   function seaStart(az){if(SEAP){const sx=Math.sin(az),sz=-Math.cos(az),inside=(x,z)=>{let c=false;for(let i=0,j=SEAP.length-2;i<SEAP.length-1;j=i,i+=2){const xi=SEAP[i],zi=SEAP[i+1],xj=SEAP[j],zj=SEAP[j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};for(let d=1500;d<=14000;d+=250)if(inside(sx*d,sz*d))return d+300}return 9000}
   // a smooth camera move (used for the sunset view)
@@ -1638,63 +1669,77 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   const GDLAMP=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,222,170,.62)');q.addColorStop(.32,'rgba(255,206,146,.3)');q.addColorStop(.68,'rgba(255,196,130,.09)');q.addColorStop(1,'rgba(255,196,130,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();   // the light one street lamp throws on the ground
   const gdInit=(d,WAT,REG)=>{GDR=REG;const dec=(a,i0)=>{const p=[];let x=0,z=0;for(let i=i0;i<a.length-1;i+=2){x=i===i0?a[i]:x+a[i];z=i===i0?a[i+1]:z+a[i+1];p.push(x/10,z/10)}return p},bb=p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<z0)z0=p[i+1];if(p[i+1]>z1)z1=p[i+1]}return[x0,z0,x1,z1]};
     const DEFL={m:4,t:3,p:3,s:2,e:2,r:2,u:2,M:1,T:1,P:1,S:1,E:1,v:1,k:2},RANK={f:0,a:0,c:0,d:0,v:1,r:2,u:2,k:2,e:3,E:3,s:4,S:4,p:5,P:5,t:6,T:6,m:7,M:7};
-    const R=d.R.map(a=>{const c=a[0],f=a[4]||'',p=dec(a,5),n=a[1]||DEFL[c]||1,w=c==='v'?(f.includes('a')?5.6:f.includes('d')?3.2:4.6):c==='f'||c==='a'?2.2:c==='c'?2.6:c==='d'?6:n*3.5+(c==='m'||c==='t'?2.4:1);return{c,n,o:a[2],y:a[3],f,p,w,k:RANK[c]||0,b:bb(p)}});
-    const L=d.L.map(a=>{const p=dec(a,1);return{k:a[0],p,b:bb(p)}}).concat((d.W||[]).map(w=>{const rs=w.map(r=>dec(r,0));return{k:'w',p:rs[0],rs,b:bb(rs[0])}}));
+    const mkR=a=>{const c=a[0],f=a[4]||'',p=dec(a,5),n=a[1]||DEFL[c]||1,w=c==='v'?(f.includes('a')?5.6:f.includes('d')?3.2:4.6):c==='f'||c==='a'?2.2:c==='c'?2.6:c==='d'?6:n*3.5+(c==='m'||c==='t'?2.4:1);return{c,n,o:a[2],y:a[3],f,p,w,k:RANK[c]||0,b:bb(p)}},mkL=a=>{const p=dec(a,1);return{k:a[0],p,b:bb(p)}},mkW=(w,k)=>{const rs=w.map(r=>dec(r,0));return{k:k||'w',p:rs[0],rs,b:bb(rs[0])}};
+    const R=d.R.map(mkR);
+    const L=d.L.map(mkL).concat((d.W||[]).map(w=>mkW(w)));
     const G={},put=(o,i,t)=>{for(let gx=Math.floor(o.b[0]/250);gx<=Math.floor(o.b[2]/250);gx++)for(let gz=Math.floor(o.b[1]/250);gz<=Math.floor(o.b[3]/250);gz++){const k=gx+','+gz;(G[k]=G[k]||[[],[],[]])[t].push(i)}};
     R.forEach((o,i)=>put(o,i,0));L.forEach((o,i)=>put(o,i,1));d.X.forEach((x,i)=>put({b:[x[0],x[1],x[0],x[1]]},i,2));
     // the district itself: south-east of Sheikh Zayed Road, between its two ends
     const cl=[[GDR.t0,GDR.l0],[GDR.t1,GDR.l0],[GDR.t1,GDR.l1],[GDR.t0,GDR.l1]].map(([t,l])=>[-14+t*.6428-l*.7661,-176-t*.7661-l*.6428]);
-    GD={R,L,X:d.X,G,cl};const an=ren.capabilities.getMaxAnisotropy();
+    GD={R,L,X:d.X,G,cl,ext:[GDR.x0-900,GDR.z0-900,GDR.x1+900,GDR.z1+900]};const an=ren.capabilities.getMaxAnisotropy();
+    // the rest of the map, out to six kilometres: its streets, greens, sands, waters, the land and the sea themselves, from a second file
+    GD.add=d2=>{const r0=GD.R.length,l0=GD.L.length,x0=GD.X.length;(d2.R||[]).forEach(a=>GD.R.push(mkR(a)));(d2.L||[]).forEach(a=>GD.L.push(mkL(a)));(d2.W||[]).forEach(w=>GD.L.push(mkW(w)));(d2.Y||[]).forEach(w=>GD.L.push(mkW(w,'y')));(d2.E||[]).forEach(w=>GD.L.push(mkW(w,'e')));(d2.X||[]).forEach(x=>GD.X.push(x));
+      for(let i=r0;i<GD.R.length;i++)put(GD.R[i],i,0);for(let i=l0;i<GD.L.length;i++)put(GD.L[i],i,1);for(let i=x0;i<GD.X.length;i++){const x=GD.X[i];put({b:[x[0],x[1],x[0],x[1]]},i,2)}
+      if(d2.B)GD.ext=[Math.min(GD.ext[0],d2.B[0]),Math.min(GD.ext[1],d2.B[1]),Math.max(GD.ext[2],d2.B[2]),Math.max(GD.ext[3],d2.B[3])];GD.full=1;GDW.forEach(W=>{W.job=null;W.lok=false;W.cx=1e9})};
     try{const wm=(FLAT.water||[])[0];if(wm&&d.W&&d.W.length){const pos=[],idx=[];let base=0;d.W.forEach(w=>{const rs=w.map(r=>{const p=dec(r,0),v=[];for(let i=0;i<p.length;i+=2)v.push(new THREE.Vector2(p[i],p[i+1]));if(v.length>1&&v[0].equals(v[v.length-1]))v.pop();return v}).filter(v=>v.length>2);if(!rs.length)return;
         const tri=THREE.ShapeUtils.triangulateShape(rs[0],rs.slice(1)),all=[].concat(...rs);all.forEach(v=>pos.push(v.x,.55,v.y));tri.forEach(t=>idx.push(base+t[0],base+t[1],base+t[2]));base+=all.length});
       if(idx.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();wm.geometry.dispose();wm.geometry=g}}}catch(e){console.warn('water banks:',e&&e.message)}
-    [[720,MOB?1024:2048,.86,1500,60,130],[3000,MOB?1024:2048,.84,7000,250,560]].forEach(([size,px,y,far,snap,thr],i)=>{const c=document.createElement('canvas');c.width=c.height=px;const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=an;const lc=document.createElement('canvas');lc.width=lc.height=px>>1;const ltx=new THREE.CanvasTexture(lc);ltx.encoding=THREE.sRGBEncoding;
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshLambertMaterial({map:tx,emissiveMap:ltx,emissive:0xffffff,emissiveIntensity:0,transparent:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthTest:false,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;m.renderOrder=i?-15:-14;m.visible=false;GDG.add(m);GDW.push({c,g:c.getContext('2d'),tx,lg:lc.getContext('2d'),ltx,m,size,px,y,far,snap,thr,cx:1e9,cz:1e9,t:0})});GDW.reverse()};
-  const gdPaint=W=>{const g=W.g,px=W.px,s=px/W.size,x0=W.cx-W.size/2,z0=W.cz-W.size/2,x1=x0+W.size,z1=z0+W.size,fine=s>=1.1,ids=[new Set(),new Set(),new Set()];
+    [[720,MOB?1024:2048,.86,1500,60,130],[3000,MOB?1024:4096,.84,7000,250,560]].concat(MOB?[]:[[200,2048,.88,430,16,36]]).forEach(([size,px,y,far,snap,thr],i)=>{const c=document.createElement('canvas');c.width=c.height=px;const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=an;const lc=document.createElement('canvas');lc.width=lc.height=px>>1;const ltx=new THREE.CanvasTexture(lc);ltx.encoding=THREE.sRGBEncoding;
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshLambertMaterial({map:tx,emissiveMap:ltx,emissive:0xffffff,emissiveIntensity:0,transparent:false,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthTest:false,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;m.renderOrder=i===1?-15:i?-13:-14;m.visible=false;GDG.add(m);GDW.push({c,g:c.getContext('2d'),tx,lg:lc.getContext('2d'),ltx,m,size,px,y,far,snap,thr,cx:1e9,cz:1e9,t:0})});GDW.sort((a,b)=>b.size-a.size)};
+  // one repaint of a sheet, as a job that can stop between its strokes: the frame loop gives it a few milliseconds at a time, so the picture never halts.
+  // The day picture always; the picture of the lit streets only after dark.
+  function* gdJob(W,cx,cz,night){const g=W.g,px=W.px,s=px/W.size,x0=cx-W.size/2,z0=cz-W.size/2,x1=x0+W.size,z1=z0+W.size,fine=s>=1.1,ids=[new Set(),new Set(),new Set()];let n=0;
     for(let gx=Math.floor(x0/250);gx<=Math.floor(x1/250);gx++)for(let gz=Math.floor(z0/250);gz<=Math.floor(z1/250);gz++){const q=GD.G[gx+','+gz];if(q)q.forEach((a,t)=>a.forEach(i=>ids[t].add(i)))}
     const hit=b=>b[2]>=x0-20&&b[0]<=x1+20&&b[3]>=z0-20&&b[1]<=z1+20,path=p=>{g.beginPath();for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1])};
-    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);g.setTransform(s,0,0,s,-x0*s,-z0*s);g.lineJoin='round';g.lineCap='round';
-    // paved ground of the district
-    g.save();g.beginPath();g.rect(Math.max(x0,GDR.x0),Math.max(z0,GDR.z0),Math.min(x1,GDR.x1)-Math.max(x0,GDR.x0),Math.min(z1,GDR.z1)-Math.max(z0,GDR.z0));g.clip();path(GD.cl.flat());g.closePath();g.fillStyle='#d1cbbf';g.fill();g.restore();
-    // plots, sites, greens, courts, pools, squares, water
-    const LC={b:'#d5cdb9',c:'#cfc4a8',g:'#8aa873',p:'#585c63',s:'#6f9f69',o:'#57b3d4',q:'#d9d4c8',w:'#2c6f8e'},LO={b:0,c:1,q:2,g:3,p:4,s:5,o:6,w:7},LL=[...ids[1]].map(i=>GD.L[i]).filter(o=>hit(o.b)).sort((a,b)=>LO[a.k]-LO[b.k]);
-    LL.forEach(o=>{if(o.rs){g.beginPath();o.rs.forEach(p=>{for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1]);g.closePath()});g.fillStyle=LC.w;g.fill('evenodd');g.lineWidth=Math.max(1.4/s,.8);g.strokeStyle='#9a968c';g.stroke();return}path(o.p);g.closePath();g.fillStyle=LC[o.k];g.fill();if(o.k==='c'||o.k==='b'){g.lineWidth=Math.max(1.2/s,.5);g.strokeStyle=o.k==='c'?'#b0935a':'#b9b09a';g.stroke()}else if(o.k==='g'||o.k==='s'){g.lineWidth=Math.max(1/s,.4);g.strokeStyle='#789566';g.stroke()}});
-    const RR=[...ids[0]].map(i=>GD.R[i]).filter(o=>o.y>=0&&hit(o.b)).sort((a,b)=>a.y-b.y||a.k-b.k),st=(o,w,c)=>{path(o.p);g.lineWidth=w;g.strokeStyle=c;g.stroke()};
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);g.setTransform(s,0,0,s,-x0*s,-z0*s);g.lineJoin='round';g.lineCap='round';g.setLineDash([]);g.globalCompositeOperation='source-over';
+    // the land and the sea themselves (where the second file has them), the district's own paving over that, then plots, sites, greens, sands, courts, pools, squares, water
+    const LC={y:'#d3cdc1',e:'#2c6f8e',h:'#e6dab8',b:'#d5cdb9',c:'#cfc4a8',g:'#8aa873',p:'#585c63',s:'#6f9f69',o:'#57b3d4',q:'#d9d4c8',w:'#2c6f8e'},LO={y:-3,e:-2,h:-1,b:0,c:1,q:2,g:3,p:4,s:5,o:6,w:7},LL=[...ids[1]].map(i=>GD.L[i]).filter(o=>hit(o.b)).sort((a,b)=>LO[a.k]-LO[b.k]);
+    let paved=0;const pave=()=>{if(paved)return;paved=1;g.save();g.beginPath();g.rect(Math.max(x0,GDR.x0),Math.max(z0,GDR.z0),Math.min(x1,GDR.x1)-Math.max(x0,GDR.x0),Math.min(z1,GDR.z1)-Math.max(z0,GDR.z0));g.clip();path(GD.cl.flat());g.closePath();g.fillStyle='#d1cbbf';g.fill();g.restore()};
+    for(const o of LL){if((++n&15)===0)yield;if(LO[o.k]>=0)pave();if(o.rs){g.beginPath();o.rs.forEach(p=>{for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[i],p[i+1]);g.closePath()});g.fillStyle=LC[o.k];g.fill('evenodd');if(o.k==='w'){g.lineWidth=Math.max(1.4/s,.8);g.strokeStyle='#9a968c';g.stroke()}else if(o.k==='e'){g.lineWidth=Math.max(1.1/s,.6);g.strokeStyle='#cdbf9c';g.stroke()}continue}
+      path(o.p);g.closePath();g.fillStyle=LC[o.k];g.fill();if(o.k==='c'||o.k==='b'){g.lineWidth=Math.max(1.2/s,.5);g.strokeStyle=o.k==='c'?'#b0935a':'#b9b09a';g.stroke()}else if(o.k==='g'||o.k==='s'){g.lineWidth=Math.max(1/s,.4);g.strokeStyle='#789566';g.stroke()}}
+    pave();const RR=[...ids[0]].map(i=>GD.R[i]).filter(o=>o.y>=0&&hit(o.b)).sort((a,b)=>a.y-b.y||a.k-b.k),st=(o,w,c)=>{path(o.p);g.lineWidth=w;g.strokeStyle=c;g.stroke()};yield;
     // paths and promenades
-    RR.forEach(o=>{if(o.k===0)st(o,o.w,o.c==='c'?'#7fa9a3':o.c==='d'?'#d9d4c8':'#dedacf')});
+    for(const o of RR){if(o.k===0){st(o,o.w,o.c==='c'?'#7fa9a3':o.c==='d'?'#d9d4c8':'#dedacf');if((++n&63)===0)yield}}
     // offset a line sideways (for lane lines)
     const off=(p,d)=>{const q=[],n=p.length/2;for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);let dx=p[2*b]-p[2*a],dz=p[2*b+1]-p[2*a+1];const l=Math.hypot(dx,dz)||1;q.push(p[2*i]-dz/l*d,p[2*i+1]+dx/l*d)}return q};
-    for(const lay of[0,1]){const A=RR.filter(o=>o.y===lay&&o.k>0);if(!A.length)continue;
-      if(lay)A.forEach(o=>{g.save();g.translate(2.5,3.5);st(o,o.w+2,'rgba(20,24,32,.28)');g.restore();st(o,o.w+2.2,'#8d8a82')});          // a bridge: its shadow and its parapets
-      else{A.forEach(o=>{if(o.k>=2&&o.k<6)st(o,o.w+6.4,'#bfbbb1')});A.forEach(o=>{if(o.k>=2)st(o,o.w+.9,'#8f8b82')})}                              // pavements both sides, then the kerb
-      A.forEach(o=>st(o,o.w,o.k>=4?'#4b4f56':o.k>=2?'#53575e':'#5d6168'));
-      if(fine){g.lineCap='butt';A.forEach(o=>{if(o.k<2||o.f.includes('o'))return;const n=o.n,lw=(o.w-(o.k>=6?2.4:1))/n,dash=[3,6];
-          if(!o.o&&n>=2){path(o.p);g.setLineDash([]);g.lineWidth=.22;g.strokeStyle='#e2bd45';g.stroke()}
-          g.strokeStyle='rgba(255,255,255,.86)';g.lineWidth=.16;for(let i=1;i<n;i++){const d=(i-n/2)*lw;if(!o.o&&Math.abs(d)<.2)continue;path(off(o.p,d));g.setLineDash(dash);g.stroke()}
-          if(o.k>=4){g.setLineDash([]);g.lineWidth=.18;for(const e of[-1,1]){path(off(o.p,e*(o.w/2-.45)));g.stroke()}}});g.setLineDash([]);g.lineCap='round'}}
+    const AA=[0,1].map(lay=>RR.filter(o=>o.y===lay&&o.k>0));
+    for(const lay of[0,1]){const A=AA[lay];if(!A.length)continue;
+      if(lay)for(const o of A){g.save();g.translate(2.5,3.5);st(o,o.w+2,'rgba(20,24,32,.28)');g.restore();st(o,o.w+2.2,'#8d8a82');if((++n&31)===0)yield}          // a bridge: its shadow and its parapets
+      else{for(const o of A){if(o.k>=2&&o.k<6){st(o,o.w+6.4,'#bfbbb1');if((++n&63)===0)yield}}for(const o of A){if(o.k>=2){st(o,o.w+.9,'#8f8b82');if((++n&63)===0)yield}}}                              // pavements both sides, then the kerb
+      for(const o of A){st(o,o.w,o.k>=4?'#4b4f56':o.k>=2?'#53575e':'#5d6168');if((++n&63)===0)yield}
+      if(fine){g.lineCap='butt';for(const o of A){if(o.k<2||o.f.includes('o'))continue;const nl=o.n,lw=(o.w-(o.k>=6?2.4:1))/nl,dash=[3,6];
+          if(!o.o&&nl>=2){path(o.p);g.setLineDash([]);g.lineWidth=.22;g.strokeStyle='#e2bd45';g.stroke()}
+          g.strokeStyle='rgba(255,255,255,.86)';g.lineWidth=.16;for(let i=1;i<nl;i++){const d=(i-nl/2)*lw;if(!o.o&&Math.abs(d)<.2)continue;path(off(o.p,d));g.setLineDash(dash);g.stroke()}
+          if(o.k>=4){g.setLineDash([]);g.lineWidth=.18;for(const e of[-1,1]){path(off(o.p,e*(o.w/2-.45)));g.stroke()}}if((++n&15)===0){g.setLineDash([]);yield}}g.setLineDash([]);g.lineCap='round'}}
     // zebra crossings
     if(fine){g.fillStyle='rgba(255,255,255,.9)';[...ids[2]].forEach(i=>{const x=GD.X[i];if(x[0]<x0||x[0]>x1||x[1]<z0||x[1]>z1)return;g.save();g.translate(x[0],x[1]);g.rotate(x[2]*Math.PI/180);const w=x[3];for(let v=-w/2+.4;v<w/2-.3;v+=1.1)g.fillRect(-1.6,v,3.2,.55);g.restore()})}
     // the tower's own streets are built by hand: leave them clear
     g.globalCompositeOperation='destination-out';const gr=g.createRadialGradient(0,0,338,0,0,372);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,374,0,7);g.fill();g.globalCompositeOperation='source-over';
+    if(!night)return;yield;
     // after dark every street is lit the way streets are: the carriageway evenly lit to a warm grey, the pavements catching some of it, the markings clear, and lamp heads in tidy rows - facing each other across the wide roads, alternating on the narrow ones - each with its pool of light
-    {const L=W.lg,h=px>>1,s2=s/2;L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.fillStyle='#030407';L.fillRect(0,0,h,h);L.setTransform(s2,0,0,s2,-x0*s2,-z0*s2);L.lineJoin='round';L.lineCap='round';
+    {const L=W.lg,h=px>>1,s2=s/2;L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.setLineDash([]);L.fillStyle='#030407';L.fillRect(0,0,h,h);L.setTransform(s2,0,0,s2,-x0*s2,-z0*s2);L.lineJoin='round';L.lineCap='round';
       const pL=p=>{L.beginPath();for(let i=0;i<p.length;i+=2)i?L.lineTo(p[i],p[i+1]):L.moveTo(p[i],p[i+1])},sL=(o,w,c)=>{pL(o.p);L.lineWidth=w;L.strokeStyle=c;L.stroke()};
-      for(const lay of[0,1]){const A=RR.filter(o=>o.y===lay&&o.k>0);if(!A.length)continue;
-        A.forEach(o=>{if(o.k>=2&&o.k<6)sL(o,o.w+6.4,'#24211c')});A.forEach(o=>sL(o,o.w,o.k>=4?'#4d483f':o.k>=2?'#474239':'#3a362f'));
-        if(fine){L.lineCap='butt';A.forEach(o=>{if(o.k<2||o.f.includes('o'))return;const n=o.n,lw=(o.w-(o.k>=6?2.4:1))/n;
-            if(!o.o&&n>=2){pL(o.p);L.setLineDash([]);L.lineWidth=.3;L.strokeStyle='#a48d45';L.stroke()}
-            L.strokeStyle='#c4c0b1';L.lineWidth=.26;for(let i=1;i<n;i++){const d=(i-n/2)*lw;if(!o.o&&Math.abs(d)<.2)continue;pL(off(o.p,d));L.setLineDash([3,6]);L.stroke()}
-            if(o.k>=4){L.setLineDash([]);for(const e of[-1,1]){pL(off(o.p,e*(o.w/2-.45)));L.stroke()}}});L.setLineDash([]);L.lineCap='round'}}
+      for(const lay of[0,1]){const A=AA[lay];if(!A.length)continue;
+        for(const o of A){if(o.k>=2&&o.k<6){sL(o,o.w+6.4,'#24211c');if((++n&63)===0)yield}}for(const o of A){sL(o,o.w,o.k>=4?'#4d483f':o.k>=2?'#474239':'#3a362f');if((++n&63)===0)yield}
+        if(fine){L.lineCap='butt';for(const o of A){if(o.k<2||o.f.includes('o'))continue;const nl=o.n,lw=(o.w-(o.k>=6?2.4:1))/nl;
+            if(!o.o&&nl>=2){pL(o.p);L.setLineDash([]);L.lineWidth=.3;L.strokeStyle='#a48d45';L.stroke()}
+            L.strokeStyle='#c4c0b1';L.lineWidth=.26;for(let i=1;i<nl;i++){const d=(i-nl/2)*lw;if(!o.o&&Math.abs(d)<.2)continue;pL(off(o.p,d));L.setLineDash([3,6]);L.stroke()}
+            if(o.k>=4){L.setLineDash([]);for(const e of[-1,1]){pL(off(o.p,e*(o.w/2-.45)));L.stroke()}}if((++n&15)===0){L.setLineDash([]);yield}}L.setLineDash([]);L.lineCap='round'}}
       if(fine){L.fillStyle='#c4c0b1';[...ids[2]].forEach(i=>{const x=GD.X[i];if(x[0]<x0||x[0]>x1||x[1]<z0||x[1]>z1)return;L.save();L.translate(x[0],x[1]);L.rotate(x[2]*Math.PI/180);const w=x[3];for(let v=-w/2+.4;v<w/2-.3;v+=1.1)L.fillRect(-1.6,v,3.2,.55);L.restore()})}
-      L.globalCompositeOperation='lighter';const hd=Math.max(1,1.15/s2);L.fillStyle='#ffe6ba';
-      RR.forEach(o=>{if(o.k<1||o.f.includes('o'))return;const p=o.p,both=o.w>=10.5,gap=o.k>=4?36:o.k>=2?38:44,r=o.k>=4?11.5:o.k>=2?9.5:7.5,of=o.w/2+1.3;let acc=gap/2,side=1;
+      L.globalCompositeOperation='lighter';const hd=Math.max(1,1.15/s2);
+      for(const o of RR){if(o.k<1||o.f.includes('o'))continue;const p=o.p,both=o.w>=10.5,gap=o.k>=4?36:o.k>=2?38:44,r=o.k>=4?11.5:o.k>=2?9.5:7.5,of=o.w/2+1.3;let acc=gap/2,side=1;L.fillStyle='#ffe6ba';
         for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3],d=Math.hypot(bx-ax,bz-az);if(d<.01)continue;const ux=(bx-ax)/d,uz=(bz-az)/d;
-          while(acc<d){for(const sd of both?[1,-1]:[side]){const x=ax+ux*acc-uz*of*sd,z=az+uz*acc+ux*of*sd;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r){L.drawImage(GDLAMP,x-r,z-r,2*r,2*r);L.fillRect(x-hd/2,z-hd/2,hd,hd)}}if(!both)side=-side;acc+=gap}acc-=d}});
-      L.globalCompositeOperation='source-over';W.ltx.needsUpdate=true}
-    W.tx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz)};
-  let GDMN=-1;function gdStep(now){if(!GD)return;if(MAPG.children.length!==GDMN){GDMN=MAPG.children.length;MAPG.children.forEach(m=>{m.renderOrder=-20})}const on=!SAT&&CTX.visible;if(GDG.visible!==on)GDG.visible=on;if(!on)return;const mm=MAPG.children[0];if(mm)for(const W of GDW){W.m.material.color.copy(mm.material.color);W.m.material.emissiveIntensity=mm.material.emissiveIntensity/(mm.userData.ek||1)*6}const fx=ctl.target.x,fz=ctl.target.z,d=cam.position.distanceTo(ctl.target);
-    for(const W of GDW){const act=d<W.far&&fx>GDR.x0-900&&fx<GDR.x1+900&&fz>GDR.z0-900&&fz<GDR.z1+900;if(!act){W.m.visible=false;continue}
-      const sx=Math.round(fx/W.snap)*W.snap,sz=Math.round(fz/W.snap)*W.snap;if((Math.abs(sx-W.cx)>W.thr||Math.abs(sz-W.cz)>W.thr)&&(W.cx>1e8||now-W.t>(TOUR?1500:220))){W.cx=sx;W.cz=sz;W.t=now;gdPaint(W)}W.m.visible=W.cx<1e8}}
+          while(acc<d){for(const sd of both?[1,-1]:[side]){const x=ax+ux*acc-uz*of*sd,z=az+uz*acc+ux*of*sd;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r){L.drawImage(GDLAMP,x-r,z-r,2*r,2*r);L.fillRect(x-hd/2,z-hd/2,hd,hd)}}if(!both)side=-side;acc+=gap}acc-=d}
+        if((++n&31)===0)yield}
+      L.globalCompositeOperation='source-over'}}
+  // the same repaint in one go (for tools and tests)
+  const gdPaint=W=>{const j=gdJob(W,W.cx,W.cz,true);while(!j.next().done);W.lok=true;W.tx.needsUpdate=true;W.ltx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz)};
+  let GDMN=-1;function gdStep(now){if(!GD)return;if(MAPG.children.length!==GDMN){GDMN=MAPG.children.length;MAPG.children.forEach(m=>{m.renderOrder=-20})}const on=!SAT&&CTX.visible;if(GDG.visible!==on)GDG.visible=on;if(!on)return;const mm=MAPG.children[0];if(mm)for(const W of GDW){W.m.material.color.copy(mm.material.color);W.m.material.emissiveIntensity=mm.material.emissiveIntensity/(mm.userData.ek||1)*6}const fx=ctl.target.x,fz=ctl.target.z,d=cam.position.distanceTo(ctl.target),night=!!(mm&&mm.material.emissiveIntensity>0);
+    for(const W of GDW){const E=GD.ext,act=d<W.far&&fx>E[0]&&fx<E[2]&&fz>E[1]&&fz<E[3];W.act=act;if(!act){W.m.visible=false;continue}
+      const sx=Math.round(fx/W.snap)*W.snap,sz=Math.round(fz/W.snap)*W.snap;if(!W.job&&(Math.abs(sx-W.cx)>W.thr||Math.abs(sz-W.cz)>W.thr||(night&&!W.lok))&&(W.cx>1e8||now-W.t>(TOUR?700:220))){W.job=gdJob(W,sx,sz,night);W.jc=[sx,sz,night];W.t=now}W.m.visible=W.cx<1e8}
+    // the repaints in hand, the closest sheet first: about four milliseconds a frame for all of them together
+    const t0=performance.now();for(let i=GDW.length-1;i>=0;i--){const W=GDW[i];if(!W.job)continue;let r;do{r=W.job.next()}while(!r.done&&performance.now()-t0<4);
+      if(r.done){W.job=null;W.cx=W.jc[0];W.cz=W.jc[1];W.lok=W.jc[2];W.tx.needsUpdate=true;if(W.jc[2])W.ltx.needsUpdate=true;W.m.position.set(W.cx,W.y,W.cz);W.m.visible=!!W.act}if(performance.now()-t0>=4)break}}
   // ---- Al Habtoor City as one place: its name on the map (or in the search) shows the city alone - the rest of the district dims and a card lists what stands in it ----
   const HCLIST=[['Homes',['Al Habtoor Tower','Noora Tower','Amna Tower','Meera Tower']],['Hotels',['Al Habtoor Palace','V Hotel Dubai','Hilton Dubai Al Habtoor City']],['Caf\u00e9s and restaurants on the Boulevard',['Fuze Caffe','Made Caf\u00e9 & Eatery','Motto by Made','Il Pastaio Dubai','Sirali']],['In the hotels',['World Cut Steakhouse','BQ French Kitchen & Bar','Le Patio','The Market']],['Show',['La Perle']]];
   const hcCard=()=>{const un=n=>{const t=TWR.find(q=>q.n===n),v=t&&t.un?t.un:n==='Al Habtoor Tower'?1739:0;return v?' <small>'+v.toLocaleString('en-US')+' units</small>':''};
@@ -2160,7 +2205,9 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       f.m.instanceMatrix.needsUpdate=true;if(f.wake)f.wake.instanceMatrix.needsUpdate=true;if(f.head)f.head.instanceMatrix.needsUpdate=true})}
   // ---- labels never sit on top of each other: the more important one stays, the other fades out ----
   const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true},LB=[];let LBT=0,LFADE=1;$('t3ln').addEventListener('input',e=>{LFADE=+e.target.value/100});
+  const OBS=[],OBI=['t3i','t3p','t3v','t3x','t3f','t3ar','t3nm','t3lg','t3s','t3hc'];let OBT=0;   // the boxes and buttons that lie over the picture: a name that would sit under one of them is not shown
   function labelsStep(LK){const el=ren.domElement,W=el.clientWidth||1,H=el.clientHeight||1,tf=Math.tan(cam.fov*Math.PI/360),now=performance.now(),dt=Math.min(.1,(now-LBT)/1000);LBT=now;LB.length=0;
+    if(now-OBT>240){OBT=now;OBS.length=0;const cr=el.getBoundingClientRect();for(const id of OBI){const e=$(id);if(!e||e.hidden||!e.offsetWidth)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.06)continue;const r=e.getBoundingClientRect();OBS.push([r.left-cr.left-4,r.top-cr.top-4,r.right-cr.left+4,r.bottom-cr.top+4])}}
     if(SELG)SELG.visible=!TOUR&&!VIEWU&&!WALK;
     LBL.forEach(sp=>{const u=sp.userData;if(u.tw!==undefined){const t=TWR[u.tw];let v=LMODE==='all'&&!VIEWU&&!SUN&&!TOUR&&!WALK&&LFADE>.79&&(!AREA||t.ar===AREA||SELT===u.tw);if(v){const d=cam.position.distanceTo(sp.position);v=SELT===u.tw||(t.fl&2?d<2600:t.hr*H/(2*d*tf)>(MOB?42:33))}sp.visible=v;if(!v){u.dk=0;u.dt=0;return}if(u.lazy){u.lazy=0;twTex(sp,t)}}
       if(u.vw||u.shop)sp.visible=!VIEWU&&!TOUR&&LMODE!=='none'&&(u.shop?true:!SUN&&!WALK&&LMODE!=='hc');if(u.near!==undefined&&sp.visible)sp.visible=(cam.position.distanceTo(sp.getWorldPosition(tmp))<170)===!!u.near;if(u.st)sp.visible=LMODE==='all'&&!VIEWU&&!SUN&&cam.position.distanceTo(sp.position)<3400;if(u.poi)sp.visible=(LMODE==='all'&&!VIEWU&&!SUN&&!TOUR&&cam.position.distanceTo(sp.position)<520)||(LMODE==='hc'&&!!u.hc);if(u.ln)u.ln.visible=sp.visible;if(!sp.visible)return;const d=cam.position.distanceTo(sp.getWorldPosition(tmp)),wh=Math.max(2.5,d*.035)*u.lbl[1]*LK,s=wh/(sp.parent?sp.parent.scale.x:1);sp.scale.set(s*u.lbl[0],s,1);
@@ -2168,7 +2215,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       u.lf=LFADE>=1?1:Math.max(0,Math.min(1,(LFADE-(12-Math.min(12,u.pri))/9*.8)/.18));if(u.lf<=0){u.dt=0;return}if(!shown(sp)){u.dt=1;return}if(WALK&&!u.shop&&d>(u.st?520:760)){u.dt=0;return}tmp.project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.3||Math.abs(tmp.y)>1.3){u.dt=1;return}
       const h=wh*H/(2*d*tf),w=h*u.lbl[0],px=(tmp.x*.5+.5)*W,py=(.5-tmp.y*.5)*H;u.bx=[px-w*sp.center.x,py-h*(1-sp.center.y),px+w*(1-sp.center.x),py+h*sp.center.y];u.sd=d;LB.push(sp)});
     LB.sort((a,b)=>(b.userData.pri+(b.userData.dt?.5:0))-(a.userData.pri+(a.userData.dt?.5:0))||a.userData.sd-b.userData.sd);
-    let ntw=0;for(let i=0;i<LB.length;i++){const a=LB[i].userData.bx;let ok=1;for(let j=0;j<i&&ok;j++){const q=LB[j].userData;if(q.dt&&a[0]<q.bx[2]+5&&a[2]>q.bx[0]-5&&a[1]<q.bx[3]+3&&a[3]>q.bx[1]-3)ok=0}if(ok&&LB[i].userData.tw!==undefined&&++ntw>(MOB?18:38)&&SELT!==LB[i].userData.tw)ok=0;LB[i].userData.dt=ok}
+    let ntw=0;for(let i=0;i<LB.length;i++){const a=LB[i].userData.bx;let ok=1;if(LB[i].userData.pri<10)for(const o of OBS)if(a[0]<o[2]&&a[2]>o[0]&&a[1]<o[3]&&a[3]>o[1]){ok=0;break}for(let j=0;j<i&&ok;j++){const q=LB[j].userData;if(q.dt&&a[0]<q.bx[2]+5&&a[2]>q.bx[0]-5&&a[1]<q.bx[3]+3&&a[3]>q.bx[1]-3)ok=0}if(ok&&LB[i].userData.tw!==undefined&&++ntw>(MOB?18:38)&&SELT!==LB[i].userData.tw)ok=0;LB[i].userData.dt=ok}
     LBL.forEach(sp=>{const u=sp.userData;if(u.dk===undefined)u.dk=1;u.dk+=((u.dt===0?0:1)-u.dk)*Math.min(1,dt*9);const lf=u.lf===undefined?1:u.lf;sp.material.opacity=(u.ob===undefined?1:u.ob)*u.dk*lf;if(u.ln)u.ln.material.opacity=.55*u.dk*lf;if(u.tw!==undefined&&u.dt===0&&u.dk<.03)sp.visible=false})}
   const AMEN=new THREE.Group();AMEN.visible=false;tw.add(AMEN);
   [[8,'Level 8','270° outdoor pool · indoor pool'],[47,'Level 47','infinity pool · leisure deck'],[70,'Level 70','infinity pool · sky restaurant']].forEach(([f,t1,t2])=>{const o=ZP[ZONE(f===47?46:f===70?69:f)],y=f*FH+FH/2;
@@ -2312,7 +2359,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     const LK=Math.min(1,.45+cam.aspect*.55);{const dT=cam.position.distanceTo(ctl.target),nr=VIEWU?.3:WALK?.5:TOUR&&TOUR.nr?TOUR.nr:Math.max(4,Math.min(260,Math.min(cam.position.y*.3,dT*.04)));if(Math.abs(nr-cam.near)>cam.near*.15){cam.near=nr;cam.updateProjectionMatrix()}
       const cd=cam.position.length(),sh=DAY&&(SUN||!!TOUR||(dl.castShadow?cd<4600:cd<3800));if(dl.castShadow!==sh)dl.castShadow=sh;
       const nearHC=LMODE==='city'||LMODE==='hc'||(LMODE==='all'&&!SUN&&cam.position.distanceTo(tmp.set(240,150,-130))<2800);HCL.forEach(sp=>sp.visible=nearHC)}if(STREET&&!WALK){const q=TOUR&&TOUR.SEQ[TOUR.i],v=TOUR?!!(q&&q.street):cam.position.y<600&&Math.hypot(cam.position.x-120,cam.position.z+100)<1100;if(v!==STV){STV=v;STREET.visible=v;STW.forEach(m=>m.visible=false)}}/* the streets built by hand show in the tour's scenes at street level, and in the ordinary view whenever the camera is close enough to see them */gdStep(now);labelsStep(LK);ren.render(sc,cam);if(TOUR&&(TOUR.grab||TOUR.xg))tsnap()})();
-  T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},get TOUR(){return TOUR},stopTour,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
+  T3={resize,paint,viewFrom,cam,ctl,tw,sc,showTower,get towers(){return TWR},get TOUR(){return TOUR},stopTour,get GDW(){return GDW},get GD(){return GD},gdPaint,ren,startTour,walkOn,openPano,walkAt:v=>{if(WALK){WALK.s=Math.max(0,Math.min(1,v));WALK.h=undefined;WALK.e=undefined}}};return T3}
 
 const PAYEE={hab:{en:'Al Habtoor',ar:'الحبتور',bank:'',iban:''},fam:{en:'fäm Properties',ar:'فام العقارية',bank:'',iban:''}};
 const bankLn=(p,A)=>p.iban?(A?`${p.bank} · آيبان ${p.iban}`:`${p.bank} · IBAN ${p.iban}`):'';
