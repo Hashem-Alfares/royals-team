@@ -5,52 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Al Habtoor Tower · Leasing live</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#10192b">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#10192b;--mut:#5b6475;--line:#e4ddd0;--bg:#f6f2ea;--gold:#c29a5b}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.top{background:#10192b;color:#fff;padding:26px 22px}.top .k{color:#e3c48f;font-size:11px;font-weight:800;letter-spacing:.16em}.top h1{margin:4px 0;font-size:28px}.top p{margin:0;color:#c9d1df;font-size:13px}
-.wrap{max-width:1100px;margin:0 auto;padding:0 14px 40px}
-h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a07a3f;margin:24px 0 10px}
-.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.kp div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.kp b{display:block;font-size:28px}.kp span{color:var(--mut);font-size:12.5px}
+:root{--ink:#10192b;--mut:#5b6475;--line:#e4ddd0;--bg:#f6f2ea;--gold:#c29a5b;--g2:#e3c48f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(135deg,#0c1424,#16233d 60%,#1d2c4a);color:#fff;padding:calc(26px + env(safe-area-inset-top)) 22px 30px;border-bottom:3px solid var(--gold)}
+.top .in{max-width:1100px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top .fam{flex:none;border-radius:6px}.top .tt{flex:1;min-width:240px}
+.top .k{color:var(--g2);font-size:11px;font-weight:800;letter-spacing:.18em;display:flex;align-items:center;gap:8px}
+.top .k i{width:8px;height:8px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 0 #35d07f99;animation:pu 2s infinite}@keyframes pu{70%{box-shadow:0 0 0 9px #35d07f00}100%{box-shadow:0 0 0 0 #35d07f00}}
+.top h1{margin:6px 0 4px;font-size:clamp(26px,4.6vw,40px);letter-spacing:.01em;line-height:1.1}.top p{margin:0;color:#c9d1df;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px 44px}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a07a3f;margin:28px 2px 10px}
+.say{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px 16px;margin-top:18px;font-size:15.5px;line-height:1.5}.say b{font-weight:800}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.kp div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--c,#d8cfbe);border-radius:14px;padding:13px 14px}.kp b{display:block;font-size:30px;line-height:1.15}.kp span{color:var(--mut);font-size:12.5px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;overflow-x:auto}
+.roll{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px}.roll div b{display:block;font-size:26px;line-height:1.2}.roll div span{color:var(--mut);font-size:12.5px}.roll div small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.bar{display:flex;height:16px;border-radius:9px;overflow:hidden;background:#eee7da;margin:16px 0 8px}.bar i{display:block;height:100%}
 .grid{display:grid;gap:2px;font-size:10px}.grid .c{height:18px;border-radius:3px;display:grid;place-items:center;color:#fff;font-weight:700}.grid .fl{color:var(--mut);text-align:right;padding-right:4px;line-height:18px}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:9px 8px;border-bottom:1px solid #eee5d6;text-align:left}th{font-size:11.5px;color:var(--mut)}
-.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px inherit;cursor:pointer}.tabs button.on{background:#10192b;color:#fff;border-color:#10192b}
-.foot{color:var(--mut);font-size:12px;margin-top:24px;text-align:center}.msg{padding:80px 20px;text-align:center;color:var(--mut)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:10px;align-items:center}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:9px 8px;border-bottom:1px solid #eee5d6;text-align:left;white-space:nowrap}th{font-size:11.5px;color:var(--mut);font-weight:600}tr:last-child td{border-bottom:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px inherit;cursor:pointer;color:inherit}.tabs button.on{background:#10192b;color:#fff;border-color:#10192b}
+.foot{color:var(--mut);font-size:12px;margin-top:28px;text-align:center}.msg{padding:80px 20px;text-align:center;color:var(--mut)}
+@media print{.tabs{display:none}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<div class="top"><div class="k">LEASING · LIVE</div><h1>Al Habtoor Tower</h1><p id="up">Loading…</p></div>
+<div class="top"><div class="in"><svg class="fam" viewBox="19.4 16 154.4 154.3" width="60" height="60" role="img" aria-label="fäm Properties"><rect x="19.4" y="16" width="154.4" height="154.3" fill="#E8222E"/><g fill="#fff"><rect x="88.9" y="89.2" width="9.2" height="8.6"/><rect x="74.6" y="89.2" width="9.2" height="8.6"/><path d="M67.1,104.4h-7.8v-3.3c0-3.2,1.1-4.3,4-4.3c1.2,0,2.6,0.1,3.8,0.2v-7.8c-1.8-0.1-3.7-0.3-5.5-0.3 c-8.5,0-12.7,4.8-12.7,11.6v3.9h-6.3v7.3h6.3v30.7h10.5v-30.7h7.8V104.4z"/><path d="M92.5,127.7c0,2.4-0.3,8.8-8.5,8.8c-3.4,0-6.4-1-6.4-4.9c0-3.8,3-5,6.2-5.6c3.2-0.6,6.9-0.7,8.7-2.2V127.7z M136.7,103.3c-5.3,0-9.2,3-11.5,6.3c-2.1-4.6-6.3-6.3-11.1-6.3c-5,0-9.3,2.4-12,6.5h0c-2.4-5.4-9.7-6.5-15.9-6.5 c-8.5,0-17.3,3-17.9,12.7h10.5c0.4-4.1,2.9-5.7,6.9-5.7c3.7,0,6.8,0.7,6.8,5.1c0.4,8.5-25.2-0.7-25.3,16.6c0,7.8,5.7,11.4,13,11.4 c4.7,0,9.5-1.3,12.8-4.7v3.7h10v-22.1c0-7.4,5-8.8,7.1-8.8c6.6,0,6.3,5.1,6.3,9.5v21.3h10.5v-21.2c0-4.7,1.1-9.6,7-9.6 c6,0,6.4,4.2,6.4,9.3v21.6h10.4V117C150.6,107.1,144.8,103.3,136.7,103.3"/></g></svg><div class="tt"><div class="k"><i></i>LEASING · LIVE</div><h1>Al Habtoor Tower</h1><p id="up">Loading…</p></div></div></div>
 <div class="wrap" id="app"><div class="msg">Loading…</div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9lnH5oXQdfW0KOKa031BOroIcSYLXJovUSHfEaS4zVw/exec';
 const fmt=n=>Number(n).toLocaleString('en-US'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const M=n=>n>=1e6?'AED '+(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+' million':'AED '+fmt(Math.round(n));
 const TY={'1BR':'1 Bedroom','2BR':'2 Bedrooms','3BR':'3 Bedrooms','3BR Ultra + pool':'3 Bedroom Ultra with private pool','2BR Ultra':'2 Bedroom Ultra','3BR Ultra':'3 Bedroom Ultra'};
 const SC={available:'#1f9d55',reserved:'#e0951f',booked:'#b3121f',notready:'#8a94a8'},SL={available:'Available',reserved:'Reserved / on hold',booked:'Rented',notready:'Not ready yet'};
 let D,MODE='status';
 async function load(){const k=new URLSearchParams(location.search).get('k');
   const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({fn:'ownerView',args:[k]})})).json();if(!r.ok)throw new Error(r.error);D=r.data;draw()}
-function draw(){const U=D.units,c=s=>U.filter(u=>u[5]===s).length,act=(o,l)=>`<div><b>${o}</b><span>${l}</span></div>`;
-  document.getElementById('up').textContent='Updated '+new Date(D.updated).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · prepared by fäm Properties, exclusive leasing agent';
+function draw(){const U=D.units,of=s=>U.filter(u=>u[5]===s),c=s=>of(s).length,sum=a=>a.reduce((t,u)=>t+(+u[4]||0),0),act=(o,l,col)=>`<div${col?` style="--c:${col}"`:''}><b>${o}</b><span>${l}</span></div>`,pl=(n,one,many)=>n+' '+(n===1?one:many);
+  document.getElementById('up').textContent='Exclusive leasing by fäm Properties · updated '+new Date(D.updated).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const floors=[...new Set(U.map(u=>u[2]))].sort((a,b)=>b-a),stacks=[...new Set(U.map(u=>+u[0].slice(2)))].sort((a,b)=>a-b),by={};U.forEach(u=>by[u[0]]=u);
-  const maxD=Math.max(1,...Object.values(D.demand)),col=u=>MODE==='status'?SC[u[5]]:MODE==='demand'?`hsl(${216-216*Math.min(1,Math.log(1+(D.demand[u[0]]||0))/Math.log(1+maxD))},75%,48%)`:(()=>{const v=u[4]/u[3],L=U.map(x=>x[4]/x[3]),lo=Math.min(...L),hi=Math.max(...L);return `hsl(${216-216*(v-lo)/(hi-lo)},75%,48%)`})();
-  const types=[...new Set(U.map(u=>u[1]))].map(t=>{const a=U.filter(u=>u[1]===t);return[t,a.length,a.filter(u=>u[5]==='available').length,a.filter(u=>u[5]==='reserved').length,a.filter(u=>u[5]==='booked').length,Math.min(...a.map(u=>u[4])),Math.max(...a.map(u=>u[4]))]});
+  const maxD=Math.max(1,...Object.values(D.demand)),psf=U.map(x=>x[4]/x[3]).filter(v=>isFinite(v)),lo=Math.min(...psf),hi=Math.max(...psf);
+  const col=u=>MODE==='status'?SC[u[5]]:MODE==='demand'?`hsl(${216-216*Math.min(1,Math.log(1+(D.demand[u[0]]||0))/Math.log(1+maxD))},75%,48%)`:`hsl(${216-216*((u[4]/u[3]-lo)/((hi-lo)||1))},75%,48%)`;
+  const types=[...new Set(U.map(u=>u[1]))].map(t=>{const a=U.filter(u=>u[1]===t),sz=a.reduce((s,u)=>s+(+u[3]||0),0);return[t,a.length,a.filter(u=>u[5]==='available').length,a.filter(u=>u[5]==='reserved').length,a.filter(u=>u[5]==='booked').length,Math.min(...a.map(u=>u[4])),Math.max(...a.map(u=>u[4])),sz?sum(a)/sz:0]});
   const top=Object.entries(D.demand).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  document.getElementById('app').innerHTML=`<h2>Units today</h2><div class="kp">${act(c('available'),'available')}${act(c('reserved'),'reserved / on hold')}${act(c('booked'),'rented')}${act(c('notready'),'not ready yet')}${act(U.length,'units in the mandate')}</div>
-  <h2>Activity</h2><div class="kp">${act(D.week.offers,'offers sent · 7 days')}${act(D.week.opened,'offer pages opened by clients · 7 days')}${act(D.week.viewings,'viewings · 7 days')}${act(D.week.deposits,'deposits · 7 days')}${act(D.month.offers,'offers sent · 30 days')}${act(D.month.contracts,'contracts · 30 days')}</div>
+  // the rent roll: what the homes ask for a year, and how much of it is let, on hold, open, or still to be released
+  const nA=c('available'),nH=c('reserved'),nB=c('booked'),nN=c('notready'),rel=nA+nH+nB,vA=sum(of('available')),vH=sum(of('reserved')),vB=sum(of('booked')),vN=sum(of('notready')),vAll=vA+vH+vB+vN,vRel=vA+vH+vB,pc=(a,b)=>b?Math.round(a/b*100):0,seg=(v,k)=>v?`<i title="${SL[k]} · ${M(v)}" style="width:${v/vAll*100}%;background:${SC[k]}"></i>`:'';
+  const W=D.week,Mo=D.month,row=(l,o)=>`<tr><td>${l}</td><td class="n">${o.offers}</td><td class="n">${o.opened}</td><td class="n">${o.viewings}</td><td class="n">${o.holds}</td><td class="n">${o.deposits}</td><td class="n">${o.contracts}</td></tr>`;
+  document.getElementById('app').innerHTML=`<div class="say">${rel===U.length?`All <b>${U.length} homes</b> are released for leasing`:`<b>${rel} of ${U.length} homes</b> are released for leasing so far`}: <b>${nB}</b> rented, <b>${nH}</b> reserved or on hold, <b>${nA}</b> available today.${nN?` The other ${nN} are not ready yet.`:''}</div>
+  <h2>Homes today</h2><div class="kp">${act(nA,'available',SC.available)}${act(nH,'reserved / on hold',SC.reserved)}${act(nB,'rented',SC.booked)}${act(nN,'not ready yet',SC.notready)}${act(U.length,'homes in the mandate','#10192b')}</div>
+  <h2>Rent a year</h2><div class="card"><div class="roll"><div><b>${M(vAll)}</b><span>asked for all ${U.length} homes</span></div><div><b>${M(vRel)}</b><span>asked for the ${rel} homes released</span></div><div><b>${nB?M(vB):'—'}</b><span>rented · ${nB?pl(nB,'home','homes'):'none yet'}</span>${nB?`<small>${pc(vB,vRel)}% of the released rent</small>`:''}</div><div><b>${nH?M(vH):'—'}</b><span>reserved or on hold · ${nH?pl(nH,'home','homes'):'none now'}</span>${nH?`<small>${pc(vH,vRel)}% of the released rent</small>`:''}</div></div>
+   <div class="bar">${seg(vB,'booked')}${seg(vH,'reserved')}${seg(vA,'available')}${seg(vN,'notready')}</div><div class="leg">${['booked','reserved','available','notready'].map(k=>`<span><i style="background:${SC[k]}"></i>${SL[k]}</span>`).join('')}<span style="color:var(--mut)">by asking rent</span></div></div>
+  <h2>Activity</h2><div class="card">${Object.values(Mo).some(v=>+v>0)||Object.values(W).some(v=>+v>0)?`<table><tr><th></th><th class="n">Offers sent</th><th class="n">Offer pages opened by clients</th><th class="n">Viewings</th><th class="n">Holds</th><th class="n">Deposits</th><th class="n">Contracts</th></tr>${row('Last 7 days',W)}${row('Last 30 days',Mo)}</table>`:`<div style="color:var(--mut);font-size:14px;line-height:1.5">Nothing recorded in the last 30 days yet. Offers sent, offer pages opened by clients, viewings, holds, deposits and contracts are counted here as they happen.</div>`}</div>
   <h2>The tower, floor by floor</h2><div class="card"><div class="tabs"><button data-m="status" class="${MODE==='status'?'on':''}">Status</button><button data-m="demand" class="${MODE==='demand'?'on':''}">Demand</button><button data-m="psf" class="${MODE==='psf'?'on':''}">Rent per sq ft</button></div>
    <div class="grid" style="grid-template-columns:34px repeat(${stacks.length},minmax(22px,1fr))"><div></div>${stacks.map(s=>`<div class="fl" style="text-align:center">${String(s).padStart(2,'0')}</div>`).join('')}
    ${floors.map(f=>`<div class="fl">${f}</div>`+stacks.map(s=>{const u=by[String(f).padStart(2,'0')+String(s).padStart(2,'0')];return u?`<div class="c" title="${u[0]} · ${esc(TY[u[1]]||u[1])} · AED ${fmt(u[4])} · ${SL[u[5]]}${D.demand[u[0]]?' · '+D.demand[u[0]]+' offers':''}" style="background:${col(u)}"></div>`:'<div></div>'}).join('')).join('')}</div>
    <div class="leg">${MODE==='status'?Object.entries(SL).map(([k,l])=>`<span><i style="background:${SC[k]}"></i>${l}</span>`).join(''):`<span>${MODE==='demand'?'Fewer offers':'Lower rent per sq ft'}</span><span style="flex:1;max-width:220px;height:10px;border-radius:6px;background:linear-gradient(90deg,hsl(216,75%,48%),hsl(108,75%,48%),hsl(54,80%,50%),hsl(0,75%,48%))"></span><span>${MODE==='demand'?'More offers':'Higher rent per sq ft'}</span>`}</div></div>
-  <h2>By unit type</h2><div class="card"><table><tr><th>Type</th><th>Units</th><th>Available</th><th>Reserved</th><th>Rented</th><th>Annual rent</th></tr>${types.map(t=>`<tr><td>${esc(TY[t[0]]||t[0])}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td><td>AED ${fmt(t[5])} – ${fmt(t[6])}</td></tr>`).join('')}</table></div>
-  ${top.length?`<h2>Most requested units</h2><div class="card"><table><tr><th>Unit</th><th>Type</th><th>Annual rent</th><th>Offers sent</th><th>Status</th></tr>${top.map(([k,n])=>{const u=by[k]||[k,'','','',0,''];return`<tr><td>${k}</td><td>${esc(TY[u[1]]||u[1])}</td><td>AED ${fmt(u[4])}</td><td>${n}</td><td>${SL[u[5]]||''}</td></tr>`}).join('')}</table></div>`:''}
-  <div class="foot"><svg class="fam" viewBox="19.4 16 154.4 154.3" width="44" height="44" role="img" aria-label="fäm Properties"><rect x="19.4" y="16" width="154.4" height="154.3" fill="#E8222E"/><g fill="#fff"><rect x="88.9" y="89.2" width="9.2" height="8.6"/><rect x="74.6" y="89.2" width="9.2" height="8.6"/><path d="M67.1,104.4h-7.8v-3.3c0-3.2,1.1-4.3,4-4.3c1.2,0,2.6,0.1,3.8,0.2v-7.8c-1.8-0.1-3.7-0.3-5.5-0.3 c-8.5,0-12.7,4.8-12.7,11.6v3.9h-6.3v7.3h6.3v30.7h10.5v-30.7h7.8V104.4z"/><path d="M92.5,127.7c0,2.4-0.3,8.8-8.5,8.8c-3.4,0-6.4-1-6.4-4.9c0-3.8,3-5,6.2-5.6c3.2-0.6,6.9-0.7,8.7-2.2V127.7z M136.7,103.3c-5.3,0-9.2,3-11.5,6.3c-2.1-4.6-6.3-6.3-11.1-6.3c-5,0-9.3,2.4-12,6.5h0c-2.4-5.4-9.7-6.5-15.9-6.5 c-8.5,0-17.3,3-17.9,12.7h10.5c0.4-4.1,2.9-5.7,6.9-5.7c3.7,0,6.8,0.7,6.8,5.1c0.4,8.5-25.2-0.7-25.3,16.6c0,7.8,5.7,11.4,13,11.4 c4.7,0,9.5-1.3,12.8-4.7v3.7h10v-22.1c0-7.4,5-8.8,7.1-8.8c6.6,0,6.3,5.1,6.3,9.5v21.3h10.5v-21.2c0-4.7,1.1-9.6,7-9.6 c6,0,6.4,4.2,6.4,9.3v21.6h10.4V117C150.6,107.1,144.8,103.3,136.7,103.3"/></g></svg><div style="margin-top:8px">fäm Properties · Royals Team · this page updates by itself</div></div>`;
+  <h2>By type of home</h2><div class="card"><table><tr><th>Type</th><th class="n">Homes</th><th class="n">Available</th><th class="n">Reserved</th><th class="n">Rented</th><th class="n">Rent a year</th><th class="n">Average per sq ft</th></tr>${types.map(t=>`<tr><td>${esc(TY[t[0]]||t[0])}</td><td class="n">${t[1]}</td><td class="n">${t[2]}</td><td class="n">${t[3]}</td><td class="n">${t[4]}</td><td class="n">AED ${fmt(t[5])}${t[6]>t[5]?' – '+fmt(t[6]):''}</td><td class="n">${t[7]?'AED '+Math.round(t[7]):'—'}</td></tr>`).join('')}</table></div>
+  ${top.length?`<h2>Most requested homes</h2><div class="card"><table><tr><th>Home</th><th>Type</th><th class="n">Rent a year</th><th class="n">Offers sent</th><th>Status</th></tr>${top.map(([k,n])=>{const u=by[k]||[k,'','','',0,''];return`<tr><td>${esc(k)}</td><td>${esc(TY[u[1]]||u[1])}</td><td class="n">AED ${fmt(u[4])}</td><td class="n">${n}</td><td>${SL[u[5]]||''}</td></tr>`}).join('')}</table></div>`:''}
+  <div class="foot">fäm Properties · Royals Team · this page updates by itself every two minutes</div>`;
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;draw()})}
-load().catch(e=>{document.getElementById('app').innerHTML=`<div class="msg">${esc(e.message||e)}</div>`});setInterval(()=>load().catch(()=>{}),120000);
+load().catch(e=>{document.getElementById('app').innerHTML=`<div class="msg">${esc(e.message||e)}</div>`;document.getElementById('up').textContent=''});setInterval(()=>load().catch(()=>{}),120000);
 </script>
 </body>
 </html>
