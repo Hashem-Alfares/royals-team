@@ -71,7 +71,7 @@ const label=(lines,o={})=>{const k=2,pad=14*k,f1=(o.big?19:15)*k,f2=12*k,c=docum
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=50;s.userData.wh=[c.width/k,c.height/k];s.center.set(.5,0);return s};
 const LAB=[];
 // ---------- data
-const [MAP,BLD,SITE]=await Promise.all(['map','bld','site'].map(f=>fetch('area/sk/'+f+'.json?v=1').then(r=>r.json())));
+const [MAP,BLD,SITE]=await Promise.all(['map','bld','site'].map(f=>fetch('area/sk/'+f+'.json?v=2').then(r=>r.json())));
 const S=SITE.site,PLOT=S.plot;
 // ---------- ground
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000),new THREE.MeshLambertMaterial({color:0xdccfb3}));g.rotation.x=-Math.PI/2;g.position.y=-.05;sc.add(g)}
@@ -101,29 +101,41 @@ const LAG=[];{const cx=12,cz=4;for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=1+
  const ok=LAG.every(q=>!['A','B','C','D'].some(k=>inPoly(q[0],q[1],S[k])));const sc2=ok?1:.72,L2=LAG.map(q=>[cx+(q[0]-cx)*sc2,cz+(q[1]-cz)*sc2]);LAG.length=0;L2.forEach(q=>LAG.push(q));
  const B=new Acc();B.flat(LAG.map(q=>[cx+(q[0]-cx)*1.09,cz+(q[1]-cz)*1.14]),.42,rgb('#efe3c4'));const bm=B.mesh(MG);bm.receiveShadow=true;SK.add(bm);
  const sh=new THREE.Shape(LAG.map(q=>new THREE.Vector2(q[0],-q[1])));const wm=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshPhongMaterial({color:0x3fb4d2,shininess:90,specular:0x9fdcee,transparent:true,opacity:.93}));wm.rotation.x=-Math.PI/2;wm.position.y=.5;SK.add(wm)}
-// the four buildings: ground floor, nine floors of homes, the roof
-const fac=(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#f6f3ee';x.fillRect(0,0,512,128);x.fillStyle='#31465a';x.fillRect(0,26,512,84);
- for(let i=0;i<8;i++){const u=i*64;x.fillStyle=i%4===1?'#b88a5c':'#3d566c';x.fillRect(u+5,30,54,76);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(u+5,30,54,20);x.fillStyle='#f6f3ee';x.fillRect(u+60,26,5,84)}
- x.fillStyle='#ffffff';x.fillRect(0,96,512,5);x.fillStyle='rgba(20,30,40,.25)';x.fillRect(0,110,512,4);x.fillStyle='#fbfaf7';x.fillRect(0,112,512,16);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
-const HT=38,FLH=3.8,BN={A:'Aya',B:'Bina',C:'Cira',D:'Daya'},BMESH={};
-for(const k of ['A','B','C','D']){const p=S[k],soon=k==='C',g=new THREE.Group();let per=0;const pos=[],uv=[],nor=[];
- for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,u0=per/25.6,u1=(per+L)/25.6,v1=HT/FLH;per+=L;
-  for(const q of [[a,0,u0,0],[b,0,u1,0],[b,HT,u1,v1],[a,0,u0,0],[b,HT,u1,v1],[a,HT,u0,v1]]){pos.push(q[0][0],q[1],q[0][1]);uv.push(q[2],q[3]);nor.push(dz/L,0,-dx/L)}}
- const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));wg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
- const wm=new THREE.Mesh(wg,soon?new THREE.MeshLambertMaterial({color:0xd9b25e,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}):new THREE.MeshLambertMaterial({map:fac,side:THREE.DoubleSide}));wm.castShadow=!soon;g.add(wm);
- const R=new Acc();R.flat(p,HT,rgb(soon?'#e2c070':'#ecebe6'));
- // the roof's parapet and its garden
- const ins=p.map((q,i)=>{const a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];let cx=0,cz=0;p.forEach(t=>{cx+=t[0];cz+=t[1]});cx/=p.length;cz/=p.length;return [q[0]+(cx-q[0])*.0,q[1]+(cz-q[1])*.0]});
- const rm=R.mesh(soon?new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}):MB);rm.castShadow=!soon;g.add(rm);
- if(!soon){const P=new Acc();P.walls(p,HT,HT+1.2,rgb('#fbfaf7'));g.add(P.mesh(MB));
-  const ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ShapeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],-q[1]))))),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.0}));g.add(ln)}
- else{const e=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];e.push(a[0],HT,a[1],b[0],HT,b[1],a[0],0,a[1],b[0],0,b[1]);if(i%3===0)e.push(a[0],0,a[1],a[0],HT,a[1])}const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(e,3));g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xb8862c})))}
+// the four buildings: every floor a little further in than the one below (as in the developer's pictures), white balcony slabs, glass behind them
+const fac=(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#2f4356';x.fillRect(0,0,512,128);
+ for(let i=0;i<8;i++){const u=i*64;x.fillStyle=i%4===1?'#b98d60':i%4===3?'#46607a':'#3a5167';x.fillRect(u+3,6,58,116);x.fillStyle='rgba(255,255,255,.13)';x.fillRect(u+3,6,58,34);x.fillStyle='#e9e5dd';x.fillRect(u+61,0,5,128)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
+const HT=38,FLH=3.8,BN={A:'Aya',B:'Bina',C:'Cira',D:'Daya'},BMESH={},GLM=new THREE.MeshLambertMaterial({map:fac,side:THREE.DoubleSide}),RLM=new THREE.MeshLambertMaterial({color:0xdff0f4,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
+const uvWalls=(o,p,y0,y1)=>{let per=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,u0=per/25.6,u1=(per+L)/25.6;per+=L;for(const q of [[a,y0,u0,0],[b,y0,u1,0],[b,y1,u1,1],[a,y0,u0,0],[b,y1,u1,1],[a,y1,u0,1]]){o.p.push(q[0][0],q[1],q[0][1]);o.u.push(q[2],q[3]);o.n.push(dz/L,0,-dx/L)}}};
+const uvMesh=(o,mat)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));return new THREE.Mesh(g,mat)};
+for(const k of ['A','B','C','D']){const p=S[k],soon=k==='C',g=new THREE.Group(),F=S.fl[k],Wl=S.wl[k],white=rgb('#f7f5f0');
+ if(soon){const o={p:[],u:[],n:[]};uvWalls(o,p,0,HT);g.add(uvMesh(o,new THREE.MeshLambertMaterial({color:0xd9b25e,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false})));
+  const R=new Acc();R.flat(F[9],HT,rgb('#e2c070'));g.add(R.mesh(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})));
+  const e=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];e.push(a[0],HT,a[1],b[0],HT,b[1],a[0],0,a[1],b[0],0,b[1]);if(i%3===0)e.push(a[0],0,a[1],a[0],HT,a[1])}const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(e,3));g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xb8862c})))}
+ else{const gl={p:[],u:[],n:[]},rl={p:[],u:[],n:[]},Sl=new Acc();
+  for(let i=0;i<10;i++){const y0=i*FLH,y1=y0+FLH;uvWalls(gl,Wl[i],y0,y1-.3);Sl.walls(F[i],y1-.34,y1,white);try{Sl.flat(F[i],y1,i===9?rgb('#e9e6df'):white)}catch(e){}if(i>0)uvWalls(rl,F[i],y0,y0+1.05)}
+  Sl.walls(F[9],HT,HT+1.1,white);
+  const gm=uvMesh(gl,GLM);gm.castShadow=true;g.add(gm);const sm2=Sl.mesh(MB);sm2.castShadow=true;sm2.receiveShadow=true;g.add(sm2);g.add(uvMesh(rl,RLM));
+  // the roof: a deck with parasols
+  let s=k.charCodeAt(0)*977;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,top=Wl[9],bx=[1e9,1e9,-1e9,-1e9];top.forEach(q=>{bx[0]=Math.min(bx[0],q[0]);bx[1]=Math.min(bx[1],q[1]);bx[2]=Math.max(bx[2],q[0]);bx[3]=Math.max(bx[3],q[1])});const ps=[];
+  for(let t=0;t<900&&ps.length<16;t++){const x=bx[0]+rnd()*(bx[2]-bx[0]),z=bx[1]+rnd()*(bx[3]-bx[1]);if(inPoly(x,z,top)&&!ps.some(q=>Math.hypot(q[0]-x,q[1]-z)<7))ps.push([x,z])}
+  const um=new THREE.InstancedMesh(new THREE.CylinderGeometry(2.1,2.1,.22,18),new THREE.MeshLambertMaterial({color:0xfbfaf6}),ps.length),M=new THREE.Matrix4();ps.forEach((q,i)=>{M.makeTranslation(q[0],HT+3.4,q[1]);um.setMatrixAt(i,M)});um.castShadow=true;g.add(um)}
  SK.add(g);BMESH[k]=g;let cx=0,cz=0;p.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=p.length;cz/=p.length;
- const lb=label([BN[k]+' · Building '+k,soon?'Not released yet':'Ground + 9 floors'],soon?{bg:'rgba(150,108,30,.93)',fg2:'#ffe9b8'}:{});lb.position.set(cx,HT+10,cz);lb.userData.near=1;sc.add(lb);LAB.push(lb)}
+ const lb=label([BN[k]+' · Building '+k,soon?'Not released yet':'Ground + 9 floors'],soon?{bg:'rgba(150,108,30,.93)',fg2:'#ffe9b8'}:{});lb.position.set(cx,HT+12,cz);lb.userData.near=1;sc.add(lb);LAB.push(lb)}
+// the pool of each courtyard, with its sand edge and round canopies
+const WATM=new THREE.MeshPhongMaterial({color:0x35b3cf,shininess:90,specular:0x9fdcee,transparent:true,opacity:.93});
+for(const k of ['A','B','D']){const P=S.pool[k];if(!P||P.length<3)continue;let cx=0,cz=0;P.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=P.length;cz/=P.length;
+ const B2=new Acc();B2.flat(P.map(q=>[cx+(q[0]-cx)*1.1,cz+(q[1]-cz)*1.1]),.44,rgb('#efe3c4'));const bm=B2.mesh(MG);bm.receiveShadow=true;SK.add(bm);
+ const wm=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(P.map(q=>new THREE.Vector2(q[0],-q[1])))),WATM);wm.rotation.x=-Math.PI/2;wm.position.y=.52;SK.add(wm)}
+{const cs=S.can.filter(c=>c[3]!=='C'),top=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,.3,20),new THREE.MeshLambertMaterial({color:0xfbfaf6}),cs.length),pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.16,4,6),new THREE.MeshLambertMaterial({color:0xd9d4c8}),cs.length),M=new THREE.Matrix4();
+ cs.forEach((c,i)=>{M.makeScale(c[2],1,c[2]);M.setPosition(c[0],4.2,c[1]);top.setMatrixAt(i,M);M.makeTranslation(c[0],2.1,c[1]);pole.setMatrixAt(i,M)});top.castShadow=true;SK.add(top);SK.add(pole)}
+// palms along the edge of the plot
+{const ps=S.palm,tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.34,7.5,6),new THREE.MeshLambertMaterial({color:0x8a6f55}),ps.length),cr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshLambertMaterial({color:0x5e8f4e}),ps.length),M=new THREE.Matrix4();
+ ps.forEach((q,i)=>{const k=.85+((i*37)%10)/28;M.makeScale(1,k,1);M.setPosition(q[0],3.75*k,q[1]);tr.setMatrixAt(i,M);M.makeScale(3.1,1.15,3.1);M.setPosition(q[0],7.7*k,q[1]);cr.setMatrixAt(i,M)});tr.castShadow=cr.castShadow=true;SK.add(tr);SK.add(cr)}
 // trees: cherry blossom among green
 {const pts=[],bx=[1e9,1e9,-1e9,-1e9];PLOT.forEach(q=>{bx[0]=Math.min(bx[0],q[0]);bx[1]=Math.min(bx[1],q[1]);bx[2]=Math.max(bx[2],q[0]);bx[3]=Math.max(bx[3],q[1])});let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
  const dPoly=(x,z,p)=>{let m=1e9;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],ex=b[0]-a[0],ez=b[1]-a[1],L=ex*ex+ez*ez,t=L?Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/L)):0;m=Math.min(m,Math.hypot(x-a[0]-t*ex,z-a[1]-t*ez))}return m};
- for(let i=0;i<5200&&pts.length<430;i++){const x=bx[0]+rnd()*(bx[2]-bx[0]),z=bx[1]+rnd()*(bx[3]-bx[1]);if(!inPoly(x,z,PLOT)||dPoly(x,z,PLOT)<5)continue;if(['A','B','C','D'].some(k=>inPoly(x,z,S[k])||dPoly(x,z,S[k])<3.5))continue;if(inPoly(x,z,LAG)||dPoly(x,z,LAG)<4)continue;if(pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<6.5))continue;pts.push([x,z,rnd(),rnd()])}
+ for(let i=0;i<5200&&pts.length<430;i++){const x=bx[0]+rnd()*(bx[2]-bx[0]),z=bx[1]+rnd()*(bx[3]-bx[1]);if(!inPoly(x,z,PLOT)||dPoly(x,z,PLOT)<5)continue;if(['A','B','C','D'].some(k=>inPoly(x,z,S[k])||dPoly(x,z,S[k])<3.5))continue;if(inPoly(x,z,LAG)||dPoly(x,z,LAG)<4)continue;if(['A','B','D'].some(k=>S.pool[k]&&S.pool[k].length>2&&(inPoly(x,z,S.pool[k])||dPoly(x,z,S.pool[k])<4)))continue;if(S.can.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+2.5))continue;if(S.palm.some(q=>Math.hypot(q[0]-x,q[1]-z)<5))continue;if(pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<6.5))continue;pts.push([x,z,rnd(),rnd()])}
  const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.34,3.4,6),new THREE.MeshLambertMaterial({color:0x7a5a44}),pts.length),cr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.6,1),new THREE.MeshLambertMaterial({color:0xffffff}),pts.length),M=new THREE.Matrix4(),C=new THREE.Color(),pk=['#f3b6cb','#f7c9d8','#ee9dbb','#fbdbe5'],gr=['#7fae6a','#8fbb77','#6f9f60'];
  pts.forEach((q,i)=>{const k=.8+q[2]*.55;M.makeScale(k,k,k);M.setPosition(q[0],1.7*k,q[1]);tr.setMatrixAt(i,M);M.makeScale(k,k*.86,k);M.setPosition(q[0],4.6*k,q[1]);cr.setMatrixAt(i,M);cr.setColorAt(i,C.set(q[3]<.62?pk[i%4]:gr[i%3]))});cr.castShadow=tr.castShadow=true;cr.instanceColor.needsUpdate=true;SK.add(tr);SK.add(cr)}
 {const lb=label(['Sakura Gardens','Falcon City of Wonders · Dubailand'],{big:1,bg:'rgba(201,74,122,.95)',fg2:'#ffe3ec'});lb.position.set(0,HT+34,0);lb.userData.main=1;sc.add(lb);LAB.push(lb)}
