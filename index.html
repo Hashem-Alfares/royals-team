@@ -173,6 +173,7 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 #v-tower .wrap{padding-top:10px}
 .t3{position:relative;height:calc(100vh - 190px);min-height:440px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d2c4a,#0a101d 70%);touch-action:none}
 .t3 canvas{display:block;width:100%;height:100%}
+body.pj-sk #fr,body.pj-sk #ff{display:none}
 .pjtop{display:flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px;border-radius:14px;background:#10192b;overflow-x:auto;scrollbar-width:none}.pjtop span{font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8e9bb3;padding:0 8px 0 10px}.pjtop button{border:0;border-radius:10px;padding:10px 14px;font:600 13px/1 Inter,system-ui,sans-serif;color:#cfd7e6;background:transparent;cursor:pointer;white-space:nowrap}.pjtop button.on{background:#fff;color:#10192b}
 .pjsw{position:absolute;left:50%;transform:translateX(-50%);top:58px;z-index:1;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(10,16,29,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .pjsw button{border:0;border-radius:999px;padding:9px 14px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#cfd7e6;background:transparent;cursor:pointer;white-space:nowrap}
@@ -463,7 +464,8 @@ let TOKEN=null,ME=null,ST={},cur=null,shown=60,MAINT=false,MGR=false;
 try{TOKEN=localStorage.getItem('aht_token')}catch(e){}
 const GID=(()=>{try{const o=new URLSearchParams(location.search).get('o')||'';return /^[0-9a-f]{14}$/.test(o)?o:''}catch(e){return ''}})();let GUEST=null;const AGN=()=>(GUEST&&GUEST.d.agent&&GUEST.d.agent.name)||(ME&&ME.name)||'';
 const defSt=u=>u.f>46?'notready':'available';
-const st=u=>(ST[u.u]&&ST[u.u].s)||defSt(u);
+const st=u=>u.sk?'available':(ST[u.u]&&ST[u.u].s)||defSt(u);
+let PROJ='ht',SKU=[],SKP=null;const UU=()=>PROJ==='sk'?SKU:UNITS;
 const admin=()=>ME&&ME.role==='admin';
 
 const API='https://script.google.com/macros/s/AKfycbzZ-Mz48LYerRjpxESIEok3B-A9lnH5oXQdfW0KOKa031BOroIcSYLXJovUSHfEaS4zVw/exec';
@@ -510,23 +512,37 @@ $('lomail').onclick=async()=>{try{await call('otpByEmail',CH);$('le').style.colo
 $('lback').onclick=()=>{setStep('email','Sign in with your fäm Properties email.')};
 $('lforgot').onclick=async()=>{try{await call('resetPassword',EMAIL);setStep('code',`We sent a 6-digit code to ${EMAIL}. Enter it and choose a new password.`)}catch(err){$('le').textContent=String(err.message||err).replace(/^Error:\s*/,'')}};
 
-function initFilters(){[...new Set(UNITS.map(u=>u.t))].forEach(t=>$('ft').insertAdjacentHTML('beforeend',`<option value="${esc(t)}">${esc(TYPE_EN[t]||t)}</option>`));
-[...new Set(UNITS.map(u=>u.v))].forEach(v=>$('fv').insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`))}
+function initFilters(){$('ft').length=1;$('fv').length=1;[...new Set(UU().map(u=>u.t))].forEach(t=>$('ft').insertAdjacentHTML('beforeend',`<option value="${esc(t)}">${esc(TYPE_EN[t]||t)}</option>`));
+[...new Set(UU().map(u=>u.v))].forEach(v=>$('fv').insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`))}
 
-function kpis(){const c={available:0,reserved:0,booked:0,notready:0};UNITS.forEach(u=>c[st(u)]++);
-  const K=[['available','available now'],['reserved','reserved'],['booked','rented'],['notready','not ready yet'],['all','units in total']];
-  $('kpis').innerHTML=K.map(([k,l])=>`<button class="kpi${SF===k?' sel':''}" data-sf="${k}"><b>${k==='all'?UNITS.length:c[k]}</b><span>${l}</span></button>`).join('')}
+function kpis(){const c={available:0,reserved:0,booked:0,notready:0};UU().forEach(u=>c[st(u)]++);
+  const K=[['available','available now'],['reserved','reserved'],['booked',PROJ==='sk'?'sold':'rented'],['notready','not ready yet'],['all','units in total']];
+  $('kpis').innerHTML=K.map(([k,l])=>`<button class="kpi${SF===k?' sel':''}" data-sf="${k}"><b>${k==='all'?UU().length:c[k]}</b><span>${l}</span></button>`).join('')}
 function list(){const q=$('q').value.trim(),t=$('ft').value,v=$('fv').value,f=$('ff').value,r=+$('fr').value||0,ao=SF;
   const [a,b]=f?f.split('-').map(Number):[0,999];
-  return UNITS.filter(u=>(!q||u.u.includes(q))&&(!t||u.t===t)&&(!v||u.v===v)&&u.f>=a&&u.f<=b&&(!r||u.r<=r)&&(ao==='all'||st(u)===ao))}
-function render(){if(T3)T3.paint();kpis();const L=list();$('cnt').textContent=`${L.length} unit${L.length===1?'':'s'}`;$('empty').hidden=!!L.length;$('more').hidden=L.length<=shown;
+  return UU().filter(u=>(!q||u.u.toLowerCase().includes(q.toLowerCase()))&&(!t||u.t===t)&&(!v||u.v===v)&&u.f>=a&&u.f<=b&&(!r||u.r<=r)&&(ao==='all'||st(u)===ao))}
+function render(){if(T3&&PROJ!=='sk')T3.paint();kpis();const L=list();$('cnt').textContent=`${L.length} unit${L.length===1?'':'s'}`;$('empty').hidden=!!L.length;$('more').hidden=L.length<=shown;
   $('grid').innerHTML=L.slice(0,shown).map(u=>{const s=st(u),can=s==='available'||s==='reserved',p=photosFor(u);return `<article class="u ${s}">
 <div class="ph" style="${p.n?`background-image:url('photos/${p.unit}-t.jpg')`:''}"></div>
 <div class="uh"><span class="un">${esc(u.u)}</span><span class="st ${s}">${LBL[s]}</span></div>
-<div class="meta">${esc(TYPE_EN[u.t]||u.t)} · floor ${u.f} · ${fmt(u.s)} sq ft</div>
-<div class="meta">${esc(u.v)} view</div>
-<div class="rent">AED ${fmt(u.r)} <small>/ year</small></div>
+<div class="meta">${esc(TYPE_EN[u.t]||u.t)} · ${u.sk&&!u.f?'ground floor':'floor '+u.f} · ${fmt(u.s)} sq ft</div>
+<div class="meta">${u.sk?esc(u.v):esc(u.v)+' view'}</div>
+<div class="rent">AED ${fmt(u.r)} ${u.sk?'':'<small>/ year</small>'}</div>
 <button class="btn" data-u="${esc(u.u)}" ${!can&&!admin()?'disabled':''}>${can?'Make an offer':admin()?'Manage':'Unavailable'}</button></article>`}).join('')}
+
+// ---------- the second project: Sakura Gardens (homes for sale). Its homes come from the server like the tower's, and the same Units page shows them
+const SKB={A:'Aya',B:'Bina',D:'Daya'},SKT={'Studio':'Studio','1 Bedroom':'1 Bedroom','2 Bedroom':'2 Bedrooms','3 Bedroom':'3 Bedrooms','4 Bedroom':'4 Bedrooms'};
+async function skLoad(){if(SKU.length)return;const [P,J]=await Promise.all([call('sakuraUnits',TOKEN),fetch('area/sk/units.json?v=4').then(r=>r.json())]);SKP=P;
+  SKU=J.U.map(a=>({sk:1,u:a[0],b:a[1],f:a[2],t:SKT[a[3]]||a[3],hs:a[4],bal:a[5],s:a[6],r:P.P[a[0].slice(3)]||0,v:SKB[a[1]]+' building'+(a[9]?(a[9]==='i'?' · pool courtyard side':' · outer side'):'')})).filter(u=>u.r).sort((x,y)=>x.r-y.r)}
+async function setProj(p){if(p===PROJ)return true;if(p==='sk'){try{await skLoad()}catch(e){alert('Sakura Gardens could not be loaded: '+(e&&e.message||e));return false}}
+  PROJ=p;document.body.classList.toggle('pj-sk',p==='sk');SF='available';shown=60;['q','ff','fr'].forEach(i=>{if($(i))$(i).value=''});$('fa').classList.add('on');initFilters();render();return true}
+function skOffer(code){const u=SKU.find(x=>x.u===code);if(!u||!SKP)return;const AED=n=>'AED '+Math.round(n).toLocaleString('en-US'),w=window.open('','_blank');if(!w)return;
+  const rows=SKP.plan.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'%</td><td>'+AED(u.r*r[1]/100)+'</td></tr>').join('');
+  w.document.write('<!doctype html><meta charset=utf-8><title>Sakura Gardens '+esc(u.u)+' - offer</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#16202e;max-width:720px;margin:36px auto;padding:0 24px}h1{font-size:26px;margin:0}h2{font-size:15px;margin:26px 0 8px;letter-spacing:.08em;text-transform:uppercase;color:#a8305c}.k{color:#5d6878}table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #e3e6ec}td:last-child{text-align:right;font-weight:600}td:nth-child(2){text-align:right;color:#5d6878;width:70px}.big{font-size:22px;font-weight:700}.n{margin-top:26px;font-size:12px;color:#5d6878}</style>'+
+  '<div class="k">Sakura Gardens · HRE Development · Falcon City of Wonders, Dubailand</div><h1>'+esc(u.u)+' · '+esc(u.t)+'</h1><div class="k">'+esc(SKB[u.b])+' (Building '+esc(u.b)+') · '+(u.f?'floor '+u.f:'ground floor')+' · fully furnished · handover in the last quarter of 2028</div>'+
+  '<h2>The home</h2><table><tr><td>Home</td><td></td><td>'+fmt(u.hs)+' sq ft</td></tr><tr><td>Balcony</td><td></td><td>'+fmt(u.bal)+' sq ft</td></tr><tr><td>Total</td><td></td><td>'+fmt(u.s)+' sq ft</td></tr></table>'+
+  '<h2>Price</h2><div class="big">'+AED(u.r)+'</div><div class="k">'+AED(u.r/u.s)+' a sq ft</div><h2>Payment plan</h2><table>'+rows+'<tr><td>Dubai Land Department fee, paid with the down payment</td><td>'+SKP.dld+'%</td><td>'+AED(u.r*SKP.dld/100)+'</td></tr></table>'+
+  '<div class="n">Price and availability as on the developer\'s list of '+esc(SKP.asof)+'; both can change at any time and are confirmed by the developer at booking. Payments are made to the developer\'s accounts only.</div>');w.document.close();setTimeout(()=>{try{w.print()}catch(x){}},500)}
 let SF='available';
 $('kpis').onclick=e=>{const k=e.target.closest('[data-sf]');if(!k)return;SF=k.dataset.sf;$('fa').classList.toggle('on',SF==='available');VIEW='units';tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-units');shown=60;render()};
 let PH={};fetch('photos/photos.json').then(r=>r.json()).then(j=>{PH=j;if(UNITS.length)render()}).catch(()=>{});
@@ -737,7 +753,7 @@ $('bhold').onclick=async()=>{const b=$('bhold'),m=$('msg');const amt=+String($('
   const dm=($('dms').querySelector('.on')||{}).dataset?.v||'Cheque';
   b.disabled=true;b.textContent='Sending...';try{apply(await call('requestHold',TOKEN,cur.u,$('cn').value,+$('hh').value,$('hn').value,{method:dm,amount:amt,img:DIMG}));m.textContent='Hold request sent with the deposit proof. You will see the answer under My requests.'}
   catch(e){m.textContent=String(e.message||e).replace(/^Error:\s*/,'')}finally{b.disabled=false;b.textContent='Send hold request'}};
-$('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled)openU(b.dataset.u)};
+$('grid').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&!b.disabled){if(PROJ==='sk')skOffer(b.dataset.u);else openU(b.dataset.u)}};
 $('dx').onclick=()=>$('dlg').close();
 $('b3dv').onclick=async()=>{const u=cur;$('dlg').close();VIEW='tower';tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-tower');const t=await tower3d();if(t)setTimeout(()=>t.viewFrom(u),300)};
 ['cn','cp','cph','cpl','mvd'].forEach(i=>$(i).addEventListener('input',drawOffer));
@@ -2649,10 +2665,10 @@ if(GID)guestBoot();else{try{MAINT=localStorage.getItem('aht_maint')==='1'}catch(
  function go(p){if(p===now||busy)return;busy=true;document.getElementById('pjct').textContent=p==='sk'?'Sakura Gardens':'Al Habtoor Tower';document.getElementById('pjcs').textContent=p==='sk'?'Flying to Falcon City of Wonders, Dubailand':'Flying back to Business Bay';cur.classList.add('on');
   setTimeout(function(){if(p==='sk'){if(!fr){fr=document.createElement('iframe');fr.className='pjfr';fr.title='Sakura Gardens in 3D';fr.src='sakura.html?embed=1';t3.appendChild(fr)}else{fr.style.display='';try{fr.contentWindow.SKV&&fr.contentWindow.SKV.arrive()}catch(e){}}}else if(fr)fr.style.display='none';
    now=p;[].forEach.call(sw.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-p')===p)});t3.classList.toggle('pj-sk',p==='sk');setTimeout(function(){cur.classList.remove('on');busy=false},p==='sk'?900:350)},470)}
- sw.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.getAttribute('data-p'))});
+ sw.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.getAttribute('data-p');Promise.resolve(typeof setProj==='function'?setProj(p):true).then(function(ok){if(ok!==false)go(p)})});
  // the same choice above the tabs, on every page: choosing a project opens its 3D
  var top=document.createElement('div');top.className='pjtop';top.innerHTML='<span>Project</span><button data-p="ht" class="on">Al Habtoor Tower</button><button data-p="sk">Sakura Gardens</button>';
- top.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.getAttribute('data-p'),t=document.querySelector('#tabw [data-v=tower]');if(t&&!t3.offsetParent)t.click();setTimeout(function(){go(p);try{t3.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}},t3.offsetParent?0:700)});
+ top.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.getAttribute('data-p');Promise.resolve(typeof setProj==='function'?setProj(p):true).then(function(ok){if(ok!==false)go(p)})});
  var sync=function(){[].forEach.call(top.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-p')===now)})};
  setInterval(function(){var w=document.getElementById('tabw');if(w&&w.parentNode&&top.nextSibling!==w)w.parentNode.insertBefore(top,w);sync()},600)})();
 </script>
