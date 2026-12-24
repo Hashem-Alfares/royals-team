@@ -24,6 +24,11 @@
 .row i{flex:0 0 9px;height:9px;border-radius:50%;background:var(--gold)}
 .row b{display:block;font:600 13px/1.25 Inter}
 .row small{display:block;font:400 11.5px/1.3 Inter;color:var(--mut);margin-top:2px}
+.tabs{display:flex;gap:6px;padding:10px 10px 6px}.tabs button{flex:1;border:0;border-radius:10px;padding:9px 6px;font:600 12.5px/1 Inter;background:#f1f3f6;color:var(--mut);cursor:pointer}.tabs button.on{background:var(--ink);color:#fff}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}.pane[hidden]{display:none}
+.flt{display:flex;gap:5px;padding:2px 10px 6px;overflow-x:auto;flex:0 0 auto}.flt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font:500 11.5px/1 Inter;color:#2b3646;cursor:pointer;white-space:nowrap}.flt button.on{background:#fbe6ee;border-color:#eba7c0;color:#a8305c}
+.row i.p{background:var(--pink)}
+.ucard{position:fixed;left:12px;bottom:64px;width:330px;padding:13px 15px;z-index:6}.ucard .k{font:600 10.5px/1 Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}.ucard h3{margin:6px 0 8px;font:700 18px/1.2 Inter}.ucard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font:400 12.5px/1.35 Inter}.ucard dt{color:var(--mut)}.ucard dd{margin:0;font-weight:500}.ucard p{margin:9px 0 0;font:400 11px/1.4 Inter;color:var(--mut)}.ucard .x{position:absolute;right:8px;top:6px;border:0;background:none;font:400 20px/1 Inter;color:var(--mut);cursor:pointer}
 .note{padding:10px 15px 13px;border-top:1px solid var(--line);font:400 11px/1.4 Inter;color:var(--mut)}
 .bar{position:fixed;left:12px;bottom:12px;display:flex;gap:8px;z-index:5}
 .btn{border:0;cursor:pointer;font:600 13px/1 Inter;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 6px 18px rgba(20,30,50,.16)}
@@ -32,13 +37,14 @@
 .load{position:fixed;inset:0;display:grid;place-items:center;background:#f4f1ec;z-index:20;transition:opacity .6s}
 .load div{text-align:center;font:500 13px/1.5 Inter;color:var(--mut)}.load b{display:block;font:700 22px/1.2 Inter;color:var(--ink);margin-bottom:6px}
 .load.off{opacity:0;pointer-events:none}
-@media(max-width:820px){.side{left:12px;right:12px;top:auto;bottom:64px;width:auto;height:190px}.head{max-width:none}.top{right:12px}.head h1{font-size:18px}.att{bottom:262px}.facts span:nth-child(n+4){display:none}}
+@media(max-width:820px){.ucard{left:12px;right:12px;width:auto;bottom:262px}.side{left:12px;right:12px;top:auto;bottom:64px;width:auto;height:190px}.head{max-width:none}.top{right:12px}.head h1{font-size:18px}.att{bottom:262px}.facts span:nth-child(n+4){display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="load" id="load"><div><b>Sakura Gardens</b><span id="lt">Building the neighbourhood…</span></div></div>
 <div class="top"><div class="card head"><div class="k">HRE Development · Falcon City of Wonders</div><h1>Sakura Gardens</h1><div class="s">Four low-rise buildings round a lagoon and gardens, in Dubailand.</div>
 <div class="facts"><span>4 buildings</span><span>Basement + ground + 9 floors</span><span>Handover Q4 2028</span><span>Fully furnished</span></div></div></div>
-<div class="card side"><h2>Around Sakura Gardens</h2><div class="list" id="list"></div><div class="note">Distances by road and drive times are estimates worked out from the street map; the straight-line distance is measured.</div></div>
+<div class="card side"><div class="tabs"><button id="tH" class="on">Homes <span id="hn"></span></button><button id="tA">Around</button></div><div id="pH" class="pane"><div class="flt" id="fB"></div><div class="flt" id="fT"></div><div class="list" id="homes"></div></div><div id="pA" class="pane" hidden><div class="list" id="list"></div><div class="note">Distances by road and drive times are estimates worked out from the street map; the straight-line distance is measured.</div></div></div>
+<div class="card ucard" id="uc" hidden></div>
 <div class="bar"><button class="btn p" id="home">Sakura Gardens</button><button class="btn" id="topv">From above</button><button class="btn" id="spin">Turn round</button></div>
 <div class="att">Map data © OpenStreetMap contributors</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -71,7 +77,7 @@ const label=(lines,o={})=>{const k=2,pad=14*k,f1=(o.big?19:15)*k,f2=12*k,c=docum
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=50;s.userData.wh=[c.width/k,c.height/k];s.center.set(.5,0);return s};
 const LAB=[];
 // ---------- data
-const [MAP,BLD,SITE]=await Promise.all(['map','bld','site'].map(f=>fetch('area/sk/'+f+'.json?v=2').then(r=>r.json())));
+const [MAP,BLD,SITE,UN]=await Promise.all(['map','bld','site','units'].map(f=>fetch('area/sk/'+f+'.json?v=4').then(r=>r.json())));
 const S=SITE.site,PLOT=S.plot;
 // ---------- ground
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000),new THREE.MeshLambertMaterial({color:0xdccfb3}));g.rotation.x=-Math.PI/2;g.position.y=-.05;sc.add(g)}
@@ -144,6 +150,24 @@ const LM=SITE.lm,list=$('list');
 LM.forEach((m,i)=>{const pin=new THREE.Mesh(new THREE.CylinderGeometry(3,3,150,8),new THREE.MeshBasicMaterial({color:0xb8904a}));pin.position.set(m.x,75,m.z);sc.add(pin);
  const lb=label([m.n,m.air+' km away · about '+m.km+' km, '+m.min+' min by car'],{bg:'rgba(255,255,255,.95)',fg:'#16202e',fg2:'#7a5a1e'});lb.position.set(m.x,156,m.z);lb.userData.far=1;sc.add(lb);LAB.push(lb);
  const b=document.createElement('button');b.className='row';b.innerHTML='<i></i><span><b></b><small></small></span>';b.querySelector('b').textContent=m.n;b.querySelector('small').textContent=m.air+' km in a straight line · about '+m.km+' km and '+m.min+' min by car';b.onclick=()=>{document.querySelectorAll('.row').forEach(e=>e.classList.remove('on'));b.classList.add('on');const d=Math.hypot(m.x,m.z)||1;fly([m.x*.5,10,m.z*.5],[m.x*.5-m.z/d*d*.75-m.x/d*260,d*.62+260,m.z*.5+m.x/d*d*.75-m.z/d*260])};list.appendChild(b)});
+// ---------- the homes on the developer's availability list
+const HL=new THREE.Group();sc.add(HL);
+const HLM=new THREE.MeshBasicMaterial({color:0xff3f84,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const FN=f=>f===0?'Ground floor':'Floor '+f,TYP=t=>t==='Studio'?'Studio':t.replace('Bedroom',t[0]==='1'?'bedroom':'bedrooms');
+const showHome=u=>{HL.clear();const k=u[1],f=u[2],F=S.fl[k][f],y0=f*FLH,A=new Acc();A.walls(F,y0+.05,y0+FLH-.36,[1,1,1]);HL.add(A.mesh(HLM));let cx=0,cz=0;F.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=F.length;cz/=F.length;
+ const has=u.length>8;if(has){cx=u[7];cz=u[8];const m=new THREE.Mesh(new THREE.SphereGeometry(2.4,20,14),new THREE.MeshBasicMaterial({color:0xff2e78,depthTest:false,transparent:true,opacity:.95}));m.position.set(cx,y0+FLH/2,cz);m.renderOrder=40;HL.add(m)}
+ const lb=label([u[0],TYP(u[3])+' · '+FN(f)],{bg:'rgba(201,74,122,.96)',fg2:'#ffe3ec'});lb.position.set(cx,y0+FLH+5,cz);lb.userData.hl=1;HL.add(lb);LAB.length=LAB.length;HLL=lb;
+ const d=Math.hypot(cx,cz)||1,ox=cx/d,oz=cz/d;fly([cx,y0,cz],[cx+ox*150-oz*60,y0+105,cz+oz*150+ox*60],1500);
+ const c=$('uc');c.hidden=false;c.innerHTML='<button class="x" aria-label="Close">×</button><div class="k"></div><h3></h3><dl></dl><p></p>';c.querySelector('.k').textContent=BN[k]+' · Building '+k;c.querySelector('h3').textContent=u[0]+' · '+TYP(u[3]);
+ const rows=[['Floor',FN(f)+' of ground + 9'],['Home',u[4].toLocaleString()+' sq ft'],['Balcony',u[5].toLocaleString()+' sq ft'],['Total',u[6].toLocaleString()+' sq ft']];if(has)rows.push(['Faces',u[9]==='i'?'The pool courtyard':'Outward, away from the courtyard']);
+ const dl=c.querySelector('dl');rows.forEach(r=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=r[0];b.textContent=r[1];dl.appendChild(a);dl.appendChild(b)});
+ c.querySelector('p').textContent=(has?'Its place on the floor is taken from the developer\'s floor plan (the door on the corridor).':'The floor is marked; its exact place on the floor comes once the floor plans of this building are in.')+' Available on the developer\'s list of '+UN.asof+'.';c.querySelector('.x').onclick=()=>{c.hidden=true;HL.clear();HLL=null}};
+let HLL=null;
+{const U=UN.U,st={b:'',t:''},homes=$('homes');$('hn').textContent='('+U.length+')';
+ const draw=()=>{homes.innerHTML='';const L=U.filter(u=>(!st.b||u[1]===st.b)&&(!st.t||u[3]===st.t));L.forEach(u=>{const b=document.createElement('button');b.className='row';b.innerHTML='<i class="p"></i><span><b></b><small></small></span>';b.querySelector('b').textContent=u[0]+' · '+TYP(u[3]);b.querySelector('small').textContent=BN[u[1]]+' · '+FN(u[2])+' · '+u[6].toLocaleString()+' sq ft with balcony';b.onclick=()=>{document.querySelectorAll('.row').forEach(e=>e.classList.remove('on'));b.classList.add('on');showHome(u)};homes.appendChild(b)});if(!L.length){const e=document.createElement('div');e.className='note';e.textContent='No home of this kind on the list in this building.';homes.appendChild(e)}};
+ const chips=(el,opts,key)=>{opts.forEach(o=>{const b=document.createElement('button');b.textContent=o[1];if(o[0]===st[key])b.className='on';b.onclick=()=>{st[key]=o[0];el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw()};el.appendChild(b)})};
+ chips($('fB'),[['','All buildings'],['A','Aya (A)'],['B','Bina (B)'],['D','Daya (D)']],'b');chips($('fT'),[['','All types'],['Studio','Studio'],['1 Bedroom','1 bed'],['2 Bedroom','2 beds'],['3 Bedroom','3 beds'],['4 Bedroom','4 beds']],'t');draw();
+ const tab=h=>{$('tH').classList.toggle('on',h);$('tA').classList.toggle('on',!h);$('pH').hidden=!h;$('pA').hidden=h};$('tH').onclick=()=>tab(true);$('tA').onclick=()=>tab(false)}
 // ---------- camera moves
 let FL=null;const fly=(t,p,ms=1700)=>{ctl.autoRotate=false;FL={t0:performance.now(),ms,a:ctl.target.clone(),b:new THREE.Vector3(...t),c:cam.position.clone(),d:new THREE.Vector3(...p)}};
 $('home').onclick=()=>{document.querySelectorAll('.row').forEach(e=>e.classList.remove('on'));fly([0,14,0],[-250,170,330])};$('topv').onclick=()=>fly([0,0,0],[0,1900,1]);$('spin').onclick=()=>{ctl.autoRotate=!ctl.autoRotate};
@@ -153,7 +177,7 @@ const V=new THREE.Vector3();
 (function loop(now){requestAnimationFrame(loop);
  if(FL){const u=Math.min(1,(now-FL.t0)/FL.ms),e=u*u*(3-2*u);ctl.target.lerpVectors(FL.a,FL.b,e);cam.position.lerpVectors(FL.c,FL.d,e);if(u>=1)FL=null}
  ctl.update();const dT=cam.position.distanceTo(ctl.target);cam.near=Math.max(2,Math.min(60,dT*.02));cam.far=Math.max(9000,dT*4+9000);cam.updateProjectionMatrix();sc.fog.near=dT+4200;sc.fog.far=dT*1.6+15000;
- const k=Math.tan(cam.fov*Math.PI/360)*2/innerHeight;for(const s of LAB){const d=V.copy(s.position).sub(cam.position).length(),u=s.userData;s.visible=u.near?dT<1000:u.main?dT>=1000:dT>1400;if(!s.visible)continue;const f=d*k;s.scale.set(u.wh[0]*f,u.wh[1]*f,1)}
+ const k=Math.tan(cam.fov*Math.PI/360)*2/innerHeight;for(const s of (HLL?LAB.concat([HLL]):LAB)){const d=V.copy(s.position).sub(cam.position).length(),u=s.userData;s.visible=u.hl?true:u.near?dT<1000&&!HLL:u.main?dT>=1000:dT>1400;if(!s.visible)continue;const f=d*k;s.scale.set(u.wh[0]*f,u.wh[1]*f,1)}
  ren.render(sc,cam)})(performance.now());
 window.SKV={sc,cam,ctl,ren,fly,LAB};
 })().catch(e=>{document.getElementById('lt').textContent='Could not load the 3D view: '+(e&&e.message||e);console.error(e)});
