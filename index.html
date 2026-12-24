@@ -173,6 +173,14 @@ dialog#dlg{width:min(720px,100vw);max-height:100dvh;height:auto;border-radius:18
 #v-tower .wrap{padding-top:10px}
 .t3{position:relative;height:calc(100vh - 190px);min-height:440px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1d2c4a,#0a101d 70%);touch-action:none}
 .t3 canvas{display:block;width:100%;height:100%}
+.pjsw{position:absolute;left:50%;transform:translateX(-50%);top:58px;z-index:1;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(10,16,29,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pjsw button{border:0;border-radius:999px;padding:9px 14px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#cfd7e6;background:transparent;cursor:pointer;white-space:nowrap}
+.pjsw button.on{background:#fff;color:#10192b}
+.t3.touring .pjsw{display:none}
+.t3.pj-sk .pjsw{z-index:32}
+.pjfr{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;background:#dfe9f2}
+.pjcur{position:absolute;inset:0;z-index:31;display:grid;place-items:center;background:linear-gradient(180deg,#bcd3e8,#eef3f8);opacity:0;pointer-events:none;transition:opacity .45s}
+.pjcur.on{opacity:1;pointer-events:auto}.pjcur div{text-align:center;font:500 13px/1.5 Inter,system-ui,sans-serif;color:#4a5668}.pjcur b{display:block;font:700 22px/1.2 Inter,system-ui,sans-serif;color:#10192b;margin-bottom:4px}
 .t3bar{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:2}.t3bar button{flex:0 0 auto}
 .t3bar button{border:1px solid #ffffff33;background:#0b1222cc;color:#fff;border-radius:999px;padding:7px 12px;font:600 13px/1 inherit;backdrop-filter:blur(6px)}
 .t3bar button.on{background:#c29a5b;border-color:#c29a5b;color:#10192b}
@@ -315,7 +323,7 @@ html.guest header,html.guest nav.tabs,html.guest .nbar,html.guest #login{display
   <p class="empty" id="empty" hidden>No units match these filters.</p>
 </div></main>
 </div>
-<main class="view" id="v-tower" hidden><div class="wrap"><div class="t3" id="t3"><div class="t3load" id="t3l">Loading the 3D tower…</div>
+<main class="view" id="v-tower" hidden><div class="wrap"><div class="t3" id="t3"><div class="pjsw" id="pjsw" role="tablist" aria-label="Project"><button data-p="ht" class="on">Al Habtoor Tower</button><button data-p="sk">Sakura Gardens</button></div><div class="pjcur" id="pjcur"><div><b id="pjct"></b><span id="pjcs"></span></div></div><div class="t3load" id="t3l">Loading the 3D tower…</div>
 <div class="t3bar" id="t3f"><input id="t3q" type="search" placeholder="🔍 Search towers" list="t3ql" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-label="Search a tower by name and press Enter"><datalist id="t3ql"></datalist><button data-t="type" id="t3ty" aria-haspopup="true">Type: All ▾</button><button data-t="view" id="t3vw" aria-haspopup="true">View: All ▾</button><button data-t="budget" id="t3bg" aria-haspopup="true">Budget ▾</button><button data-t="avail">Available only</button><button data-t="best">⭐ Best 3</button><button data-t="cmp">⇄ Compare</button><button data-t="hp">💲 Price / sq ft</button><button data-t="hd">🔥 Demand</button><button data-t="ctx" class="on">Surroundings</button></div>
 <div class="t3menu" id="t3tm" hidden></div><button class="t3hc" id="t3hc" hidden>Al Habtoor City only ✕</button><div class="t3ar" id="t3ar" role="group" aria-label="Which district is shown"><button data-ar="0" class="on">All</button><button data-ar="1">Business Bay</button><button data-ar="2">Downtown</button></div>
 <label class="t3nm" id="t3nm"><span>Names</span><input type="range" id="t3ln" min="0" max="100" value="100" aria-label="How many names are shown: slide left and the names fade out"></label><div class="t3leg" id="t3lg"><span><i style="background:#2ecc8a"></i>Available</span><span><i style="background:#f0a83c"></i>Reserved / on hold</span><span><i style="background:#7d8aa5"></i>Not ready yet</span></div>
@@ -2633,6 +2641,14 @@ function guestUI(){const G=GUEST,A=G.A,u=G.u,box=$('t3'),ag=G.d.agent||{},ph=Str
   go.innerHTML=`<div>${FAM(60)}<small>fäm Properties · Royals Team</small><h2>AL HABTOOR TOWER</h2><p>${A?'جولة إلى بيتك · وحدة '+esc(u.u):'A tour to your home · Unit '+esc(u.u)}</p><button>▶ ${A?'ابدأ الجولة':'Start the tour'}</button><a>${A?'أو تجوّل بحرية':'or explore freely'}</a></div>`;box.appendChild(go);
   go.querySelector('button').onclick=()=>{go.remove();T3.startTour()};go.querySelector('a').onclick=()=>go.remove()}
 if(GID)guestBoot();else{try{MAINT=localStorage.getItem('aht_maint')==='1'}catch(e){}maintShow();refresh();maintCheck()}setInterval(()=>{if(GID||document.hidden)return;if(TOKEN)refresh();else if(MAINT&&!MGR)maintCheck()},30000);
+</script>
+<script>
+// the two projects share the 3D tab: Sakura Gardens has its own neighbourhood (it stands 13 km from the tower), opened in the same place
+(function(){var sw=document.getElementById('pjsw'),t3=document.getElementById('t3'),cur=document.getElementById('pjcur');if(!sw||!t3)return;var fr=null,now='ht',busy=false;
+ function go(p){if(p===now||busy)return;busy=true;document.getElementById('pjct').textContent=p==='sk'?'Sakura Gardens':'Al Habtoor Tower';document.getElementById('pjcs').textContent=p==='sk'?'Flying to Falcon City of Wonders, Dubailand':'Flying back to Business Bay';cur.classList.add('on');
+  setTimeout(function(){if(p==='sk'){if(!fr){fr=document.createElement('iframe');fr.className='pjfr';fr.title='Sakura Gardens in 3D';fr.src='sakura.html?embed=1';t3.appendChild(fr)}else{fr.style.display='';try{fr.contentWindow.SKV&&fr.contentWindow.SKV.arrive()}catch(e){}}}else if(fr)fr.style.display='none';
+   now=p;[].forEach.call(sw.querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-p')===p)});t3.classList.toggle('pj-sk',p==='sk');setTimeout(function(){cur.classList.remove('on');busy=false},p==='sk'?900:350)},470)}
+ sw.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.getAttribute('data-p'))})})();
 </script>
 </body>
 </html>
