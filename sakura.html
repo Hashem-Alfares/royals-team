@@ -231,7 +231,7 @@ const V=new THREE.Vector3(),FT_={t:performance.now(),n:0};
  const k=Math.tan(cam.fov*Math.PI/360)*2/innerHeight;for(const s of (HLL?LAB.concat([HLL]):LAB)){const d=V.copy(s.position).sub(cam.position).length(),u=s.userData;s.visible=u.hl?true:u.near?dT<1000&&!HLL:u.main?dT>=1000:dT>1400;if(!s.visible)continue;const f=d*k;s.scale.set(u.wh[0]*f,u.wh[1]*f,1)}
  ren.render(sc,cam);
  // keeps the movement smooth: when frames run slow, the picture is drawn a little less sharp (never below the screen's own size)
- FT_.n++;if(now-FT_.t>1500){const ms=(now-FT_.t)/FT_.n;if(ms>24&&DPR>1&&!document.hidden){DPR=Math.max(1,DPR-.25);ren.setPixelRatio(DPR);resize()}FT_.t=now;FT_.n=0}})(performance.now());
+ FT_.n++;if(now-FT_.t>1500){const ms=(now-FT_.t)/FT_.n;if(ms>24&&ms<120&&DPR>1&&!document.hidden){DPR=Math.max(1,DPR-.25);ren.setPixelRatio(DPR);resize()}FT_.t=now;FT_.n=0}})(performance.now());
 window.SKV={sc,cam,ctl,ren,fly,LAB,arrive,setNight,get dpr(){return DPR},get priced(){return !!PRICE}};
 })().catch(e=>{document.getElementById('lt').textContent='Could not load the 3D view: '+(e&&e.message||e);console.error(e)});
 </script></body></html>
