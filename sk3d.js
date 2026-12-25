@@ -1,7 +1,7 @@
 // Sakura Gardens in 3D. Built from the same engine as Al Habtoor Tower (mk_sk.js); do not edit by hand.
 async function tower3d_sk(){if(T3){T3.resize();T3.paint();return T3}
   try{if(!window.THREE){await loadJs('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js');await loadJs('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')}}catch(e){$('t3l').textContent='Could not load the 3D view. Check the internet and try again.';return}
-  let SITE;try{if(!SKU.length)await skLoad();SITE=await fetch('area/sk/site.json?v=89').then(r=>r.json())}catch(e){$('t3l').hidden=false;$('t3l').textContent='Sakura Gardens could not be loaded. Check the internet and try again.';return}
+  let SITE;try{if(!SKU.length)await skLoad();SITE=await fetch('area/sk/site.json?v=90').then(r=>r.json())}catch(e){$('t3l').hidden=false;$('t3l').textContent='Sakura Gardens could not be loaded. Check the internet and try again.';return}
   let SKINB=false,SKHYV=null;const SKHY=()=>{try{return !TOUR&&!WALK&&!SUN}catch(e){return true}},SAK=true,UNITS=SKU,prs=a=>{const p=[];for(let i=0;i+1<a.length;i+=2)p.push([a[i],a[i+1]]);return p},PLOT=prs(SITE.plot),HPOS=()=>new THREE.Vector3(-205,158,345),HTGT=()=>new THREE.Vector3(0,8,-10);
   $('t3l').hidden=true;const box=$('t3'),FH=3.8,TOP=11,MOB=innerWidth<700;
   const ren=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,MOB?1.75:2));box.prepend(ren.domElement);
@@ -103,7 +103,7 @@ async function tower3d_sk(){if(T3){T3.resize();T3.paint();return T3}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g};
   const T_SKF=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let q=11;const rn=()=>(q=q*16807%2147483647)/2147483647;
     for(let r=0;r<4;r++){const Y=r*64;for(let k=0;k<8;k++){const v=rn(),g=x.createLinearGradient(0,Y,0,Y+64);
-        if(v<.2){g.addColorStop(0,'#efe8da');g.addColorStop(1,'#d9d0bf')}       // a white rendered wall panel between the windows
+        if(v<.07){g.addColorStop(0,'#efe8da');g.addColorStop(1,'#d9d0bf')}       // a white rendered wall panel between the windows
         else{const w=rn();g.addColorStop(0,`rgb(${142+w*26|0},${142+w*24|0},${132+w*22|0})`);g.addColorStop(.5,`rgb(${102+w*18|0},${104+w*18|0},${99+w*16|0})`);g.addColorStop(1,`rgb(${74+w*12|0},${76+w*12|0},${74+w*12|0})`)}
         x.fillStyle=g;x.fillRect(k*32,Y,32,64)}
       x.fillStyle='rgba(243,238,226,.95)';for(let k=0;k<=8;k++)x.fillRect(k*32-1,Y,2,64);
@@ -504,8 +504,8 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  Promise.all([fetch('area/sk/ctx.json?v=89').then(r=>r.json()),fetch('area/sk/bb.json?v=89').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/sk/gd.json?v=89').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
-      fetch('area/sk/gd2.json?v=89').then(r=>r.json()).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
+  Promise.all([fetch('area/sk/ctx.json?v=90').then(r=>r.json()),fetch('area/sk/bb.json?v=90').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)fetch('area/sk/gd.json?v=90').then(r=>r.json()).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
+      fetch('area/sk/gd2.json?v=90').then(r=>r.json()).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
     if(D.SEA)flat('sea',[D.SEA],0x17496e,.3);flat('water',D.W,0x1f6aa0,.55);flat('park',D.K,0x1f4a35,.45);
     // with the realistic ground the water is a real surface on top of it, drawn to the surveyed banks near the tower: it moves, mirrors the sky and catches the sun
     if(GREAL&&!SAK){flat('water',[BANK[0].concat(BANK[1])],0x1f6aa0,.57);['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=WATER;m.receiveShadow=false;if(k==='water')m.position.y=.97-.55}))}
@@ -660,7 +660,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       const m=new THREE.Mesh(bg,kd==='low'||kd==='frm'?new THREE.MeshLambertMaterial({side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:kd==='tall'||kd==='tallU'?60:14,specular:kd==='tall'||kd==='tallU'?0x2a3440:0x0c0e10,envMap:ENV,reflectivity:.1,combine:THREE.MixOperation}));m.castShadow=m.receiveShadow=true;m.userData.bk=[kd,+k.slice(-1)];CTX.add(m);BM[k]=m});
     // ---- every other building of the map (the villas and blocks of Jumeirah, Al Wasl, Al Safa, Al Quoz, Satwa, Zabeel ...), each on its own outline at its own height (OpenStreetMap):
     //      low boxes in the same sand and white tones, in one-kilometre pieces so that only the pieces in sight are drawn, and built a few thousand at a time so that the picture never stops ----
-    fetch(MOB?'area/sk/bld_m.json?v=89':'area/sk/bld.json?v=89').then(r=>r.json()).then(d=>{const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
+    fetch(MOB?'area/sk/bld_m.json?v=90':'area/sk/bld.json?v=90').then(r=>r.json()).then(d=>{const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
       const setup=()=>{mat.vertexColors=DAY;mat.map=DAY?T_DAY:null;mat.emissiveMap=null;mat.emissive.setHex(DAY?0xffe1b0:0x10141d);first.userData.e0=DAY?NK*.07:1;mat.needsUpdate=true;bmDim()};
       const make=()=>{const fx=ctl.target.x,fz=ctl.target.z,dist=k=>{const q=k.split(',');return Math.hypot(q[0]*1000+500-fx,q[1]*1000+500-fz)},ks=Object.keys(cells).sort((a,b)=>dist(a)-dist(b));let n=0;const step=()=>{const t0=performance.now();while(n<ks.length&&performance.now()-t0<9){const G=cells[ks[n++]];if(!G.idx.length)continue;const bg=new THREE.BufferGeometry();
             bg.setAttribute('position',new THREE.Float32BufferAttribute(G.pos,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(G.col,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(G.uv,2));bg.setIndex(G.idx);bg.computeVertexNormals();
@@ -722,13 +722,19 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       // which way is out of a ring at the point of it nearest to (x,z)
       outN=(R,x,z)=>{let bd=1e18,nx=0,nz=1;for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2)),px=a[0]+dx*t,pz=a[1]+dz*t,d=(px-x)*(px-x)+(pz-z)*(pz-z);if(d<bd){bd=d;const l=Math.sqrt(l2);nx=dz/l;nz=-dx/l}}return inR(R,x+nx*.7,z+nz*.7)?[-nx,-nz]:[nx,nz]},
       inset=(R,d)=>R.map((p,i)=>{const a=R[(i+R.length-1)%R.length],b=R[(i+1)%R.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;let nx=dz/l,nz=-dx/l;if(!inR(R,p[0]-nx*.4,p[1]-nz*.4)){nx=-nx;nz=-nz}return[p[0]-nx*d,p[1]-nz*d]});
-    let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,WH=[.95,.92,.85],RF=[.66,.65,.62],DK=[.82,.77,.68],SL=mk(),GLS=mk(),PLN=mk(),colM=[],canM=[],shr=[];
+    let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,WH=[.95,.92,.85],RF=[.66,.65,.62],DK=[.82,.77,.68],SL=mk(),GLS=mk(),PLN=mk(),colM=[],canM=[],shr=[],strut=[],ringM=[],
+      nearP=(R,x,z)=>{let bd=1e18,o=null;for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),px=a[0]+dx*t,pz=a[1]+dz*t,d=(px-x)*(px-x)+(pz-z)*(pz-z);if(d<bd){bd=d;o=[px,pz]}}return[o,Math.sqrt(bd)]};
     Object.keys(SITE.bld).forEach(k=>{const B=SITE.bld[k],n=B.lv,FLr=B.fl.map(prs),SLr=B.sl.map(prs),RFr=prs(B.rf);SKCOL[k]=B.cl.map(prs);
       for(let i=1;i<n;i++){const y=i*FH;plate(SL,FLr[i],y,i===n-1?DK:WH);band(SL,FLr[i],y-.42,y+.02,WH);band(GLS,SLr[i],y+.02,y+1.08,null,0);band(PLN,inset(SLr[i],.42),y+.03,y+.62,null,5.2)}
       const yt=n*FH;plate(SL,RFr,yt,RF);band(SL,RFr,yt-.5,yt+.55,WH);
-      for(let i=0;i<n;i++)SKCOL[k][i].forEach(c=>{const cov=i+1<n?inR(FLr[i+1],c[0],c[1]):inR(RFr,c[0],c[1]);colM.push([c[0],i*FH,c[1],cov?1:.9]);
-        if(i>0){const o=outN(SLr[i],c[0],c[1]),r=.5+.45*rnd();shr.push([c[0]+o[0]*.55,i*FH+.2,c[1]+o[1]*.55,r,rnd()])}
-        if(!cov)canM.push([c[0],i*FH+FH*.9,c[1],1.35+1.25*rnd()])});
+      for(let i=0;i<n;i++)SKCOL[k][i].forEach(c=>{const cov=i+1<n?inR(FLr[i+1],c[0],c[1]):inR(RFr,c[0],c[1]);if(i>0)ringM.push([c[0],i*FH+.09,c[1]]);
+        // under the floor above the column goes straight up; at the stepped ends it leans back to the edge of the next floor
+        const up=cov?null:nearP(i+1<n?FLr[i+1]:RFr,c[0],c[1]),lean=up&&up[1]<6.5;if(cov)colM.push([c[0],i*FH,c[1],1]);else if(lean)strut.push([c[0],i*FH,c[1],up[0][0],(i+1)*FH-.1,up[0][1]]);else colM.push([c[0],i*FH,c[1],.9]);
+        if(i>0){const o=outN(SLr[i],c[0],c[1]),r=.34+.34*rnd(),t=(rnd()-.5)*2.6;shr.push([c[0]-o[0]*.35+o[1]*t,i*FH+.3,c[1]-o[1]*.35-o[0]*t,r,rnd()])}
+        if(!cov&&!lean)canM.push([c[0],i*FH+FH*.9,c[1],1.35+1.25*rnd()])});
+      // the white discs all round the roof, on thin posts, at two heights
+      {const P=[];RFr.forEach((a,i)=>{const b=RFr[(i+1)%RFr.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);P.push([a,b,l])});const LT=P.reduce((a,p)=>a+p[2],0),N=Math.round(LT/(MOB?5.2:4.1));let j=0,acc=0;for(let q=0;q<N;q++){const at=(q+.3*rnd())*LT/N;while(j<P.length-1&&acc+P[j][2]<at)acc+=P[j++][2];const [a,b,l]=P[j],t=l?(at-acc)/l:0,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,o=outN(RFr,x,z),px=x+o[0]*1.25,pz=z+o[1]*1.25;if(inR(RFr,px,pz))continue;
+          const y=yt+(q&1?1.0:2.1)+.3*rnd(),on=inR(FLr[n-1],px,pz)?(n-1)*FH:yt-.5;strut.push([px,on,pz,px,y,pz,.42]);canM.push([px,y,pz,1.25+.95*rnd()])}}
       topPts(SLr[1],n*FH+3)});
     const slabM=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),sm=new THREE.Mesh(geo(SL),slabM);sm.castShadow=sm.receiveShadow=true;roof.add(sm);
     const gm=new THREE.Mesh(geo(GLS),new THREE.MeshPhongMaterial({color:0xe9f0ee,transparent:true,opacity:.17,shininess:120,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false}));gm.renderOrder=3;roof.add(gm);
@@ -738,7 +744,10 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
     const pm=new THREE.Mesh(geo(PLN),new THREE.MeshLambertMaterial({map:leafStrip,alphaTest:.5,side:THREE.DoubleSide}));roof.add(pm);
     const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S3=new THREE.Vector3(),whiteM=new THREE.MeshLambertMaterial({color:0xf4efe3});
-    const cols=new THREE.InstancedMesh(new THREE.BoxGeometry(.3,FH,.3).translate(0,FH/2,0),whiteM,colM.length);colM.forEach((c,i)=>{M.compose(V.set(c[0],c[1],c[2]),Q,S3.set(1,c[3],1));cols.setMatrixAt(i,M)});cols.castShadow=true;cols.frustumCulled=false;roof.add(cols);
+    const cg=new THREE.CylinderGeometry(.23,.23,1,MOB?6:9,1,true).translate(0,.5,0),cols=new THREE.InstancedMesh(cg,whiteM,colM.length+strut.length),Yax=new THREE.Vector3(0,1,0),dv3=new THREE.Vector3(),Qs=new THREE.Quaternion();colM.forEach((c,i)=>{M.compose(V.set(c[0],c[1],c[2]),Q,S3.set(1,c[3]*FH,1));cols.setMatrixAt(i,M)});
+    strut.forEach((c,i)=>{dv3.set(c[3]-c[0],c[4]-c[1],c[5]-c[2]);const l=dv3.length(),k=c[6]||.9;Qs.setFromUnitVectors(Yax,dv3.divideScalar(l));M.compose(V.set(c[0],c[1],c[2]),Qs,S3.set(k,l,k));cols.setMatrixAt(colM.length+i,M)});cols.castShadow=true;cols.frustumCulled=false;roof.add(cols);
+    // a flat round collar on every column at every floor
+    {const g=new THREE.InstancedMesh(new THREE.CylinderGeometry(.74,.74,.13,MOB?9:16),whiteM,ringM.length);ringM.forEach((c,i)=>{M.compose(V.set(c[0],c[1],c[2]),Q,S3.set(1,1,1));g.setMatrixAt(i,M)});g.frustumCulled=false;g.receiveShadow=true;roof.add(g)}
     const cans=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,.92,.16,MOB?14:22),whiteM,canM.length);canM.forEach((c,i)=>{M.compose(V.set(c[0],c[1],c[2]),Q,S3.set(c[3],1,c[3]));cans.setMatrixAt(i,M)});cans.castShadow=true;cans.frustumCulled=false;roof.add(cans);
     const shG=new THREE.IcosahedronGeometry(1,MOB?0:1),shM=new THREE.MeshLambertMaterial({color:0xffffff}),shrubs=new THREE.InstancedMesh(shG,shM,shr.length),cc=new THREE.Color();
     shr.forEach((c,i)=>{M.compose(V.set(c[0],c[1]+c[3]*.55,c[2]),Q,S3.set(c[3],c[3]*.8,c[3]));shrubs.setMatrixAt(i,M);const f=c[4];shrubs.setColorAt(i,f<.88?cc.setRGB(.17+.14*f,.34+.2*f,.13+.07*f):f<.95?cc.setRGB(.82,.36,.52):cc.setRGB(.93,.66,.76))});shrubs.frustumCulled=false;roof.add(shrubs);SKCOL.shrubs=shrubs;
@@ -1068,7 +1077,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   function drvCard(){const el=$('t3i');el.classList.remove('twc','hcc','bst','cmpc');el.classList.add('drv');el.hidden=false;const km=d=>(d/1000).toFixed(1)+' km';
     const q=DRS&&DRL&&DRL.find(r=>r.n===DRS);if(q&&box.clientWidth<760&&!DRO)el.innerHTML=`<b>${esc(q.n)}</b><small>${km(q.d)} \u00b7 ${Math.ceil(q.t/60)} min by car, without traffic</small><button class="hcx" data-open="1">All places</button>`;else el.innerHTML='<b>By car from Sakura Gardens</b><small>Real roads, without traffic. Tap a place to see its road.</small>'+(DRL?`<div class="drt">${Object.entries(DRN).map(([k,v])=>`<button data-g="${k}"${k===DRG?' class="on"':''}>${v}</button>`).join('')}</div><div class="drl">${DRL.filter(r=>r.g===DRG).map(r=>`<button data-n="${esc(r.n)}"${r.n===DRS?' class="on"':''}><span>${esc(r.n)}</span><em>${km(r.d)}</em><i>${Math.ceil(r.t/60)} min</i></button>`).join('')}</div>${DRS?'<button class="hcx" data-all="1">Show the five main routes</button>':''}`:'<p>Loading\u2026</p>');
     el.onclick=e=>{const b=e.target.closest('button');if(!b||!el.classList.contains('drv'))return;e.stopPropagation();if(b.dataset.open){DRO=true;drvCard()}else if(b.dataset.g){DRG=b.dataset.g;drvCard()}else if(b.dataset.n){DRO=false;drvShow(b.dataset.n)}else if(b.dataset.all)drvShow(null)};
-    if(!DRL)fetch('area/sk/routes.json?v=89').then(r=>r.json()).then(j=>{DRL=j;if(REACHG.visible)drvCard()}).catch(()=>{const p=el.querySelector('p');if(p)p.textContent='The list could not be loaded.'})}
+    if(!DRL)fetch('area/sk/routes.json?v=90').then(r=>r.json()).then(j=>{DRL=j;if(REACHG.visible)drvCard()}).catch(()=>{const p=el.querySelector('p');if(p)p.textContent='The list could not be loaded.'})}
   let dline=null;
   // ---- a tower in Business Bay or Downtown, picked on the map: its name, height, floors and status for everyone; sale and rent levels for the signed-in team only ----
   const selTower=i=>{if(SELG){CTX.remove(SELG);SELG.traverse(o=>{if(o.geometry)o.geometry.dispose()});SELG=null}const was=SELT;SELT=i;if(was>=0&&was!==i){const q=LBL.find(s=>s.userData.tw===was);if(q)q.userData.pri=q.userData.p0}if(i<0)return;const t=TWR[i],sp=LBL.find(s=>s.userData.tw===i);if(sp)sp.userData.pri=12.5;if(!t.V.length)return;
@@ -1705,6 +1714,8 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       {const c=LD.plaza,o=[];for(let a=0;a<=28;a++)o.push([c[0]+Math.cos(a*Math.PI/14)*c[2]*.7,c[1]+Math.sin(a*Math.PI/14)*c[2]*.7]);add('man',o,0,0,h(4),.9);add('robe',o,1.4,1,h(3),.85)}
       // players on the two courts, and people along the shop fronts
       {const C=LD.court,a=-C[2]*Math.PI/180,at=(l,k)=>[C[0]+Math.cos(-a)*l-Math.sin(-a)*k,C[1]+Math.sin(-a)*l+Math.cos(-a)*k];[[-17,-2,4.2],[-4,2,4.6],[11.5,1,2.6],[20,-1,2.4]].forEach((q,i)=>{const o=[];for(let t=0;t<=20;t++)o.push(at(q[0]+Math.cos(t*Math.PI/10)*q[2],q[1]+Math.sin(t*Math.PI/10)*q[2]*.8));add('man',o,0,i&1,i<2?3:2,1.9)})}
+      // people on the red square, walking round its beds
+      (LD.tipbeds||[]).forEach((c,i)=>{const o=[];for(let t=0;t<=16;t++)o.push([c[0]+Math.cos(t*Math.PI/8)*(c[2]+1),c[1]+Math.sin(t*Math.PI/8)*(c[2]+1)]);add(i%3===2?'robe':'man',o,0,i&1,2,1.1)});
       {const W4=smooth(prs(LD.shopwalk),2);[0,1].forEach(rv=>{add('man',W4,.6,rv,h(8),1.1,0,1);add('robe',W4,.6,rv,h(4),1,0,1)})}
       Object.entries(sets).forEach(([k,st])=>{const m=PEOPLE.crowd(k,st,rnd);if(m){CTX.add(m);LIFE.push({m,sets:st})}});
       // lamps: low ones along the garden ways, tall ones by the road; warm light on the ground after dark
