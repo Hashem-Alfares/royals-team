@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Al Habtoor Tower · Rent offer</title>
 <meta name="robots" content="noindex">
@@ -54,10 +54,10 @@ const m2=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maxi
     ${(d.photos||[]).length?`<div class="gal">${d.photos.map(p=>`<img loading="lazy" src="${esc(p)}" alt="">`).join('')}</div>`:''}
     <div class="sec"><h2>${L.det}</h2><div class="facts"><div><small>${L.type}</small><b>${esc(d.typeL)}</b></div><div><small>${L.floor}</small><b>${esc(d.floor)}</b></div><div><small>${L.size}</small><b>${m2(d.size)} ${L.sqft}</b></div><div><small>${L.view}</small><b>${esc(d.viewL)}</b></div></div></div>
     ${d.noOffer?'':`<div class="sec"><h2>${L.price}</h2><small style="color:var(--mut)">${L.annual}</small><div class="big">${M(d.rent)}</div>
-     <div class="ln"><span>${L.pay}</span><b>${L.ch(d.cq)}</b></div>${d.mv?`<div class="ln"><span>${L.mvin}</span><b>${esc(d.mv)}</b></div>${d.freeEnd?`<div class="ln"><span>${L.fr}</span><b>${esc(d.mv)} – ${esc(d.freeEnd)}</b></div>`:''}<div class="ln"><span>${d.cs?L.con:L.tenU}</span><b>${d.cs?esc(d.cs)+' – ':''}${esc(d.end)}</b></div>${d.cs?'':`<small style="display:block;color:var(--mut);margin:2px 0 6px">${esc(d.tenNote||'')}</small>`}`:''}
-     <div class="to">${L.toH}</div>${(d.sched||[]).map(c=>`<div class="ln"><span>${L.chq} ${c.no} · ${esc(c.date)}</span><b>${M(c.amt)}</b></div>`).join('')}
-     <div class="ln"><span>${L.dep} (${d.depPct}%)</span><b>${M(d.dep)}</b></div>
-     <div class="to">${L.toF}</div><div class="ln"><span>${L.fee} (${d.feePct}%)</span><b>${M(d.fee)}</b></div><div class="ln"><span>${L.vat} (${d.vatPct}%)</span><b>${M(d.vat)}</b></div><div class="ln"><span>${L.ftot}</span><b>${M(d.feeTotal)}</b></div>
+     <div class="ln"><span>${L.pay}</span><b>${L.ch(+d.cq||1)}</b></div>${d.mv?`<div class="ln"><span>${L.mvin}</span><b>${esc(d.mv)}</b></div>${d.freeEnd?`<div class="ln"><span>${L.fr}</span><b>${esc(d.mv)} – ${esc(d.freeEnd)}</b></div>`:''}<div class="ln"><span>${d.cs?L.con:L.tenU}</span><b>${d.cs?esc(d.cs)+' – ':''}${esc(d.end)}</b></div>${d.cs?'':`<small style="display:block;color:var(--mut);margin:2px 0 6px">${esc(d.tenNote||'')}</small>`}`:''}
+     <div class="to">${L.toH}</div>${(d.sched||[]).map(c=>`<div class="ln"><span>${L.chq} ${+c.no||''} · ${esc(c.date)}</span><b>${M(c.amt)}</b></div>`).join('')}
+     <div class="ln"><span>${L.dep} (${+d.depPct}%)</span><b>${M(d.dep)}</b></div>
+     <div class="to">${L.toF}</div><div class="ln"><span>${L.fee} (${+d.feePct}%)</span><b>${M(d.fee)}</b></div><div class="ln"><span>${L.vat} (${+d.vatPct}%)</span><b>${M(d.vat)}</b></div><div class="ln"><span>${L.ftot}</span><b>${M(d.feeTotal)}</b></div>
      <div class="due"><b>${L.due}</b><span>${A?'الحبتور':'Al Habtoor'}: ${L.first} + ${L.dep} = <b>${M(Math.round((d.sched[0].amt+d.dep)*100)/100)}</b></span><span>${A?'فام العقارية':'fäm Properties'}: ${L.ftot} = <b>${M(d.feeTotal)}</b></span></div></div>`}
     ${d.promo?`<div class="promo"><b>${L.promo}</b>${L.promoT}</div>`:''}
     ${d.plan?`<div class="sec"><h2>${L.plan}</h2><img class="plan" src="${esc(d.plan)}" alt=""></div>`:''}
