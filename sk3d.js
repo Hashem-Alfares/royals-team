@@ -1,7 +1,7 @@
 // Sakura Gardens in 3D. Built from the same engine as Al Habtoor Tower (mk_sk.js); do not edit by hand.
 async function tower3d_sk(){if(T3){T3.resize();T3.paint();return T3}
   try{if(!window.THREE){await loadJs('lib/three.min.js');await loadJs('lib/OrbitControls.js')}}catch(e){t3Fail();return}
-  let SITE;try{if(!SKU.length)await skLoad();SITE=await fetch('area/sk/site.json?v=111').then(r=>r.json())}catch(e){$('t3l').hidden=false;$('t3l').textContent='Sakura Gardens could not be loaded. Check the internet and try again.';return}
+  let SITE;try{if(!SKU.length)await skLoad();SITE=await fetch('area/sk/site.json?v=112').then(r=>r.json())}catch(e){$('t3l').hidden=false;$('t3l').textContent='Sakura Gardens could not be loaded. Check the internet and try again.';return}
   let SKINB=false,SKHYV=null;const SKHY=()=>{try{return !TOUR&&!WALK&&!SUN}catch(e){return true}},SAK=true,UNITS=SKU,prs=a=>{const p=[];for(let i=0;i+1<a.length;i+=2)p.push([a[i],a[i+1]]);return p},PLOT=prs(SITE.plot),HPOS=()=>new THREE.Vector3(-205,158,345),HTGT=()=>new THREE.Vector3(0,8,-10);
   $('t3l').hidden=true;const box=$('t3'),FH=3.8,TOP=11,MOB=innerWidth<700;
   const ren=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,MOB?1.75:2));box.prepend(ren.domElement);
@@ -514,8 +514,8 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  Promise.all([again_(()=>fetch('area/sk/ctx.json?v=111').then(r=>r.json())),fetch('area/sk/bb.json?v=111').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)again_(()=>fetch('area/sk/gd.json?v=111').then(r=>r.json())).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
-      again_(()=>fetch('area/sk/gd2.json?v=111').then(r=>r.json())).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
+  Promise.all([again_(()=>fetch('area/sk/ctx.json?v=112').then(r=>r.json())),fetch('area/sk/bb.json?v=112').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)again_(()=>fetch('area/sk/gd.json?v=112').then(r=>r.json())).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
+      again_(()=>fetch('area/sk/gd2.json?v=112').then(r=>r.json())).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
     if(D.SEA)flat('sea',[D.SEA],0x17496e,.3);flat('water',D.W,0x1f6aa0,.55);flat('park',D.K,0x1f4a35,.45);
     // with the realistic ground the water is a real surface on top of it, drawn to the surveyed banks near the tower: it moves, mirrors the sky and catches the sun
     if(GREAL&&!SAK){flat('water',[BANK[0].concat(BANK[1])],0x1f6aa0,.57);['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=WATER;m.receiveShadow=false;if(k==='water')m.position.y=.97-.55}))}
@@ -625,14 +625,16 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     // Inside that district the older, flat outlines are left out; the towers the app models by hand (Al Habtoor City, the Marriott Marquis, Burj Khalifa) stay as they are.
     const BBR=BB&&BB.R,inBB=(x,z)=>{if(SAK||!BBR||x<BBR.x0||x>BBR.x1||z<BBR.z0||z>BBR.z1)return false;const t=SZF.T(x,z),l=SZF.LAT(x,z);
       return t>=BBR.t0&&t<=BBR.t1&&l>=BBR.l0&&l<=BBR.l1&&!(inHC(x,z)||Math.hypot(x-2115,z+1662)<95||(Math.abs(x-500)<70&&Math.abs(z+385)<85)||Math.hypot(x,z)<85)};
-    const vol=(G,c,pts,y0,y1,us,fs,sl)=>{const n=pts.length,lo=y0>1?.9:.78,U=a=>fs===3?.005:fs===1?.125:a/us,W=y=>fs===3?.005:fs===2?.125:y/us;let L=0,yt=()=>y1;
-      if(sl){let a=1e9,b=-1e9;pts.forEach(p=>{const d=p[0]*sl[1]+p[1]*sl[2];if(d<a)a=d;if(d>b)b=d});const k=b>a?Math.min(sl[0],y1-y0)/(b-a):0;yt=p=>y1-(p[0]*sl[1]+p[1]*sl[2]-a)*k}
-      for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1]),ya=yt(a),yq=yt(q);G.pos.push(a[0],y0,a[1],q[0],y0,q[1],a[0],ya,a[1],q[0],yq,q[1]);
-        G.uv.push(U(L),W(y0),U(L+l),W(y0),U(L),W(ya),U(L+l),W(yq));L+=l;for(let k=0;k<4;k++){const f=k<2?lo:1;G.col.push(c[0]*f,c[1]*f,c[2]*f)}G.idx.push(G.base,G.base+1,G.base+2,G.base+1,G.base+3,G.base+2);G.base+=4}
+    const vol=(G,c,pts,y0,y1,us,fs,sl)=>{const n=pts.length,lo=y0>1?.9:.78,U=a=>fs===3?.005:fs===1?.125:a/us,W=y=>fs===3?.005:fs===2?.125:y/us;let L=0,yt=()=>y1,yb=()=>y0;
+      if(sl&&sl.f){yt=p=>Math.min(y1,sl.f(p));yb=p=>Math.min(y0,sl.f(p))}
+      else if(sl){let a=1e9,b=-1e9;pts.forEach(p=>{const d=p[0]*sl[1]+p[1]*sl[2];if(d<a)a=d;if(d>b)b=d});const k=b>a?Math.min(sl[0],y1-y0)/(b-a):0;yt=p=>y1-(p[0]*sl[1]+p[1]*sl[2]-a)*k}
+      for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1]),ya=yt(a),yq=yt(q),ba=yb(a),bq=yb(q);G.pos.push(a[0],ba,a[1],q[0],bq,q[1],a[0],ya,a[1],q[0],yq,q[1]);
+        G.uv.push(U(L),W(ba),U(L+l),W(bq),U(L),W(ya),U(L+l),W(yq));L+=l;for(let k=0;k<4;k++){const f=k<2?lo:1;G.col.push(c[0]*f,c[1]*f,c[2]*f)}G.idx.push(G.base,G.base+1,G.base+2,G.base+1,G.base+3,G.base+2);G.base+=4}
       let tri;try{tri=THREE.ShapeUtils.triangulateShape(pts.map(p=>new THREE.Vector2(p[0],p[1])),[])}catch(e){tri=[]}pts.forEach(p=>{G.pos.push(p[0],yt(p),p[1]);G.uv.push(.005,.005);G.col.push(c[0]*.92,c[1]*.92,c[2]*.92)});tri.forEach(t=>G.idx.push(G.base+t[0],G.base+t[1],G.base+t[2]));G.base+=n};
     const EXTRA=[],addB=(b,bi)=>{let h=b[0];if(b.ci!==undefined)bi=b.ci;const pts=[];for(let i=1;i<b.length-1;i+=2)pts.push([b[i],b[i+1]]);const n=pts.length;if(n<3)return;
       const cx=pts.reduce((s,p)=>s+p[0],0)/n,cz=pts.reduce((s,p)=>s+p[1],0)/n;if((Math.hypot(cx-BKX,cz-BKZ)<75&&h>150)||inHC(cx,cz)||inBB(cx,cz))return;if(h>=60?Math.hypot(cx-BKX,cz-BKZ)>140:h>=10&&Math.hypot(cx,cz)<2200)topPts(pts,h);
       const ar=Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%n];return s+p[0]*q[1]-q[0]*p[1]},0))/2;
+      if(!SAK&&Math.hypot(cx+452,cz-7)<45&&h>150)return;      // Safa One: drawn as its two towers with the named buildings
       if(!SAK&&Math.hypot(cx+100,cz-85)<20&&h>150&&!b.split){const pod=[26];pts.forEach(p=>pod.push(p[0],p[1]));pod.split=1;EXTRA.push(pod);return}
       if(h>=90&&ar>2600&&!b.split){const k=Math.max(.45,Math.min(.8,Math.sqrt(1750/ar)));const pod=[Math.min(28,h*.1)],shaft=[h];pts.forEach(p=>{pod.push(p[0],p[1]);shaft.push(cx+(p[0]-cx)*k,cz+(p[1]-cz)*k)});pod.split=shaft.split=1;EXTRA.push(pod,shaft);return}
       if(h>=140&&!b.split){const cr=[h];pts.forEach(p=>cr.push(cx+(p[0]-cx)*.7,cz+(p[1]-cz)*.7));cr.split=1;cr.ci=bi;EXTRA.push(cr);h*=.91}
@@ -646,7 +648,9 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       const wire=(pts,y0,y1,site)=>{const n=pts.length,st=n>16?Math.ceil(n/12):1;for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n];GE.push(a[0],y0,a[1],q[0],y0,q[1],a[0],y1,a[1],q[0],y1,q[1]);if(i%st===0)GE.push(a[0],y0,a[1],a[0],y1,a[1])}
         if(!site)for(let y=y0+36;y<y1-12;y+=36)for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n];GE.push(a[0],y,a[1],q[0],y,q[1])}};
       // a facade colour recorded on the map (15 bits) as a tint for the window texture; the direction and fall of every single-slope roof
-      const C15M=new Map(),C15=(tn,tx,q)=>{const key=tn*4+q;let c=C15M.get(key);if(!c){c=TINT([(tn>>10&31)/31,(tn>>5&31)/31,(tn&31)/31],tx);C15M.set(key,c)}return c},SLM={};(BB.S||[]).forEach(r=>{const a=r[2]*Math.PI/180;SLM[r[0]]=[r[1],Math.sin(a),-Math.cos(a)]});
+      const C15M=new Map(),C15=(tn,tx,q)=>{const key=tn*4+q;let c=C15M.get(key);if(!c){c=TINT([(tn>>10&31)/31,(tn>>5&31)/31,(tn&31)/31],tx);C15M.set(key,c)}return c},SLM={};(BB.S||[]).forEach(r=>{const a=r[2]*Math.PI/180;SLM[r[0]]=[r[1],Math.sin(a),-Math.cos(a),r[3]||0]});
+      // a roof that falls away in a curve from one end of the tower to the other
+      const curve=(s,pts,h)=>{if(!s||!s[3])return s;let a=1e9,b=-1e9;pts.forEach(p=>{const d=p[0]*s[1]+p[1]*s[2];a=Math.min(a,d);b=Math.max(b,d)});return{f:p=>h-s[0]*Math.pow(Math.max(0,(p[0]*s[1]+p[1]*s[2]-a)/(b-a)),s[3])}};
       const UCT={};BB.V.forEach(v=>{const ti=v[0],fl=v[5];if(ti<0||(fl&16)||!(fl&65))return;const tr=BB.T[ti],pg=tr[9],Ht=tr[3];if(!(pg>0)||!(Ht>0))return;
         const u=UCT[ti]||(UCT[ti]={Hs:Ht*Math.min(1,Math.max(0,(pg-5)/60)),Hf:Ht*Math.min(1,Math.max(0,(pg-28)/55)),top:-1,tn:0,pg,v:null});
         if((fl&64)&&!(fl&1)&&v[3]>u.Hs)u.Hs=v[3];if((fl&1)&&v[3]>u.top){u.top=v[3];u.tn=v[1];u.v=v}});
@@ -668,12 +672,12 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
         // a tower under construction whose final height is published is drawn as it stands: glass from the ground as far up as the cladding has come, the bare frame above that as far as it has been cast, a crane on top,
         // and only what is still to be built as the planned volume in gold. How far each has come is worked out from the project's official completion percentage (Dubai Land Department); a frame the map already records higher counts as it stands.
         const U=ti>=0&&!(fl&16)&&(fl&65)?UCT[ti]:null;
-        if(U){let y0=mh;
-          if(U.Hf>y0+.5){const y1=Math.min(h,U.Hf);vol(bkt('tallU'+ar),U.tn>=32768?C15(U.tn,TXG,0):GL[U.tn%GL.length],pts,y0,y1,[14,16,18,20][U.tn%4],0);y0=y1}
-          if(U.Hs>y0+.5&&y0<h-.5){const y1=Math.min(h,U.Hs);vol(bkt('frm'+ar),FRMC,pts,y0,y1,16,0);y0=y1}
+        if(U){let y0=mh;const CV=curve(SLM[vi],pts,h);
+          if(U.Hf>y0+.5){const y1=Math.min(h,U.Hf);vol(bkt('tallU'+ar),U.tn>=32768?C15(U.tn,TXG,0):GL[U.tn%GL.length],pts,y0,y1,[14,16,18,20][U.tn%4],0,CV);y0=y1}
+          if(U.Hs>y0+.5&&y0<h-.5){const y1=Math.min(h,U.Hs);vol(bkt('frm'+ar),FRMC,pts,y0,y1,16,0,CV);y0=y1}
           if((fl&1)&&y0>mh+.5&&y0>=10)topPts(pts,y0);
           if(v===U.v&&U.pg<80){let cx=0,cz=0;pts.forEach(p=>{cx+=p[0]/pts.length;cz+=p[1]/pts.length});crane(bkt('frm'+ar),cx,cz,y0>mh+.5?y0:Math.min(mh,U.Hs),ti)}
-          if((fl&1)&&y0<h-.5){const gh=gho(ar);ghost=gh.g;GE=gh.e;vol(ghost,[1,.86,.6],pts,y0,h,16);wire(pts,y0,h,0)}return}
+          if((fl&1)&&y0<h-.5){const gh=gho(ar);ghost=gh.g;GE=gh.e;vol(ghost,[1,.86,.6],pts,y0,h,16,0,CV);wire(pts,y0,h,0)}return}
         if(fl&1){const gh=gho(ar);ghost=gh.g;GE=gh.e;vol(ghost,fl&16?[1,.62,.22]:[1,.86,.6],pts,mh,h,16);wire(pts,mh,h,fl&16);return}      // announced, its height or its progress not published: the planned volume in gold
         if(fl&64){vol(bkt('frm'+ar),FRMC,pts,mh,h,16,0);return}      // what the map records as standing of such a tower: the bare frame, floor by floor, no glass and no lights
         // its own colour where the building's picture or the map gives one; a glass wall or a solid one (stone, render, white frames) with windows in it
@@ -700,7 +704,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       const m=new THREE.Mesh(bg,kd==='low'||kd==='frm'?new THREE.MeshLambertMaterial({side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:kd==='tall'||kd==='tallU'?60:14,specular:kd==='tall'||kd==='tallU'?0x2a3440:0x0c0e10,envMap:ENV,reflectivity:.1,combine:THREE.MixOperation}));m.castShadow=m.receiveShadow=true;m.userData.bk=[kd,+k.slice(-1)];CTX.add(m);BM[k]=m});
     // ---- every other building of the map (the villas and blocks of Jumeirah, Al Wasl, Al Safa, Al Quoz, Satwa, Zabeel ...), each on its own outline at its own height (OpenStreetMap):
     //      low boxes in the same sand and white tones, in one-kilometre pieces so that only the pieces in sight are drawn, and built a few thousand at a time so that the picture never stops ----
-    fetch(MOB?'area/sk/bld_m.json?v=111':'area/sk/bld.json?v=111').then(r=>r.json()).then(d=>{const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
+    fetch(MOB?'area/sk/bld_m.json?v=112':'area/sk/bld.json?v=112').then(r=>r.json()).then(d=>{const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
       const setup=()=>{mat.vertexColors=DAY;mat.map=DAY?T_DAY:null;mat.emissiveMap=null;mat.emissive.setHex(DAY?0xffe1b0:0x10141d);first.userData.e0=DAY?NK*.07:1;mat.needsUpdate=true;bmDim()};
       const make=()=>{const fx=ctl.target.x,fz=ctl.target.z,dist=k=>{const q=k.split(',');return Math.hypot(q[0]*1000+500-fx,q[1]*1000+500-fz)},ks=Object.keys(cells).sort((a,b)=>dist(a)-dist(b));let n=0;const step=()=>{const t0=performance.now();while(n<ks.length&&performance.now()-t0<9){const G=cells[ks[n++]];if(!G.idx.length)continue;const bg=new THREE.BufferGeometry();
             bg.setAttribute('position',new THREE.Float32BufferAttribute(G.pos,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(G.col,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(G.uv,2));bg.setIndex(G.idx);bg.computeVertexNormals();
@@ -1126,7 +1130,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   function drvCard(){const el=$('t3i');el.classList.remove('twc','hcc','bst','cmpc');el.classList.add('drv');el.hidden=false;const km=d=>(d/1000).toFixed(1)+' km';
     const q=DRS&&DRL&&DRL.find(r=>r.n===DRS);if(q&&box.clientWidth<760&&!DRO)el.innerHTML=`<b>${esc(q.n)}</b><small>${km(q.d)} \u00b7 ${Math.ceil(q.t/60)} min by car, without traffic</small><button class="hcx" data-open="1">All places</button>`;else el.innerHTML='<b>By car from Sakura Gardens</b><small>Real roads, without traffic. Tap a place to see its road.</small>'+(DRL?`<div class="drt">${Object.entries(DRN).map(([k,v])=>`<button data-g="${k}"${k===DRG?' class="on"':''}>${v}</button>`).join('')}</div><div class="drl">${DRL.filter(r=>r.g===DRG).map(r=>`<button data-n="${esc(r.n)}"${r.n===DRS?' class="on"':''}><span>${esc(r.n)}</span><em>${km(r.d)}</em><i>${Math.ceil(r.t/60)} min</i></button>`).join('')}</div>${DRS?'<button class="hcx" data-all="1">Show the five main routes</button>':''}`:'<p>Loading\u2026</p>');
     el.onclick=e=>{const b=e.target.closest('button');if(!b||!el.classList.contains('drv'))return;e.stopPropagation();if(b.dataset.open){DRO=true;drvCard()}else if(b.dataset.g){DRG=b.dataset.g;drvCard()}else if(b.dataset.n){DRO=false;drvShow(b.dataset.n)}else if(b.dataset.all)drvShow(null)};
-    if(!DRL)fetch('area/sk/routes.json?v=111').then(r=>r.json()).then(j=>{DRL=j;if(REACHG.visible)drvCard()}).catch(()=>{const p=el.querySelector('p');if(p)p.textContent='The list could not be loaded.'})}
+    if(!DRL)fetch('area/sk/routes.json?v=112').then(r=>r.json()).then(j=>{DRL=j;if(REACHG.visible)drvCard()}).catch(()=>{const p=el.querySelector('p');if(p)p.textContent='The list could not be loaded.'})}
   let dline=null;
   // ---- a tower in Business Bay or Downtown, picked on the map: its name, height, floors and status for everyone; sale and rent levels for the signed-in team only ----
   const selTower=i=>{if(SELG){CTX.remove(SELG);SELG.traverse(o=>{if(o.geometry)o.geometry.dispose()});SELG=null}const was=SELT;SELT=i;if(was>=0&&was!==i){const q=LBL.find(s=>s.userData.tw===was);if(q)q.userData.pri=q.userData.p0}if(i<0)return;const t=TWR[i],sp=LBL.find(s=>s.userData.tw===i);if(sp)sp.userData.pri=12.5;if(!t.V.length)return;
