@@ -590,7 +590,7 @@ const SKMAP='https://www.google.com/maps/search/?api=1&query=25.0956166,55.33621
 const skLay=u=>SKX&&SKX[u.u.slice(3)]?`area/sk/lay/${u.u.slice(3)}.webp`:null;
 const SKIN_=(k,n)=>Array.from({length:n},(_,i)=>k+'_'+(i+1)),skIn=u=>/^S/.test(u.t)?SKIN_('st',6):/^1/.test(u.t)?SKIN_('b1',6):SKIN_('b2',8),skShow=u=>/^S/.test(u.t)?'studio':/^1/.test(u.t)?'one-bedroom':'two-bedroom';
 const skPics=u=>skIn(u).map(n=>`area/sk/in/${n}.webp`).concat(['aerial_south','lake_facades','beach_pool','round_pools','am_lobby','am_gym'].map(n=>`area/sk/ph/${n}.webp`));
-async function skLoad(){if(SKU.length)return;const [P,J,X]=await Promise.all([call('sakuraUnits',TOKEN),fetch('area/sk/units.json?v=114').then(r=>r.json()),fetch('area/sk/lay/index.json?v=114').then(r=>r.json()).catch(()=>({}))]);SKP=P;SKX=X;
+async function skLoad(){if(SKU.length)return;const [P,J,X]=await Promise.all([call('sakuraUnits',TOKEN),fetch('area/sk/units.json?v=115').then(r=>r.json()),fetch('area/sk/lay/index.json?v=115').then(r=>r.json()).catch(()=>({}))]);SKP=P;SKX=X;
   SKU=J.U.map(a=>({sk:1,u:a[0],b:a[1],bn:SKB[a[1]],f:a[2],t:SKT[a[3]]||a[3],hs:a[4],bal:a[5],s:a[6],r:P.P[a[0].slice(3)]||0,v:J.V[a[7]]||''})).filter(u=>u.r).sort((x,y)=>x.r-y.r)}
 async function setProj(p){if(p==='sk'){try{await skLoad()}catch(e){alert('Sakura Gardens could not be loaded: '+(e&&e.message||e));return false}}PROJ=p;syncProj();return true}
 function syncProj(){const sk=PROJ==='sk';document.body.classList.toggle('pj-sk',sk);
@@ -599,7 +599,7 @@ function syncProj(){const sk=PROJ==='sk';document.body.classList.toggle('pj-sk',
   SF='available';shown=60;['q','ff','fr','fb'].forEach(i=>{if($(i))$(i).value=''});$('fa').classList.add('on');$('q').placeholder=sk?'Home, e.g. B-911':'Unit number, e.g. 2316';$('t3l').textContent=sk?'Loading Sakura Gardens in 3D…':'Loading the 3D tower…';
   initFilters();tabs();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);locSync();render();liveStrip()}
 function projCounts(){const c=UNITS.filter(u=>st(u)==='available').length;$('pjn-ht').textContent=UNITS.length?`${c} homes to rent now · ${UNITS.length} in the tower`:'';
-  if(SKU.length)$('pjn-sk').textContent=`${SKU.length} homes to buy now`;else fetch('area/sk/units.json?v=114').then(r=>r.json()).then(j=>{$('pjn-sk').textContent=`${j.U.length} homes to buy now · the developer's list of ${j.asof}`}).catch(()=>{})}
+  if(SKU.length)$('pjn-sk').textContent=`${SKU.length} homes to buy now`;else fetch('area/sk/units.json?v=115').then(r=>r.json()).then(j=>{$('pjn-sk').textContent=`${j.U.length} homes to buy now · the developer's list of ${j.asof}`}).catch(()=>{})}
 function projOpen(){if(window.stopMusic3D)stopMusic3D();$('app').hidden=true;$('proj').hidden=false;$('pjfam').innerHTML=FAMI(58);$('pjme').innerHTML=ME?`${esc(ME.name)}<button id="pjlo">Sign out</button>`:'';if($('pjlo'))$('pjlo').onclick=()=>{$('proj').hidden=true;logout()};projCounts();window.scrollTo(0,0)}
 async function projPick(p){try{localStorage.setItem('rt_proj',p)}catch(e){}if(p!==PROJ&&(T3||document.querySelector('script[src*="three.min"],script[src^="sk3d"]'))){location.reload();return}PCH=p;if(p!==PROJ&&!await setProj(p))return;$('proj').hidden=true;$('app').hidden=false;syncProj();window.scrollTo(0,0)}
 $('proj').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)projPick(b.dataset.p)});
@@ -707,7 +707,7 @@ ${F('aerial_south','The four buildings')}${F('lake_facades','The lagoon side')}$
   $('sklshare').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(`*Sakura Gardens* · Falcon City of Wonders, Dubailand\nFour buildings beside a lagoon, by HRE Development. Beside Sheikh Mohammed Bin Zayed Road (E311).\n📍 ${SKMAP}`),'_blank');
   const lm=t=>{$('sklmapf').src=`https://maps.google.com/maps?q=25.0956166,55.3362163&z=15&t=${t}&output=embed`;$('sklm_m').className='btn sm'+(t==='m'?'':' ghost');$('sklm_k').className='btn sm'+(t==='k'?'':' ghost')};$('sklm_m').onclick=()=>lm('m');$('sklm_k').onclick=()=>lm('k');$('sklgal').onclick=$('lgal').onclick;
   if(SKP)$('skpp').innerHTML='<table class="skt">'+SKP.plan.map(r=>`<tr><td>${esc(r[0])}</td><td></td><td>${r[1]}%</td></tr>`).join('')+`<tr><td>Dubai Land Department fee, paid with the down payment</td><td></td><td>${SKP.dld}%</td></tr></table>`;
-  fetch('area/sk/site.json?v=114').then(r=>r.json()).then(S=>{$('skdg').innerHTML=S.places.slice().sort((a,b)=>a[3]-b[3]).slice(0,16).map(p=>`<div class="dcard"><b>${(p[3]/1000).toFixed(1)} km · ${Math.round(p[4]/60)} min</b><span>${esc(p[0])}</span></div>`).join('')}).catch(()=>{$('skdg').innerHTML=''});
+  fetch('area/sk/site.json?v=115').then(r=>r.json()).then(S=>{$('skdg').innerHTML=S.places.slice().sort((a,b)=>a[3]-b[3]).slice(0,16).map(p=>`<div class="dcard"><b>${(p[3]/1000).toFixed(1)} km · ${Math.round(p[4]/60)} min</b><span>${esc(p[0])}</span></div>`).join('')}).catch(()=>{$('skdg').innerHTML=''});
   skLive()}
 
 // ---------- what is live: today's sun and weather at the project, and (Sakura) how far the building work has got ----------
@@ -986,7 +986,7 @@ function loadJs(u){return new Promise((ok,no)=>{const x=document.createElement('
 const AGQ_=new Set();function againBar(){let b=$('mapb');if(!b){$('t3').insertAdjacentHTML('beforeend','<div id="mapb" role="alert"><span>Part of the map did not load. You stay where you are.</span><button>Retry</button></div>');b=$('mapb');b.querySelector('button').onclick=e=>{e.stopPropagation();const L=[...AGQ_];AGQ_.clear();b.hidden=true;L.forEach(f=>f())}}b.hidden=!AGQ_.size}
 function again_(f){return new Promise(ok=>{let n=0;const go=()=>f().then(ok).catch(()=>{if(++n%3)setTimeout(go,1500*n%9000);else{AGQ_.add(go);againBar()}});go()})}
 function t3Fail(){const l=$('t3l');l.hidden=false;l.innerHTML='<div style="text-align:center;pointer-events:auto;position:relative;z-index:5">Could not load the 3D view.<br><button class="t3r" style="margin-top:12px">Retry</button></div>';l.querySelector('button').onclick=e=>{e.stopPropagation();l.textContent='Loading…';tower3d()}}
-async function tower3d(){if(PROJ==='sk'){if(!window.tower3d_sk){try{await loadJs('sk3d.js?v=114')}catch(e){t3Fail();return}}return tower3d_sk()}
+async function tower3d(){if(PROJ==='sk'){if(!window.tower3d_sk){try{await loadJs('sk3d.js?v=115')}catch(e){t3Fail();return}}return tower3d_sk()}
   if(T3){T3.resize();T3.paint();return T3}
   try{if(!window.THREE){await loadJs('lib/three.min.js');await loadJs('lib/OrbitControls.js')}}catch(e){t3Fail();return}
   $('t3l').hidden=true;const box=$('t3'),FH=4,TOP=86,MOB=innerWidth<700;
@@ -3168,7 +3168,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       const land=(L,fn)=>{if(L)for(const f of L.f){const k=fn(f);if(!k||f.t!==3)continue;const rs=f.g.map(a=>mp(L,a)).filter(a=>a.length>=6);if(!rs.length||rs[0].every((v,i)=>i%2||inBase(v,rs[0][i+1])))continue;GD.putL(k,rs)}};land(D.landuse,f=>({pitch:'s',track:'s',playground:'q',stadium:'q'}[f.p.class]));yield;land(D.landcover,f=>({grass:'g',wood:'g',sand:'h',farmland:'g',wetland:'g'}[f.p.class]));yield;land(D.park,()=>'g');yield;land(D.water,f=>f.p.class==='swimming_pool'?'o':'w');yield;CTY.dirty=1}
     // buildings: the outline and the height the map records; where no height is on record a low one is drawn
     const B=D.building,L=[];if(B)for(const f of B.f){if(++c%60===0)yield;if(f.t!==3||f.p.hide_3d)continue;for(const q of f.g){const p=mp(B,q);let ar=0;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)ar+=p[j]*p[i+1]-p[i]*p[j+1];if(ar<0)continue;if(p[0]<x0||p[0]>=x1||p[1]<z0||p[1]>=z1||inBase(p[0],p[1]))continue;L.push({p,h:+f.p.render_height||5,y0:+f.p.render_min_height||0})}}yield* bldMesh(t,L)}
-  function* bldMesh(t,L){let c=0;const G={p:[],u:[],c:[],i:[],b:0},cols=[[.80,.75,.66],[.86,.83,.77],[.74,.70,.63],[.90,.88,.84],[.70,.68,.66]];for(const o of L){if(++c%24===0)yield;const p=o.p,h=Math.max(3.2,o.h||5),y0=Math.max(0,Math.min(o.y0||0,h-1)),cx=p[0],cz=p[1];let n=p.length/2;if(Math.hypot(p[0]-p[2*n-2],p[1]-p[2*n-1])<.05)n--;if(n<3)continue;const col=cols[Math.abs(Math.round(cx*3+cz*7))%5],a=col.map(v=>v*.78);let L=0;for(let i=0;i<n;i++){const j=(i+1)%n,X=p[2*i],Z=p[2*i+1],X2=p[2*j],Z2=p[2*j+1],l=Math.hypot(X2-X,Z2-Z);G.p.push(X,y0,Z,X2,y0,Z2,X,h,Z,X2,h,Z2);G.u.push(L/16,y0/16,(L+l)/16,y0/16,L/16,h/16,(L+l)/16,h/16);L+=l;G.c.push(...a,...a,...col,...col);G.i.push(G.b,G.b+1,G.b+2,G.b+1,G.b+3,G.b+2);G.b+=4}
+  function* bldMesh(t,L){let c=0;const G={p:[],u:[],c:[],i:[],b:0},cols=[[.80,.75,.66],[.86,.83,.77],[.74,.70,.63],[.90,.88,.84],[.70,.68,.66]];for(const o of L){if(++c%24===0)yield;const p=o.p,h=Math.max(3.2,o.h||5),y0=Math.max(0,Math.min(o.y0||0,h-1)),cx=p[0],cz=p[1];let n=p.length/2;if(Math.hypot(p[0]-p[2*n-2],p[1]-p[2*n-1])<.05)n--;if(n<3)continue;const col=cols[Math.abs(Math.round(cx*3+cz*7))%5],a=col.map(v=>v*.78),su=h<12.5?10:16,sv=h<12.5?13.2:16;let L=0;for(let i=0;i<n;i++){const j=(i+1)%n,X=p[2*i],Z=p[2*i+1],X2=p[2*j],Z2=p[2*j+1],l=Math.hypot(X2-X,Z2-Z);G.p.push(X,y0,Z,X2,y0,Z2,X,h,Z,X2,h,Z2);G.u.push(L/su,y0/sv,(L+l)/su,y0/sv,L/su,h/sv,(L+l)/su,h/sv);L+=l;G.c.push(...a,...a,...col,...col);G.i.push(G.b,G.b+1,G.b+2,G.b+1,G.b+3,G.b+2);G.b+=4}
           let tr=[];try{const s=[];for(let i=0;i<n;i++)s.push(new THREE.Vector2(p[2*i],p[2*i+1]));tr=THREE.ShapeUtils.triangulateShape(s,[])}catch(e){}for(let i=0;i<n;i++){G.p.push(p[2*i],h,p[2*i+1]);G.u.push(.005,.005);G.c.push(col[0]*.92,col[1]*.92,col[2]*.92)}for(const q2 of tr)G.i.push(G.b+q2[0],G.b+q2[1],G.b+q2[2]);G.b+=n}
       if(G.i.length){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));g2.setAttribute('color',new THREE.Float32BufferAttribute(G.c,3));g2.setIndex(G.i);g2.computeVertexNormals();const m=new THREE.Mesh(g2,oMat());m.castShadow=m.receiveShadow=true;CTX.add(m);t.m=m;WLD.stale=1}t.st=2}
   // what is needed round you, nearest first; two at a time
@@ -3668,6 +3668,6 @@ function guestUI(){const G=GUEST,A=G.A,u=G.u,box=$('t3'),ag=G.d.agent||{},ph=Str
 if(GID)guestBoot();else{try{MAINT=localStorage.getItem('aht_maint')==='1'}catch(e){}maintShow();refresh();maintCheck()}setInterval(()=>{if(GID||document.hidden)return;if(TOKEN)refresh();else if(MAINT&&!MGR)maintCheck()},30000);
 </script>
 
-<script src="os.js?v=114"></script>
+<script src="os.js?v=115"></script>
 </body>
 </html>
