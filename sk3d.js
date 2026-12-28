@@ -1,7 +1,7 @@
 // Sakura Gardens in 3D. Built from the same engine as Al Habtoor Tower (mk_sk.js); do not edit by hand.
 async function tower3d_sk(){if(T3){T3.resize();T3.paint();return T3}
   try{if(!window.THREE){await loadJs('lib/three.min.js');await loadJs('lib/OrbitControls.js')}}catch(e){t3Fail();return}
-  let SITE;try{if(!SKU.length)await skLoad();SITE=await fetch('area/sk/site.json?v=126').then(r=>r.json())}catch(e){$('t3l').hidden=false;$('t3l').textContent='Sakura Gardens could not be loaded. Check the internet and try again.';return}
+  let SITE;try{if(!SKU.length)await skLoad();SITE=await fetch('area/sk/site.json?v=127').then(r=>r.json())}catch(e){$('t3l').hidden=false;$('t3l').textContent='Sakura Gardens could not be loaded. Check the internet and try again.';return}
   let SKINB=false,SKHYV=null;const SKHY=()=>{try{return !TOUR&&!WALK&&!SUN}catch(e){return true}},SAK=true,UNITS=SKU,prs=a=>{const p=[];for(let i=0;i+1<a.length;i+=2)p.push([a[i],a[i+1]]);return p},PLOT=prs(SITE.plot),HPOS=()=>new THREE.Vector3(-205,158,345),HTGT=()=>new THREE.Vector3(0,8,-10);
   $('t3l').hidden=true;const box=$('t3'),FH=3.8,TOP=11,MOB=innerWidth<700||matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700;
   const ren=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'}),LAB=(()=>{const q=/[?&]lab=([01])\b/.exec(location.search);try{if(q){if(q[1]==='1')localStorage.setItem('rt_lab','1');else localStorage.removeItem('rt_lab')}return localStorage.getItem('rt_lab')==='1'}catch(e){return!!q&&q[1]==='1'}})();ren.setPixelRatio(Math.min(devicePixelRatio,MOB?1.75:2));box.prepend(ren.domElement);
@@ -514,8 +514,8 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
     for(let w=0;w<3;w++){const a=A0+w*2*Math.PI/3;let L=62,h=0;for(let k=0;L>17;k++){const top=k===0?150:150+(3*k+w)*21;ex(wing(L,a),h,top);h=top;L-=6.5}}
     cyl(22,20,0,560);cyl(20,14,560,640,16);cyl(14,7,640,700,12);cyl(6,.8,700,828,10);
     g.position.set(X,0,Z);BURJ=g;return g}
-  Promise.all([again_(()=>fetch('area/sk/ctx.json?v=126').then(r=>r.json())),fetch('area/sk/bb.json?v=126').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)again_(()=>fetch('area/sk/gd.json?v=126').then(r=>r.json())).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
-      again_(()=>fetch('area/sk/gd2.json?v=126').then(r=>r.json())).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
+  Promise.all([again_(()=>fetch('area/sk/ctx.json?v=127').then(r=>r.json())),fetch('area/sk/bb.json?v=127').then(r=>r.json()).catch(()=>null)]).then(([D,BB])=>{if(BB&&BB.R)again_(()=>fetch('area/sk/gd.json?v=127').then(r=>r.json())).then(d=>{try{gdInit(d,D.W,BB.R)}catch(e){console.warn('district ground:',e&&e.message)}
+      again_(()=>fetch('area/sk/gd2.json?v=127').then(r=>r.json())).then(d2=>{try{if(GD&&GD.add)GD.add(d2)}catch(e){console.warn('outer ground:',e&&e.message)}}).catch(()=>{})}).catch(()=>{});GEO=D.G;SEAP=D.SEA;loadMapGround();
     if(D.SEA)flat('sea',[D.SEA],0x17496e,.3);flat('water',D.W,0x1f6aa0,.55);flat('park',D.K,0x1f4a35,.45);
     // with the realistic ground the water is a real surface on top of it, drawn to the surveyed banks near the tower: it moves, mirrors the sky and catches the sun
     if(GREAL&&!SAK){flat('water',[BANK[0].concat(BANK[1])],0x1f6aa0,.57);['sea','water'].forEach(k=>(FLAT[k]||[]).forEach(m=>{m.material=WATER;m.receiveShadow=false;if(k==='water')m.position.y=.97-.55}))}
@@ -704,7 +704,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
       const m=new THREE.Mesh(bg,kd==='low'||kd==='frm'?new THREE.MeshLambertMaterial({side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:kd==='tall'||kd==='tallU'?60:14,specular:kd==='tall'||kd==='tallU'?0x2a3440:0x0c0e10,envMap:ENV,reflectivity:.1,combine:THREE.MixOperation}));m.castShadow=m.receiveShadow=true;m.userData.bk=[kd,+k.slice(-1)];CTX.add(m);BM[k]=m});
     // ---- every other building of the map (the villas and blocks of Jumeirah, Al Wasl, Al Safa, Al Quoz, Satwa, Zabeel ...), each on its own outline at its own height (OpenStreetMap):
     //      low boxes in the same sand and white tones, in one-kilometre pieces so that only the pieces in sight are drawn, and built a few thousand at a time so that the picture never stops ----
-    fetch(MOB?'area/sk/bld_m.json?v=126':'area/sk/bld.json?v=126').then(r=>r.json()).then(d=>{if(LAB){labOuter(d,typeof topPts==='function'?topPts:null);return}const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
+    fetch(MOB?'area/sk/bld_m.json?v=127':'area/sk/bld.json?v=127').then(r=>r.json()).then(d=>{if(LAB){labOuter(d,typeof topPts==='function'?topPts:null);return}const B2=d.B||[],cells={},mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});let bi=0,first=null;
       const setup=()=>{mat.vertexColors=DAY;mat.map=DAY?T_DAY:null;mat.emissiveMap=null;mat.emissive.setHex(DAY?0xffe1b0:0x10141d);first.userData.e0=DAY?NK*.07:1;mat.needsUpdate=true;bmDim()};
       const make=()=>{const fx=ctl.target.x,fz=ctl.target.z,dist=k=>{const q=k.split(',');return Math.hypot(q[0]*1000+500-fx,q[1]*1000+500-fz)},ks=Object.keys(cells).sort((a,b)=>dist(a)-dist(b));let n=0;const step=()=>{const t0=performance.now();while(n<ks.length&&performance.now()-t0<9){const G=cells[ks[n++]];if(!G.idx.length)continue;const bg=new THREE.BufferGeometry();
             bg.setAttribute('position',new THREE.Float32BufferAttribute(G.pos,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(G.col,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(G.uv,2));bg.setIndex(G.idx);bg.computeVertexNormals();
@@ -1130,7 +1130,7 @@ void main(){vec2 p=vW.xz;float d=distance(cameraPosition,vW);float fa=1.0/(1.0+d
   function drvCard(){const el=$('t3i');el.classList.remove('twc','hcc','bst','cmpc');el.classList.add('drv');el.hidden=false;const km=d=>(d/1000).toFixed(1)+' km';
     const q=DRS&&DRL&&DRL.find(r=>r.n===DRS);if(q&&box.clientWidth<760&&!DRO)el.innerHTML=`<b>${esc(q.n)}</b><small>${km(q.d)} \u00b7 ${Math.ceil(q.t/60)} min by car, without traffic</small><button class="hcx" data-open="1">All places</button>`;else el.innerHTML='<b>By car from Sakura Gardens</b><small>Real roads, without traffic. Tap a place to see its road.</small>'+(DRL?`<div class="drt">${Object.entries(DRN).map(([k,v])=>`<button data-g="${k}"${k===DRG?' class="on"':''}>${v}</button>`).join('')}</div><div class="drl">${DRL.filter(r=>r.g===DRG).map(r=>`<button data-n="${esc(r.n)}"${r.n===DRS?' class="on"':''}><span>${esc(r.n)}</span><em>${km(r.d)}</em><i>${Math.ceil(r.t/60)} min</i></button>`).join('')}</div>${DRS?'<button class="hcx" data-all="1">Show the five main routes</button>':''}`:'<p>Loading\u2026</p>');
     el.onclick=e=>{const b=e.target.closest('button');if(!b||!el.classList.contains('drv'))return;e.stopPropagation();if(b.dataset.open){DRO=true;drvCard()}else if(b.dataset.g){DRG=b.dataset.g;drvCard()}else if(b.dataset.n){DRO=false;drvShow(b.dataset.n)}else if(b.dataset.all)drvShow(null)};
-    if(!DRL)fetch('area/sk/routes.json?v=126').then(r=>r.json()).then(j=>{DRL=j;if(REACHG.visible)drvCard()}).catch(()=>{const p=el.querySelector('p');if(p)p.textContent='The list could not be loaded.'})}
+    if(!DRL)fetch('area/sk/routes.json?v=127').then(r=>r.json()).then(j=>{DRL=j;if(REACHG.visible)drvCard()}).catch(()=>{const p=el.querySelector('p');if(p)p.textContent='The list could not be loaded.'})}
   let dline=null;
   // ---- a tower in Business Bay or Downtown, picked on the map: its name, height, floors and status for everyone; sale and rent levels for the signed-in team only ----
   const selTower=i=>{if(SELG){CTX.remove(SELG);SELG.traverse(o=>{if(o.geometry)o.geometry.dispose()});SELG=null}const was=SELT;SELT=i;if(was>=0&&was!==i){const q=LBL.find(s=>s.userData.tw===was);if(q)q.userData.pri=q.userData.p0}if(i<0)return;const t=TWR[i],sp=LBL.find(s=>s.userData.tw===i);if(sp)sp.userData.pri=12.5;if(!t.V.length)return;
@@ -2448,7 +2448,7 @@ float fH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float fR(float a,float b,float x,float w){return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
 `+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 vec3 fRefl=vec3(0.);
-{float st=vFa.x,sd=vFa.w;vec3 wall=diffuseColor.rgb*(st<-.5?1.:.84);vec3 nt=mix(vec3(1.),vec3(.15,.18,.26),uDark);
+{float st=vFa.x,sd=floor(vFa.w*4096.+.5)/4096.;vec3 wall=diffuseColor.rgb*(st<-.5?1.:.84);vec3 nt=mix(vec3(1.),vec3(.15,.18,.26),uDark);
  if(st<-.5){diffuseColor.rgb=wall*(.9+.1*fH(floor(vWp.xz*.5)+sd))*nt;}
  else{
   float fh=vFa.y,bw=vFa.z,Hb=vFb.x,gh=vFb.y,pp=vFb.z,u=vFu.x,y=vFu.y,dy=fwidth(y);
@@ -2518,7 +2518,12 @@ if(uQ>.5){float q=vFb.w;vec3 qc=q<.5?vec3(.13,.6,.3):q<1.5?vec3(.95,.66,.14):q<2
       let A=0,cx=0,cz=0;for(let i=0;i<n;i++){const j=(i+1)%n;A+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1];cx+=p[2*i];cz+=p[2*i+1]}A=Math.abs(A)/2;cx/=n;cz/=n;
       const sd=hs(Math.round(p[0]),Math.round(p[1])),r=hs(sd*91.7,Math.round(A));let st=h>=45?(r<.42?1:r<.58?5:r<.76?4:0):h>=16?(r<.6?0:r<.75?4:r<.9?1:A>2500?3:0):A<520?2:A>1800?3:0;if(y0>0&&st===2)st=0;
       const fh=[3.3,3.9,3.4,4.6,3.8,3.6][st],bw=[4.2,1.6,3.6,7.5,2.9,3.2][st]*(.9+.25*hs(sd,3)),gh=y0>0||st===2||st===3?0:h>=45?5.4:h>=16?4.4:0,pp=y0>0?0:h>6?1.1:.6,H=h+pp,pal=PAL[st],col=pal[Math.floor(hs(sd,7)*pal.length)%pal.length],rp=ROOF[st===2?1:st===3?2:0],rc=rp[Math.floor(hs(sd,9)*rp.length)%rp.length];
-      for(let i=0;i<n;i++){const j=(i+1)%n,X=p[2*i],Z=p[2*i+1],X2=p[2*j],Z2=p[2*j+1],l=Math.hypot(X2-X,Z2-Z);if(l<.02)continue;const U0=(i*61%997)*bw*8,sh=l<2.1;wallQ(X,Z,X2,Z2,y0,H,sh?U0+.02*bw:U0,sh?U0+.021*bw:U0+Math.max(1,Math.round(l/bw))*bw,col,st,fh,bw,sd,H-y0,gh,pp,0)}
+      // walls: a run of pieces that bend gently (a curved front) carries its bays across the pieces, so a round building is not a patchwork; a real corner starts a new run with whole bays
+      {const SG=[];for(let i=0;i<n;i++){const j=(i+1)%n,X=p[2*i],Z=p[2*i+1],X2=p[2*j],Z2=p[2*j+1],l=Math.hypot(X2-X,Z2-Z);if(l<.02)continue;SG.push([X,Z,X2,Z2,l,(X2-X)/l,(Z2-Z)/l])}
+        const m=SG.length,brk=k=>{const a=SG[(k+m-1)%m],b=SG[k%m];return a[5]*b[5]+a[6]*b[6]<.9};let s0=0;for(let k=0;k<m;k++)if(brk(k)){s0=k;break}
+        for(let k=0;k<m;){let e=k,Lr=SG[(s0+k)%m][4];while(e+1<m&&!brk(s0+e+1)){e++;Lr+=SG[(s0+e)%m][4]}
+          const U0=((s0+k)*61%997)*bw*8,sh=Lr<2.1,sc=sh?0:Math.max(1,Math.round(Lr/bw))*bw/Lr;let d=0;
+          for(let q=k;q<=e;q++){const g=SG[(s0+q)%m];wallQ(g[0],g[1],g[2],g[3],y0,H,sh?U0+.02*bw:U0+d*sc,sh?U0+.021*bw:U0+(d+g[4])*sc,col,st,fh,bw,sd,H-y0,gh,pp,0);d+=g[4]}k=e+1}}
       let tr=[];try{const s=[];for(let i=0;i<n;i++)s.push(new THREE.Vector2(p[2*i],p[2*i+1]));tr=THREE.ShapeUtils.triangulateShape(s,[])}catch(e){}for(let i=0;i<n;i++){G.p.push(p[2*i],h,p[2*i+1]);G.u.push(0,0);G.c.push(rc[0],rc[1],rc[2]);G.a.push(-1,0,0,sd);G.b.push(0,0,0,Q)}for(const q of tr)G.i.push(G.n+q[0],G.n+q[1],G.n+q[2]);G.n+=n;
       // what stands on a roof: a stair head and plant rooms, as small plain boxes (blocks and towers only)
       if(st!==2&&y0===0&&A>260&&h>14){const k=A>1500?3:A>600?2:1,s0=Math.sqrt(A);for(let q=0;q<k;q++){const bx=cx+(hs(sd,20+q)-.5)*s0*.36,bz=cz+(hs(sd,30+q)-.5)*s0*.36,w=Math.min(s0*.22,2.6+3*hs(sd,40+q)),d=Math.min(s0*.22,3+4*hs(sd,50+q)),bh=2.3+1.8*hs(sd,60+q),a=hs(sd,70)*3.14,ca=Math.cos(a),sa=Math.sin(a),C=[[-w,-d],[w,-d],[w,d],[-w,d]].map(v=>[bx+(v[0]*ca-v[1]*sa)/2,bz+(v[0]*sa+v[1]*ca)/2]);if(!C.every(v=>inP(p,n,v[0],v[1])))continue;const bc=[.7,.7,.69];for(let e=0;e<4;e++){const f=(e+1)%4;wallQ(C[e][0],C[e][1],C[f][0],C[f][1],h,h+bh,.02*7.5,.021*7.5,bc,3,4.6,7.5,sd,bh,0,0,0)}for(const v of C){G.p.push(v[0],h+bh,v[1]);G.u.push(0,0);G.c.push(.6,.6,.6);G.a.push(-1,0,0,sd);G.b.push(0,0,0,Q)}G.i.push(G.n,G.n+1,G.n+2,G.n,G.n+2,G.n+3);G.n+=4}}}
