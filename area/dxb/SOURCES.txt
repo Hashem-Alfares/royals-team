@@ -1,0 +1,6 @@
+Map data in this folder
+
+1. Streets, paths, buildings, entrances, districts and part of the places: OpenStreetMap contributors, Open Database License (ODbL) 1.0. Extract "gcc-states" by Geofabrik. https://www.openstreetmap.org/copyright
+2. Further places (entries whose kind ends in "~" in search.json): Overture Maps Foundation, places theme, release 2026-12-16. https://overturemaps.org
+   Licences by source: Meta, Microsoft and others: CDLA-Permissive-2.0 (https://cdla.dev/permissive-2-0/); Foursquare: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0); AllThePlaces: CC0-1.0.
+   Changes made: cut to the emirate of Dubai; only places with a shop front or a door of their own, confidence 0.7 and more, not closed; names already in OpenStreetMap nearby left out; no phone numbers, e-mails or social links kept.
