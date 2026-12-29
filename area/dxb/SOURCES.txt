@@ -22,3 +22,9 @@ Cautious heights for large buildings with no height on record (hx.json, trial ma
   (25 to 45 m). On 7,598 large buildings of known height, in squares kept out of the fitting, 89 in 100 of those so marked are 20 m or
   more and 72 in 100 reach the height given. 791 buildings of the map and 62 outlines from imagery are marked. Changes made: the values
   were combined and reduced to one figure per building; no original value is shown.
+
+Colours on record (cx.json, trial map only)
+  OpenStreetMap contributors, Geofabrik extract of 26 December 2026, ODbL 1.0: the tags building:colour, building:facade:colour, roof:colour
+  and building:material of 619 buildings outside the first model's ground (573 wall colours, 502 roof colours, 39 of glass), as recorded.
+  Every other building of the trial map is painted in tones taken from the same record (the colours it holds for Dubai's buildings as a
+  group), not in its own colour, which no open source holds.
