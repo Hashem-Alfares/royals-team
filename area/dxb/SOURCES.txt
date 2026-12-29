@@ -51,3 +51,14 @@ Ain Dubai (Bluewaters) is drawn as an observation wheel, not as the block its re
 over 250 m high (Government of Dubai Media Office, 21 October 2021); rim 240 m in diameter (KHL, "Delivering the world's largest observation wheel");
 four legs 126 m long and 6.5 m thick (Mammoet), 120 m high (Mace); hub and spindle about 40 m long and 20 m high, spindle 6.25 m thick (Meraas statement, July 2016);
 192 cables and 48 cabins of 30 m2 (Meraas / Khaleej Times). The line of the wheel is the open map's outline. Where the feet of the legs stand is approximate.
+
+area/cfix.json (29 December 2026): corrections laid over the centre file (area/bld.json) on the new map only. The centre file holds one outline and one height
+for a building and no height over 180 m. From the open map's own records (OpenStreetMap contributors, ODbL):
+ - 19 towers of Sheikh Zayed Road that the file had cut at 180 m stand at their recorded height. Each was checked against the list of tallest buildings in Dubai
+   (Wikipedia, CC BY-SA, copy of March 2026) where it is listed (200 m and over); Jumeirah Emirates Towers Hotel takes the list's 309 m, since its record (355 m) repeats
+   the office tower's. Towers recorded under 200 m take the record.
+ - 13 buildings are drawn from their recorded parts (podium, towers, raised bridges) and not as one block over the whole plot: Dubai Frame (two towers of 150 m and the
+   bridge at 140 to 150 m, as Dubai Municipality describes it; gold cladding), Index Tower, ICD Brookfield Place, Emirates Office Tower, DIFC Living and Innovation Two,
+   Immersive Tower, Wasl 1 Residences, the Acico twin towers (269 m and 204 m, as the Council on Tall Buildings lists them) and five unnamed groups of towers.
+ - Not changed, because their recorded height could not be confirmed this round: The A-Tower, AHS Tower, Sheraton Grand Hotel, Burj Daman, Residence Inn, Carlton Downtown,
+   The Maze Tower and two unnamed towers. They stay at 180 m.
