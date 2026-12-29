@@ -199,14 +199,14 @@ function fuDlg(c,kind){dlg(`<h3>Follow-up with ${esc(c.client||'the client')}</h
  call('clientActs',TOKEN,c.id).then(A=>{const h=$$('fuh');if(h)h.innerHTML=A.length?'<b>History</b><br>'+A.slice(0,12).map(a=>`${T(a.at)} · ${esc(a.kind)}${a.text?': '+esc(a.text):''}${admin()?' · '+esc(a.by):''}`).join('<br>'):''}).catch(()=>{})}
 drawClients_=function(C){const now=Date.now(),cnt=k=>k==='open'?C.filter(c=>OPN.includes(c.status)).length:k==='all'?C.length:C.filter(c=>c.status===k).length,F=[['open','To follow up'],['deposit','Deposit'],['contract','Contract'],['commission received','Commission'],['not interested','Not interested'],['all','All']],L=C.filter(c=>CLF==='all'||(CLF==='open'?OPN.includes(c.status):c.status===CLF)),K=tasks(C);
  let t=$$('ostoday');if(!t){$$('rankp').insertAdjacentHTML('beforebegin','<div class="panel os" id="ostoday"></div>');t=$$('ostoday');t.onclick=clAct}
- t.innerHTML=`<h2>Today</h2><p class="sub">${K.length?'Most urgent first.':'Nothing is waiting. Save a new client from the Assistant page, or look at the list below.'}</p>${K.slice(0,8).map(([,c,w,hot])=>`<div class="tsk${hot?' hot':''}"><div><b>${esc(c.client||'Client')}</b><small>${esc(w)}<br>${esc(home(c))}${admin()?' · '+esc(c.agent):''}</small></div><div class="g"><a class="btn ghost sm" href="tel:+${esc(c.phone)}">Call</a><button class="btn ghost sm" data-mg="${esc(c.id)}">Message</button><button class="btn gold sm" data-fu="${esc(c.id)}">Done</button></div></div>`).join('')}${K.length>8?`<p class="meta">and ${K.length-8} more below</p>`:''}`;
+ t.innerHTML=`<h2>Today</h2><p class="sub">${K.length?'Most urgent first.':'Nothing is waiting. Save a new client from the Assistant page, or look at the list below.'}</p>${K.slice(0,8).map(([,c,w,hot])=>`<div class="tsk${hot?' hot':''}"><div><b>${esc(c.client||'Client')}</b><small>${esc(w)}<br>${esc(home(c))}${admin()?' · '+esc(c.agent):''}</small></div><div class="g"><a class="btn ghost sm" href="tel:+${esc(c.phone)}">Call</a><button class="btn ghost sm" data-mg="${esc(c.id)}">Message</button>${/^Asked to view/.test(w)?`<button class="btn ghost sm" data-vw="${esc(c.id)}">📅 Book</button>`:''}<button class="btn gold sm" data-fu="${esc(c.id)}">Done</button></div></div>`).join('')}${K.length>8?`<p class="meta">and ${K.length-8} more below</p>`:''}`;
  $('cls').innerHTML=`<div class="clf">${F.map(([k,n])=>`<button class="${CLF===k?'on':''}" data-cf="${k}">${n} <b>${cnt(k)}</b></button>`).join('')}</div>${L.length?L.map(c=>{const op=OPN.includes(c.status),late=c.next&&+new Date(c.next)<now,LS=LISTS.filter(x=>x.cid===c.id);
   return `<div class="clc${late?' stale':''}"><div class="clh"><div><b>${esc(c.client||'Client')}</b><small>${esc(home(c))}${admin()?' · '+esc(c.agent):''} · updated ${T(c.updated)}</small></div><button class="btn ghost sm" data-mg="${esc(c.id)}">Message</button></div>
   <div class="clr"><select data-cs="${esc(c.id)}" aria-label="Stage">${CLS.map(k=>`<option value="${k}"${k===c.status?' selected':''}>${CLN[k]}</option>`).join('')}</select><input data-cn="${esc(c.id)}" aria-label="Note" placeholder="Note" value="${esc(c.note||'')}"></div>
-  <div class="cln">${c.need&&c.need.text?`<b>Wants:</b> <span dir="auto">${esc(c.need.text)}</span><br>`:''}${c.next?`<b>Next follow-up:</b> ${dstr(c.next)}${late&&op?' (late)':''} `:''}${c.source?`<b>From:</b> ${esc(c.source)} `:''}${c.lost?`<b>Lost because of:</b> ${esc(c.lost)}`:''}${c.views?`<br>👁 Offer page opened ${c.views}× · last ${T(c.last)}`:''}${LS.map(x=>`<br>🔗 Page with ${x.units.length} home${x.units.length===1?'':'s'}: opened ${x.views}×${x.fav.length?', liked '+x.fav.map(y=>esc(y.replace('SG-',''))).join(', '):''}${x.open?` <button class="btn ghost sm" data-ccl="${esc(x.id)}">Close the page</button>`:' (closed)'}`).join('')}${op?`<br>Registered to ${admin()?esc(c.agent):'you'} until ${dstr(c.until)}`:''}</div>
-  <div class="clx"><button class="btn ghost sm" data-fu="${esc(c.id)}">Follow-up</button>${op&&c.need&&c.need.text?`<button class="btn ghost sm" data-mt2="${esc(c.id)}">✨ Homes for this client</button>`:''}${['deposit','contract','commission received'].includes(c.status)&&!c.unit.startsWith('SG-')?`<button class="btn ghost sm" data-doc="${esc(c.id)}">📄 Tenant documents pack (PDF)</button>`:''}</div></div>`}).join(''):'<p class="meta">No clients here yet. Save one from the Assistant page, or send an offer with their mobile number.</p>'}`};
+  <div class="cln">${c.need&&c.need.text?`<b>Wants:</b> <span dir="auto">${esc(c.need.text)}</span><br>`:''}${c.next?`<b>${c.status==='viewing'?'Next step':'Next follow-up'}:</b> ${c.status==='viewing'?vwWhen(c.next,'en'):dstr(c.next)}${late&&op?' (late)':''} `:''}${c.source?`<b>From:</b> ${esc(c.source)} `:''}${c.lost?`<b>Lost because of:</b> ${esc(c.lost)}`:''}${c.views?`<br>👁 Offer page opened ${c.views}× · last ${T(c.last)}`:''}${LS.map(x=>`<br>🔗 Page with ${x.units.length} home${x.units.length===1?'':'s'}: opened ${x.views}×${x.fav.length?', liked '+x.fav.map(y=>esc(y.replace('SG-',''))).join(', '):''}${x.open?` <button class="btn ghost sm" data-ccl="${esc(x.id)}">Close the page</button>`:' (closed)'}`).join('')}${op?`<br>Registered to ${admin()?esc(c.agent):'you'} until ${dstr(c.until)}`:''}</div>
+  <div class="clx"><button class="btn ghost sm" data-fu="${esc(c.id)}">Follow-up</button>${op?`<button class="btn ghost sm" data-vw="${esc(c.id)}">📅 Viewing</button>`:''}${op&&c.need&&c.need.text?`<button class="btn ghost sm" data-mt2="${esc(c.id)}">✨ Homes for this client</button>`:''}${['deposit','contract','commission received'].includes(c.status)&&!c.unit.startsWith('SG-')?`<button class="btn ghost sm" data-doc="${esc(c.id)}">📄 Tenant documents pack (PDF)</button>`:''}</div></div>`}).join(''):'<p class="meta">No clients here yet. Save one from the Assistant page, or send an offer with their mobile number.</p>'}`};
 const by=id=>CL.find(x=>x.id===id);
-async function clAct(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.mg)msgDlg(by(b.dataset.mg));else if(b.dataset.fu)fuDlg(by(b.dataset.fu));else if(b.dataset.mt2){AIC=by(b.dataset.mt2);PICK=[];$('tabw').querySelector('[data-v=ai]').click()}
+async function clAct(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.vw)vwDlg(by(b.dataset.vw));else if(b.dataset.mg)msgDlg(by(b.dataset.mg));else if(b.dataset.fu)fuDlg(by(b.dataset.fu));else if(b.dataset.mt2){AIC=by(b.dataset.mt2);PICK=[];$('tabw').querySelector('[data-v=ai]').click()}
  else if(b.dataset.ccl){if(!confirm('Close this page? The client will not be able to open it any more.'))return;try{LISTS=await call('closeList',TOKEN,b.dataset.ccl);drawClients()}catch(x){err(x)}}}
 const cls0=$('cls').onclick;$('cls').onclick=e=>{cls0(e);clAct(e)};
 $('cls').onchange=async e=>{const ni=e.target.closest('[data-cn]'),s=ni?$('cls').querySelector(`[data-cs="${ni.dataset.cn}"]`):e.target.closest('[data-cs]');if(!s)return;const id=s.dataset.cs,n=$('cls').querySelector(`[data-cn="${id}"]`),save=async lost=>{try{CL=await call('setClientStatus',TOKEN,id,s.value,n?n.value:'',lost||'');drawClients();alertMsg('Client updated.')}catch(x){err(x);drawClients()}};
@@ -459,6 +459,207 @@ const dd0=drawDash;drawDash=function(){dd0();const X=CD,now=X.now,wk=now-7*D,v=$
  const d=document.createElement('details');d.className='panel';d.id='mored';d.innerHTML='<summary style="cursor:pointer;font-weight:700">All numbers, targets and system check</summary>';d.style.background='none';const inner=document.createElement('div');inner.style.marginTop='12px';while(W.firstChild)inner.append(W.firstChild);d.append(inner);W.innerHTML=top;W.append(d);W.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});if(!POOL)pool().then(()=>{if(VIEW==='dash')drawDash()}).catch(()=>{})};
 // the app opens on the search box
 VIEW=location.hash.length>1?VIEW:'ai';document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+VIEW);aiPage();if(ME)tabs();
+
+
+// ================= Additions of 30 December 2026 =================
+// 1. A viewing goes into the calendar of the agent and of the client, with reminders (no server change: it is kept as a follow-up).
+// 2. The landlord's monthly report, as a PDF made on the manager's device from the app's own figures.
+// 3. After a home is rented: the lease's dates, its cheques and the renewal (managers only; needs the server's version 25).
+const P2=n=>String(n).padStart(2,'0'),DXBH=4*36e5,
+ dxAt=(d,h)=>Date.parse(d+'T'+(h||'00:00')+':00+04:00'),                 // a day and an hour in Dubai, as a moment
+ dxDay=t=>new Date(+t+DXBH).toISOString().slice(0,10),                  // the day in Dubai of a moment
+ addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*D).toISOString().slice(0,10),
+ dayGap=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/D),
+ dayLong=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),
+ icsT=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+ icsE=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m),
+ icsFold=l=>{const n=/[^\x00-\x7f]/.test(l)?24:70;let o='';while(l.length>n){o+=l.slice(0,n)+'\r\n ';l=l.slice(n)}return o+l};
+// a calendar file: timed entries ({start,end}) or whole days ({day}); alarms are written the calendar's way (-P1D a day before, -PT1H an hour before, PT9H nine in the morning of a whole day)
+function icsFile(evs){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//fam Properties//Royals Team//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ evs.forEach(e=>{L.push('BEGIN:VEVENT','UID:'+e.uid+'@royals-team','DTSTAMP:'+icsT(Date.now()));
+  if(e.day)L.push('DTSTART;VALUE=DATE:'+e.day.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(e.day,1).replace(/-/g,''));else L.push('DTSTART:'+icsT(e.start),'DTEND:'+icsT(e.end));
+  L.push('SUMMARY:'+icsE(e.title));if(e.where)L.push('LOCATION:'+icsE(e.where));if(e.text)L.push('DESCRIPTION:'+icsE(e.text));
+  (e.alarms||[]).forEach(a=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(e.title),'TRIGGER:'+a,'END:VALARM'));L.push('END:VEVENT')});
+ L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
+const gcal=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+icsT(e.start)+'/'+icsT(e.end)+'&details='+encodeURIComponent(e.text||'')+'&location='+encodeURIComponent(e.where||'');
+function fileOut(name,mime,data){const b=data instanceof Blob?data:new Blob([data],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+async function fileShare(name,mime,data,title){try{const f=new File([data],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:title||name});return true}}catch(e){if(e&&e.name==='AbortError')return true}return false}
+
+// ---------- 1. a viewing in the calendar ----------
+const vwPj=(c,u)=>u?(u.startsWith('SG-')?'sk':'ht'):c.unit?(c.unit.startsWith('SG-')?'sk':'ht'):c.need&&c.need.proj==='sk'?'sk':'ht',
+ vwHome=(u,pj)=>u?(u.startsWith('SG-')?'Sakura Gardens '+u.slice(3):'Al Habtoor Tower, home '+u):pj==='sk'?'Sakura Gardens':'Al Habtoor Tower',
+ vwPlace=pj=>pj==='sk'?'Sakura Gardens, Dubailand, Dubai':'Al Habtoor Tower, Al Habtoor City, Sheikh Zayed Road, Dubai',
+ vwWhen=(t,l)=>new Date(t).toLocaleString(l==='ar'?'ar-AE-u-nu-latn':l==='ru'?'ru-RU':'en-GB',{timeZone:'Asia/Dubai',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false}),
+ VWM={en:(c,h,w,p,k)=>`Hello ${c}, your viewing is confirmed.\n${h}\n${w}, Dubai time\nWe meet at: ${p}\n\nAdd it to your calendar: ${k}\n\n${ME.name}, fäm Properties`,
+  ar:(c,h,w,p,k)=>`مرحباً ${c}، تم تأكيد موعد المعاينة.\n${h}\n${w} بتوقيت دبي\nمكان اللقاء: ${p}\n\nلإضافة الموعد إلى التقويم: ${k}\n\n${ME.name}، fäm Properties`,
+  ru:(c,h,w,p,k)=>`Здравствуйте, ${c}! Просмотр подтверждён.\n${h}\n${w}, время Дубая\nМесто встречи: ${p}\n\nДобавить в календарь: ${k}\n\n${ME.name}, fäm Properties`},
+ vwEvent=(c,v,mine)=>({uid:'V'+c.id+'-'+v.at,start:v.at,end:v.at+v.min*6e4,title:mine?'Viewing: '+(c.client||'client')+', '+vwHome(v.unit,v.pj):'Viewing: '+vwHome(v.unit,v.pj),where:v.place,
+  text:mine?'Client: '+(c.client||'')+(c.phone?', +'+c.phone:'')+'\nHome: '+vwHome(v.unit,v.pj)+'\nBooked in the Royals Team app.':'With '+ME.name+', fäm Properties'+(ME.phone?', +'+ME.phone:'')+'\n'+vwHome(v.unit,v.pj),alarms:['-P1D','-PT1H']});
+function vwDlg(c){if(!c)return;const L=LISTS.filter(x=>x.cid===c.id),rq=(L.find(x=>x.visit)||{}).visit,PT={morning:'10:00',afternoon:'14:00',evening:'18:00'},pj0=vwPj(c,''),
+  homes=[...new Set([rq&&rq.unit,c.unit].concat(...L.map(x=>x.fav||[]),...L.map(x=>x.units||[])).filter(Boolean))].slice(0,12),d0=rq&&rq.day>=day()?rq.day:day(1),t0=rq&&PT[rq.part]||'16:00',
+  booked=c.status==='viewing'&&c.next&&+new Date(c.next)>Date.now()-36e5;
+ dlg(`<h3>Book a viewing with ${esc(c.client||'the client')}</h3><p>${rq?`The client asked for ${esc(dstr(rq.day))}, ${esc(rq.part)}. Change it if you agreed otherwise.`:'Day and hour are in Dubai time. The viewing is kept with the follow-ups, and you get a calendar entry with reminders, for you and for the client.'}</p>
+ ${booked?`<p class="meta">A viewing is on record for ${esc(vwWhen(c.next,'en'))}. <button class="btn ghost sm" id="vwo">Open its calendar entry</button></p>`:''}
+ <label for="vwu">Home</label><select id="vwu">${homes.map(u=>`<option value="${esc(u)}">${esc(vwHome(u))}</option>`).join('')}<option value="">${esc(vwHome('',pj0))} (the homes are chosen there)</option></select>
+ <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px"><div><label for="vwd">Day</label><input id="vwd" type="date" min="${day()}" value="${d0}"></div><div><label for="vwt">Hour</label><input id="vwt" type="time" step="900" value="${t0}"></div></div>
+ <label for="vwm">How long</label><select id="vwm"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select>
+ <label for="vwp">Where you meet</label><input id="vwp" maxlength="120" value="${esc(vwPlace(pj0))}">
+ <div class="e" id="vwe" role="alert"></div><div class="row"><button class="btn gold" id="vws">Book the viewing</button><button class="btn ghost" data-x>Close</button></div>`);
+ $$('vwu').onchange=()=>{const p=$$('vwp'),u=$$('vwu').value;if([vwPlace('ht'),vwPlace('sk')].includes(p.value))p.value=vwPlace(vwPj(c,u))};
+ if(booked)$$('vwo').onclick=()=>vwDone(c,{unit:c.unit||'',pj:pj0,at:+new Date(c.next),min:30,place:vwPlace(pj0)});
+ $$('vws').onclick=async()=>{const b=$$('vws'),u=$$('vwu').value,pj=vwPj(c,u),at=dxAt($$('vwd').value,$$('vwt').value),min=+$$('vwm').value||30,place=$$('vwp').value.trim().slice(0,120)||vwPlace(pj);
+  if(!$$('vwd').value||!$$('vwt').value||isNaN(at)){$$('vwe').textContent='Choose the day and the hour.';return}
+  if(at<Date.now()-3e5){$$('vwe').textContent='This hour has passed. Choose a later one.';return}
+  b.disabled=true;try{CL=await call('logAct',TOKEN,c.id,'viewing',('Viewing booked: '+vwHome(u,pj)+', '+vwWhen(at,'en')+' (Dubai), '+min+' min. Meet: '+place).slice(0,300),at);
+   if(['new lead','offer sent','interested'].includes(c.status))CL=await call('setClientStatus',TOKEN,c.id,'viewing','','');
+   drawClients();vwDone(by(c.id)||c,{unit:u,pj,at,min,place})}catch(e){$$('vwe').textContent=er(e);b.disabled=false}}}
+function vwDone(c,v){let l=c.need&&c.need.text?lang(c.need.text):'en';const mine=vwEvent(c,v,true),his=vwEvent(c,v,false),mk=()=>VWM[l](c.client||'',vwHome(v.unit,v.pj),vwWhen(v.at,l),v.place,gcal(his)),nm='Viewing '+dxDay(v.at)+'.ics';
+ dlg(`<h3>Viewing booked</h3><p><b>${esc(vwHome(v.unit,v.pj))}</b><br>${esc(vwWhen(v.at,'en'))}, Dubai time, ${v.min} minutes<br>${esc(v.place)}</p>
+ <p class="meta">1. Put it in your calendar. It reminds you the day before and one hour before.</p>
+ <div class="row"><a class="btn gold" id="vwg" target="_blank" rel="noopener" href="${esc(gcal(mine))}">Add to Google Calendar</a><button class="btn ghost" id="vwf">Calendar file (iPhone, Outlook)</button></div>
+ <p class="meta" style="margin-top:14px">2. Tell the client. The message carries a link that adds the viewing to their calendar.</p>
+ <div class="oseg" id="vwl">${[['en','English'],['ar','العربية'],['ru','Русский']].map(x=>`<button data-l="${x[0]}" class="${x[0]===l?'on':''}">${x[1]}</button>`).join('')}</div>
+ <label for="vwx">Message</label><textarea id="vwx" dir="auto" style="min-height:150px">${esc(mk())}</textarea>
+ <div class="row">${c.phone?'<button class="btn gold" id="vww">Open WhatsApp</button>':''}<button class="btn ghost" id="vwc">Send them the calendar file</button><button class="btn ghost" data-x>Close</button></div>`);
+ $$('vwl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;l=b.dataset.l;[...$$('vwl').children].forEach(x=>x.classList.toggle('on',x===b));$$('vwx').value=mk()};
+ $$('vwf').onclick=()=>{fileOut(nm,'text/calendar',icsFile([mine]));alertMsg('Calendar file saved. Open it to add the viewing.')};
+ $$('vwc').onclick=async()=>{const t=icsFile([his]);if(!await fileShare(nm,'text/calendar',t,'Viewing')){fileOut(nm,'text/calendar',t);alertMsg('Calendar file saved. Attach it to your message.')}};
+ if(c.phone)$$('vww').onclick=()=>open('https://wa.me/'+c.phone+'?text='+encodeURIComponent($$('vwx').value),'_blank')}
+
+// ---------- a small writer of PDF pages (text and tables, not a picture of the screen) ----------
+function pdfDoc(title,sub,foot){const d=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true}),W=595,H=842,M=44,INK=[40,48,64];let y=0,pg=0;
+ const page=()=>{if(pg)d.addPage();pg++;d.setFillColor(16,25,43);d.rect(0,0,W,pg===1?100:38,'F');d.setFont('helvetica','bold');
+   if(pg===1){d.setTextColor(194,154,91);d.setFontSize(9);d.text('fäm Properties · Royals Team',M,34);d.setTextColor(255,255,255);d.setFontSize(21);d.text(title,M,60);d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(200,205,216);d.text(sub,M,80);y=132}
+   else{d.setTextColor(255,255,255);d.setFontSize(9.5);d.text(title+' · '+sub,M,24);y=66}},
+  need=h=>{if(y+h>H-54)page()},
+  h2=t=>{need(64);y+=10;d.setFont('helvetica','bold');d.setFontSize(13.5);d.setTextColor(16,25,43);d.text(t,M,y);y+=7;d.setDrawColor(194,154,91);d.setLineWidth(1.4);d.line(M,y,M+34,y);y+=17},
+  p=(t,o)=>{o=o||{};const s=o.s||10.5;d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(s);d.splitTextToSize(String(t),W-2*M-(o.ind||0)).forEach(l=>{need(s*1.45);d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(s);d.setTextColor(...(o.c||INK));d.text(l,M+(o.ind||0),y);y+=s*1.45});y+=o.gap===undefined?6:o.gap},
+  li=t=>{need(16);d.setFillColor(194,154,91);d.circle(M+4,y-3.6,1.8,'F');p(t,{ind:15,gap:3})},
+  note=t=>p(t,{s:8.8,c:[112,120,136],gap:8}),
+  // a table: head = column titles, wd = widths as shares of the page, al = 'l' or 'r' for each column
+  table=(head,rows,wd,al)=>{const tw=W-2*M,sum=wd.reduce((a,b)=>a+b,0),X=[];let x=M;wd.forEach(w=>{X.push(x);x+=tw*w/sum});const cw=i=>tw*wd[i]/sum,
+    cell=(t,i,yy,b)=>{d.setFont('helvetica',b?'bold':'normal');const s=String(t==null?'':t);if(al&&al[i]==='r')d.text(s,X[i]+cw(i)-6,yy,{align:'right'});else d.text(d.splitTextToSize(s,cw(i)-8)[0]||'',X[i]+6,yy)},
+    hd=()=>{d.setFont('helvetica','bold');d.setFontSize(8.6);const HL=head.map((t,i)=>d.splitTextToSize(String(t),cw(i)-10).slice(0,2)),n=Math.max(...HL.map(l=>l.length)),hh=n*10.5+8;need(hh+24);d.setFillColor(238,233,222);d.rect(M,y-11,tw,hh,'F');d.setTextColor(88,80,60);HL.forEach((l,i)=>l.forEach((t,k)=>{const yy=y+1.5+k*10.5+(n-l.length)*5.25;if(al&&al[i]==='r')d.text(t,X[i]+cw(i)-6,yy,{align:'right'});else d.text(t,X[i]+6,yy)}));y+=hh+2};
+   hd();rows.forEach((r,k)=>{if(y+16>H-54){page();hd()}d.setFontSize(9.6);d.setTextColor(...INK);r.forEach((t,i)=>cell(t,i,y,r.bold));d.setDrawColor(226,222,212);d.setLineWidth(.5);d.line(M,y+5,M+tw,y+5);y+=16.5});y+=10},
+  // a row of figures with their labels
+  tiles=a=>{need(64);const tw=W-2*M,w=(tw-(a.length-1)*8)/a.length;a.forEach((t,i)=>{const x=M+i*(w+8);d.setFillColor(246,243,236);d.roundedRect(x,y-6,w,52,5,5,'F');d.setFont('helvetica','bold');d.setFontSize(17);d.setTextColor(16,25,43);d.text(String(t[0]),x+9,y+15);d.setFont('helvetica','normal');d.setFontSize(8.3);d.setTextColor(96,104,120);d.splitTextToSize(String(t[1]),w-14).slice(0,2).forEach((l,k)=>d.text(l,x+9,y+28+k*10))});y+=62},
+  done=()=>{const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8.3);d.setTextColor(120,128,142);d.text(foot,M,H-28);d.text('Page '+i+' of '+n,W-M,H-28,{align:'right'})}return d};
+ page();return{h2,p,li,note,table,tiles,need,done,gap:n=>{y+=n}}}
+
+// ---------- 2. the landlord's monthly report ----------
+// Everything is counted from what the app holds: the homes and their state, the offers, the follow-ups, the holds, the record of changes.
+// The rents of the neighbouring towers are the medians of registered leases that the app already shows to the team. Nothing is estimated.
+async function ownerReport(ym){const r=await Promise.all([call('adminData',TOKEN),call('market',TOKEN).catch(()=>[]),CD?Promise.resolve(CD):call('commandData',TOKEN)]),AD=r[0],MK=Array.isArray(r[1])?r[1]:[],X=r[2];
+ const Y=+ym.slice(0,4),Mo=+ym.slice(5,7),mAt=(y,m)=>{while(m<1){m+=12;y--}while(m>12){m-=12;y++}return dxAt(y+'-'+P2(m)+'-01')},ms=mAt(Y,Mo),nx=mAt(Y,Mo+1),pv=mAt(Y,Mo-1),now=Date.now(),me=Math.min(nx,now),part=now<nx,
+  mName=new Date(ms+DXBH).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),pName=new Date(pv+DXBH).toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}),
+  ht=u=>u!==''&&u!=null&&!String(u).startsWith('SG-'),inM=t=>t>=ms&&t<me,inP=t=>t>=pv&&t<ms,U=UNITS.filter(u=>!u.sk),tot=U.length,S=k=>U.filter(u=>st(u)===k),
+  cu={};X.clients.forEach(c=>cu[c.id]=c.unit);const htc=id=>ht(cu[id]||'x'),pl=(n,w,ws)=>n+' '+(n===1?w:ws||w+'s');
+ const two=f=>[f(inM),f(inP)],
+  off=two(q=>X.offers.filter(o=>q(o[0])&&ht(o[2])).length),
+  vwA=two(q=>new Set(X.acts.filter(a=>q(a[0])&&htc(a[2])&&(a[3]==='viewing'||a[3]==='status'&&/→ viewing$/.test(String(a[4])))).map(a=>a[2]+'|'+dxDay(a[0]))).size),
+  hol=two(q=>X.holds.filter(h=>q(h[0])&&ht(h[2])).length),
+  dep=two(q=>X.acts.filter(a=>q(a[0])&&htc(a[2])&&a[3]==='status'&&/→ deposit$/.test(String(a[4]))).length),
+  con=two(q=>X.acts.filter(a=>q(a[0])&&htc(a[2])&&a[3]==='status'&&/→ (contract|commission received)$/.test(String(a[4]))).length),
+  pgs=two(q=>X.lists.filter(l=>q(l[0])&&(l[3]||[]).some(ht)).length),pgo=X.lists.filter(l=>inM(l[0])&&(l[3]||[]).some(ht)&&l[4]>0).length;
+ const log=AD.log||[],oldest=log.length?Math.min(...log.map(x=>x.at)):now,gap=log.length>=200&&oldest>ms,
+  rentedNow=[...new Set(log.filter(x=>x.action==='status'&&x.status==='booked'&&inM(x.at)).map(x=>String(x.unit).padStart(4,'0')))].map(c=>U.find(u=>u.u===c)).filter(u=>u&&st(u)==='booked');
+ const avail=S('available'),res=S('reserved'),rented=S('booked'),nr=S('notready'),ready=tot-nr.length,
+  types=[...new Set(U.map(u=>u.t))].sort((a,b)=>(beds({t:a})??9)-(beds({t:b})??9)||String(a).localeCompare(String(b))),tn=t=>tName({t},'en')||t,
+  o90={};X.offers.filter(o=>ht(o[2])).forEach(o=>o90[o[2]]=(o90[o[2]]||0)+1);const days90=95,
+  quiet=avail.filter(u=>!o90[u.u]),busy=avail.filter(u=>o90[u.u]).sort((a,b)=>o90[b.u]-o90[a.u]),avgPsf={};types.forEach(t=>{const a=U.filter(u=>u.t===t&&u.r&&u.s);avgPsf[t]=a.length?a.reduce((s,u)=>s+psf(u),0)/a.length:0});
+ const over=u=>avgPsf[u.t]&&u.r&&u.s?Math.round((psf(u)/avgPsf[u.t]-1)*100):0,quietHigh=quiet.filter(u=>over(u)>5).length,
+  nb=MK.filter(m=>/^(Amna|Meera|Noora) Tower$/i.test(String(m[0]))),bedRows=[1,2,3].map(b=>{const a=U.filter(u=>beds(u)===b&&u.r).map(u=>u.r);return a.length?{b,n:a.length,lo:Math.min(...a),md:med(a),hi:Math.max(...a),nb:nb.map(m=>m[3+b]||0)}:null}).filter(Boolean);
+ const D0=pdfDoc('Al Habtoor Tower','Leasing report · '+mName+(part?' (to '+dayLong(dxDay(now))+')':''),'Prepared by fäm Properties, Royals Team, on '+dayLong(dxDay(now))+'. Figures from the Royals Team app at that moment.'),A=n=>'AED '+fmt(Math.round(n)),vs=(a,l)=>[a[0],l+' ('+a[1]+' in '+pName+')'];
+ D0.h2('What this report covers');
+ D0.p('This report is for the owner of Al Habtoor Tower. It shows, for '+mName+(part?' so far':'')+', how the homes of the tower stand today, what the leasing team did during the month, how the asking rents compare with the towers next door, and which free homes drew interest and which did not. The summary comes last, after the figures it rests on.');
+ D0.h2('1. The homes of the tower today');
+ D0.p('The tower holds '+fmt(tot)+' homes. '+fmt(nr.length)+' of them are on floors that are not ready to be let yet, which leaves '+fmt(ready)+' homes that can be let.');
+ D0.tiles([[fmt(rented.length),'rented'],[fmt(res.length),'reserved with a deposit'],[fmt(avail.length),'free to let now'],[fmt(nr.length),'not ready yet']]);
+ D0.table(['Kind of home','All','Rented','Reserved','Free now','Not ready'],types.map(t=>{const a=U.filter(u=>u.t===t),c=k=>a.filter(u=>st(u)===k).length;return[tn(t),a.length,c('booked'),c('reserved'),c('available'),c('notready')]}).concat([Object.assign(['All homes',tot,rented.length,res.length,avail.length,nr.length],{bold:true})]),[2.2,1,1,1,1,1],['l','r','r','r','r','r']);
+ D0.h2('2. What the leasing team did in '+mName);
+ D0.p('Each figure counts what was recorded in the app during the month for homes of this tower. The figure for '+pName+' stands beside it for comparison.'+(part?' '+mName+' is not over yet, so its figures cover the days up to today.':''));
+ D0.tiles([vs(off,'offers sent to clients'),vs(vwA,'viewings recorded'),vs(hol,'holds asked with a deposit'),vs(con,'leases agreed')]);
+ D0.li(pl(off[0],'offer')+' with the rent and the terms of a home '+(off[0]===1?'was':'were')+' sent to clients.');
+ D0.li(pl(pgs[0],'private page')+' with chosen homes '+(pgs[0]===1?'was':'were')+' made for clients, and '+pgo+' of them '+(pgo===1?'was':'were')+' opened by the client.');
+ D0.li(pl(vwA[0],'viewing')+' of homes in the tower '+(vwA[0]===1?'was':'were')+' recorded.');
+ D0.li(pl(hol[0],'hold')+' on a home '+(hol[0]===1?'was':'were')+' asked for with proof of a deposit, and '+pl(dep[0],'client')+' reached the deposit stage.');
+ D0.li(pl(con[0],'lease')+' '+(con[0]===1?'was':'were')+' agreed.');D0.gap(6);
+ D0.h2('3. Homes that became rented in '+mName);
+ if(rentedNow.length)D0.table(['Home','Kind','Floor','Size, sq ft','View','Asking rent a year'],rentedNow.map(u=>[u.u,tn(u.t),u.f,fmt(u.s),u.v,A(u.r)]),[1,1.3,.8,1.2,2.6,1.7],['l','l','r','r','l','r']);
+ else D0.p('No home was marked as rented in the app during this period.');
+ if(gap)D0.note('The record of changes kept for this report starts on '+dayLong(dxDay(oldest))+'. Homes marked as rented before that day are not in this list.');
+ D0.h2('4. Asking rents beside the neighbouring towers');
+ if(bedRows.length&&nb.length){D0.p('The table sets the yearly rents asked in Al Habtoor Tower beside the middle rent of leases registered in the residential towers of Al Habtoor City next door. An asking rent is what is advertised; a registered rent is what a tenant signed for, so the two are close relatives and not the same thing. The homes also differ in size, age and finish, which this table does not weigh.');
+  D0.table(['Bed- rooms','Homes','Lowest asked','Middle asked','Highest asked'].concat(nb.map(m=>String(m[0])+', registered')),bedRows.map(r=>[r.b,r.n,A(r.lo),A(r.md),A(r.hi)].concat(r.nb.map(v=>v?A(v):'too few leases'))),[.9,.8,1.5,1.5,1.5].concat(nb.map(()=>1.9)),['l','r','r','r','r'].concat(nb.map(()=>'r')));
+  D0.note('Registered rents: medians of leases in the Dubai Land Department register, read through DXBInteract, as held in the app ('+nb.map(m=>m[0]+': '+fmt(m[9]||0)+' leases').join('; ')+').')}
+ else D0.p('The app holds no registered rents for the neighbouring towers at the moment, so this comparison is left out.');
+ D0.h2('5. The free homes and the interest in them');
+ D0.p('Of the '+fmt(avail.length)+' homes free to let now, '+fmt(busy.length)+' received at least one offer to a client in the last '+days90+' days and '+fmt(quiet.length)+' received none.');
+ if(busy.length){D0.p('Free homes with the most offers:',{b:true,gap:4});D0.table(['Home','Kind','Floor','View','Asking rent a year','Offers sent'],busy.slice(0,10).map(u=>[u.u,tn(u.t),u.f,u.v,A(u.r),o90[u.u]]),[1,1.3,.8,2.6,1.7,1.1],['l','l','r','l','r','r'])}
+ if(quiet.length){D0.p('Free homes with no offer in the last '+days90+' days'+(quiet.length>18?' (the first 18 of '+quiet.length+', lowest floors first)':'')+':',{b:true,gap:4});
+  D0.table(['Home','Kind','Floor','View','Asking rent a year','Rent per sq ft, against its kind'],quiet.slice().sort((a,b)=>a.f-b.f).slice(0,18).map(u=>{const o=over(u);return[u.u,tn(u.t),u.f,u.v,A(u.r),o>0?o+'% above':o<0?(-o)+'% below':'level']}),[1,1.3,.8,2.4,1.7,1.9],['l','l','r','l','r','r']);
+  D0.note('The last column compares the rent per square foot of the home with the average of all homes of the same kind in the tower. It is a fact about the price, not a judgement of why a home drew no offer.')}
+ D0.h2('Summary');
+ {const is=n=>n===1?'is':'are';D0.li('Of the '+fmt(ready)+' homes that can be let, '+fmt(rented.length)+' '+is(rented.length)+' rented ('+Math.round(100*rented.length/Math.max(1,ready))+' in 100), '+fmt(res.length)+' '+is(res.length)+' reserved and '+fmt(avail.length)+' '+is(avail.length)+' free.')}
+ D0.li('In '+mName+(part?' so far':'')+' the team sent '+pl(off[0],'offer')+', recorded '+pl(vwA[0],'viewing')+' and agreed '+pl(con[0],'lease')+'; in '+pName+' the figures were '+off[1]+', '+vwA[1]+' and '+con[1]+'.');
+ if(bedRows.length&&nb.length)bedRows.forEach(r=>{const v=nb.map((m,i)=>r.nb[i]?[String(m[0]),r.nb[i]]:null).filter(Boolean);if(!v.length)return;D0.li('For homes with '+pl(r.b,'bedroom')+', the middle asking rent is '+A(r.md)+'. Beside the middle registered rent next door that is '+v.map(([n,x])=>{const pc=Math.round((r.md/x-1)*100);return(pc>0?pc+' in 100 above ':pc<0?(-pc)+' in 100 below ':'level with ')+n+' ('+A(x)+')'}).join(' and ')+'.')});
+ if(avail.length)D0.li(fmt(quiet.length)+' of the '+fmt(avail.length)+' free homes received no offer in the last '+days90+' days'+(quiet.length?'; '+quietHigh+' of them '+(quietHigh===1?'is':'are')+' priced more than 5 in 100 above the average of '+(quietHigh===1?'its':'their')+' kind.':'.'));
+ return{doc:D0.done(),name:'Al Habtoor Tower leasing report '+ym+'.pdf'}}
+function reportDlg(){const now=Date.now(),t=dxDay(now),y=+t.slice(0,4),m=+t.slice(5,7),a=t.slice(0,7),b=(m===1?y-1:y)+'-'+P2(m===1?12:m-1),nm=k=>new Date(k+'-15T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+ dlg(`<h3>Monthly report for the landlord</h3><p>A PDF about Al Habtoor Tower, counted from the app at this moment: the homes today, the month's work, the rents beside the neighbours, the free homes and the interest in them, and a summary at the end. It holds no client's name.</p>
+ <label for="orm">Month</label><select id="orm"><option value="${b}">${nm(b)} (the whole month)</option><option value="${a}">${nm(a)} (so far)</option></select>
+ <div class="e" id="ore" role="alert"></div><div class="row"><button class="btn gold" id="org">Make the PDF</button><button class="btn ghost" data-x>Close</button></div>`);
+ $$('org').onclick=async()=>{const g=$$('org');g.disabled=true;g.textContent='Counting…';try{const r=await ownerReport($$('orm').value),blob=r.doc.output('blob');window.__lastReport={name:r.name,pages:r.doc.getNumberOfPages(),size:blob.size};
+   if(!(MOBILE()&&await fileShare(r.name,'application/pdf',blob,'Leasing report')))fileOut(r.name,'application/pdf',blob);$$('osd').close();alertMsg('Report ready: '+r.name)}catch(e){$$('ore').textContent=er(e);g.disabled=false;g.textContent='Make the PDF'}}}
+const MOBILE=()=>matchMedia('(max-width:760px)').matches;
+
+// ---------- 3. leases, cheques and renewals (managers only; the server keeps them from its version 25 on) ----------
+let LS=null,LSERR='';
+const lsLeft=l=>dayGap(dxDay(Date.now()),l.end),lsNext=l=>l.cheques.find(c=>c.s==='due'),lsAED=n=>'AED '+fmt(Math.round(n)),
+ lsSplit=(start,end,rent,n)=>{const out=[],span=dayGap(start,end)+1,each=Math.floor(rent/n);for(let i=0;i<n;i++)out.push({d:addDays(start,Math.round(span*i/n)),a:i===n-1?rent-each*(n-1):each,s:'due'});return out};
+async function lsLoad(){try{const r=await call('leases',TOKEN);LS=r.leases;LSERR=''}catch(e){LS=null;LSERR=/Unknown action/i.test(String(e&&e.message||e))?'server':er(e)}lsDraw()}
+function lsDraw(){const el=$$('lsp');if(!el)return;const today=dxDay(Date.now());
+ if(LSERR==='server'){el.innerHTML='<h2>Leases and cheques</h2><p class="meta">This part is built and waits for the server update (version 25) to be installed. Until then nothing can be saved here.</p>';return}
+ if(LSERR){el.innerHTML=`<h2>Leases and cheques</h2><p class="meta">${esc(LSERR)}</p>`;return}
+ if(!LS){el.innerHTML='<h2>Leases and cheques</h2><p class="meta">Loading…</p>';return}
+ const A=LS.filter(l=>l.state==='active').sort((a,b)=>a.end<b.end?-1:1),E=LS.filter(l=>l.state!=='active'),soon=A.filter(l=>lsLeft(l)<=90),cq=[];A.forEach(l=>l.cheques.forEach((c,i)=>{if(c.s==='due'&&dayGap(today,c.d)<=30)cq.push([l,c,i])}));cq.sort((a,b)=>a[1].d<b[1].d?-1:1);
+ el.innerHTML=`<h2>Leases and cheques</h2><p class="sub">After a home is rented: its dates, its cheques, and when to talk about renewal. Managers only.</p>
+ <div class="row" style="margin:8px 0 12px"><button class="btn gold" data-ls="new">Add a lease</button>${A.length?'<button class="btn ghost" data-ls="cal">All dates to my calendar</button>':''}</div>
+ ${soon.length?`<div class="tsk hot"><div><b>Renewal: ${soon.length} lease${soon.length>1?'s':''} within 90 days of the end</b><small>${soon.map(l=>`Home ${esc(l.unit)}: ${lsLeft(l)<0?'ended '+(-lsLeft(l))+' days ago':lsLeft(l)===0?'ends today':'ends in '+lsLeft(l)+' days'} (${esc(dayLong(l.end))})`).join('<br>')}</small></div></div>`:''}
+ ${cq.length?`<div class="tsk"><div><b>Cheques due within 30 days</b><small>${cq.map(([l,c])=>`Home ${esc(l.unit)}: ${lsAED(c.a)} on ${esc(dayLong(c.d))}${c.d<today?' (date passed, not marked as cleared)':''}`).join('<br>')}</small></div></div>`:''}
+ ${A.length?`<div class="tbl"><table class="mk"><thead><tr><th>Home</th><th>Tenant</th><th>From</th><th>To</th><th>Rent a year</th><th>Cheques</th><th>Next cheque</th><th></th></tr></thead><tbody>${A.map(l=>{const n=lsNext(l),cl=l.cheques.filter(c=>c.s==='cleared').length;return`<tr><td><b>${esc(l.unit)}</b></td><td>${esc(l.tenant)}</td><td>${esc(dayLong(l.start))}</td><td>${esc(dayLong(l.end))}</td><td>${lsAED(l.rent)}</td><td>${cl} of ${l.cheques.length} cleared</td><td>${n?lsAED(n.a)+', '+esc(dayLong(n.d)):'none left'}</td><td><button class="btn ghost sm" data-ls="open" data-id="${esc(l.id)}">Open</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="meta">No lease on record yet. Add one when a home is rented.</p>'}
+ ${E.length?`<p class="meta">${E.length} ended lease${E.length>1?'s':''} kept on record.</p>`:''}`}
+function lsEvents(L){const ev=[];L.forEach(l=>{const h='Al Habtoor Tower, home '+l.unit,rn=addDays(l.end,-90);
+  if(rn>=dxDay(Date.now()))ev.push({uid:'LR'+l.id,day:rn,title:'Renewal talk: home '+l.unit+' (lease ends '+dayLong(l.end)+')',text:h+'\nTenant: '+l.tenant+'\nThe lease ends in 90 days. Agree the renewal or plan the re-letting.',alarms:['PT9H']});
+  ev.push({uid:'LE'+l.id,day:l.end,title:'Lease ends: home '+l.unit,text:h+'\nTenant: '+l.tenant,alarms:['-P7D','PT9H']});
+  l.cheques.forEach((c,i)=>{if(c.s==='due')ev.push({uid:'LC'+l.id+'-'+i,day:c.d,title:'Cheque due: home '+l.unit+', '+lsAED(c.a),text:h+'\nTenant: '+l.tenant+'\nCheque '+(i+1)+' of '+l.cheques.length,alarms:['-P3D','PT9H']})})});return ev}
+function lsEdit(l){const U=UNITS.filter(u=>!u.sk),t=dxDay(Date.now());let CQ=l?l.cheques.map(c=>Object.assign({},c)):[];
+ dlg(`<h3>${l?'Lease of home '+esc(l.unit):'Add a lease'}</h3><p>Kept on the server for managers only. No document is stored, only the dates and the amounts.</p>
+ <label for="lsu">Home</label>${l?`<input id="lsu" value="${esc(l.unit)}" disabled>`:`<select id="lsu">${U.filter(u=>st(u)!=='notready').map(u=>`<option value="${esc(u.u)}">${esc(u.u)} · ${esc(tName(u,'en')||u.t)} · floor ${u.f}</option>`).join('')}</select>`}
+ <label for="lsn">Tenant</label><input id="lsn" maxlength="80" dir="auto" value="${esc(l?l.tenant:'')}"><label for="lsm">Tenant's mobile (optional)</label><input id="lsm" inputmode="tel" maxlength="20" value="${esc(l&&l.phone?'+'+l.phone:'')}">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="lsa">First day</label><input id="lsa" type="date" value="${l?l.start:t}"></div><div><label for="lsb">Last day</label><input id="lsb" type="date" value="${l?l.end:addDays(addDays(t,365),-1)}"></div>
+ <div><label for="lsr">Rent for the year, AED</label><input id="lsr" inputmode="numeric" value="${l?l.rent:''}"></div><div><label for="lsd">Security deposit, AED (optional)</label><input id="lsd" inputmode="numeric" value="${l&&l.deposit?l.deposit:''}"></div></div>
+ <label for="lsc">Cheques</label><div class="row"><select id="lsc">${[1,2,3,4,6,12].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} cheque${n>1?'s':''}</option>`).join('')}</select><button class="btn ghost" id="lsg">Spread them evenly</button></div><div id="lsq"></div>
+ <label for="lso">Note (optional)</label><input id="lso" maxlength="300" dir="auto" value="${esc(l?l.note:'')}">
+ <div class="e" id="lse" role="alert"></div><div class="row"><button class="btn gold" id="lss">Save</button>${l?'<button class="btn ghost" id="lsk">Dates to my calendar</button><button class="btn ghost" id="lsw">Renewal message</button><button class="btn ghost" id="lsx">End this lease</button>':''}<button class="btn ghost" data-x>Close</button></div>`);
+ const num=id=>Math.round(Number(String($$(id).value).replace(/[^0-9.]/g,''))||0),
+  drawQ=()=>{const sum=CQ.reduce((a,c)=>a+(+c.a||0),0),rent=num('lsr');$$('lsq').innerHTML=CQ.length?CQ.map((c,i)=>`<div style="display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:6px;margin-top:6px"><input type="date" data-qd="${i}" value="${esc(c.d)}" aria-label="Day of cheque ${i+1}"><input inputmode="numeric" data-qa="${i}" value="${c.a}" aria-label="Amount of cheque ${i+1}"><select data-qs="${i}" aria-label="State of cheque ${i+1}">${[['due','Due'],['cleared','Cleared'],['returned','Returned']].map(x=>`<option value="${x[0]}"${c.s===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div>`).join('')+`<p class="meta">The cheques add up to ${lsAED(sum)}${rent&&sum!==rent?', the rent is '+lsAED(rent)+': check the amounts':''}.</p>`:'<p class="meta">No cheque written down yet. Choose how many and press the button.</p>'};
+ if(l&&l.cheques.length)$$('lsc').value=[1,2,3,4,6,12].includes(l.cheques.length)?l.cheques.length:4;
+ if(!l){const u0=U.find(u=>u.u===$$('lsu').value);if(u0&&u0.r)$$('lsr').value=u0.r;$$('lsu').onchange=()=>{const u=U.find(q=>q.u===$$('lsu').value);if(u&&u.r)$$('lsr').value=u.r}}
+ drawQ();$$('lsg').onclick=()=>{const a=$$('lsa').value,b=$$('lsb').value,r=num('lsr');if(!a||!b||b<=a||!r){$$('lse').textContent='Fill in the first day, the last day and the rent first.';return}$$('lse').textContent='';CQ=lsSplit(a,b,r,+$$('lsc').value);drawQ()};
+ $$('lsq').oninput=e=>{const t=e.target;if(t.dataset.qd!==undefined)CQ[+t.dataset.qd].d=t.value;else if(t.dataset.qa!==undefined)CQ[+t.dataset.qa].a=Math.round(Number(String(t.value).replace(/[^0-9.]/g,''))||0);else if(t.dataset.qs!==undefined)CQ[+t.dataset.qs].s=t.value};
+ $$('lss').onclick=async()=>{const b=$$('lss');b.disabled=true;try{const r=await call('saveLease',TOKEN,{id:l?l.id:'',unit:$$('lsu').value,tenant:$$('lsn').value,phone:$$('lsm').value,start:$$('lsa').value,end:$$('lsb').value,rent:num('lsr'),deposit:num('lsd'),cheques:CQ,note:$$('lso').value});LS=r.leases;$$('osd').close();lsDraw();alertMsg('Lease saved.');if(!l&&typeof refresh==='function')try{refresh()}catch(x){}}catch(e){$$('lse').textContent=er(e);b.disabled=false}};
+ if(l){$$('lsk').onclick=()=>{fileOut('Lease dates home '+l.unit+'.ics','text/calendar',icsFile(lsEvents([l])));alertMsg('Calendar file saved. Open it to add the dates.')};
+  $$('lsw').onclick=()=>{const m=`Hello ${l.tenant}, this is ${ME.name} from fäm Properties, the leasing team of Al Habtoor Tower. The lease of home ${l.unit} ends on ${dayLong(l.end)}. I would like to agree the renewal with you in good time. When is a good moment for a short call?`;if(l.phone)open('https://wa.me/'+l.phone+'?text='+encodeURIComponent(m),'_blank');else{navigator.clipboard&&navigator.clipboard.writeText(m);alertMsg('No mobile on record. The message is copied.')}};
+  $$('lsx').onclick=async()=>{if(!confirm('End this lease? It stays on record as ended. The state of the home stays as it is; change it on the Units page.'))return;try{const r=await call('endLease',TOKEN,l.id);LS=r.leases;$$('osd').close();lsDraw();alertMsg('Lease ended.')}catch(e){$$('lse').textContent=er(e)}}}}
+function plusDash(){const v=$$('v-dash');if(!v||!admin()||!CD||!v.querySelector('.panel'))return;const w=v.querySelector('.wrap')||v,m=$$('mored'),p=$$('plp');
+ if(!p){const h='<div class="panel os" id="plp"><h2>Report for the landlord</h2><p class="sub">One PDF a month about Al Habtoor Tower, made from the figures in this app.</p><div class="row" style="margin-top:8px"><button class="btn gold" id="plr">Monthly report (PDF)</button></div></div><div class="panel os" id="lsp"></div>';
+  if(m&&m.parentElement)m.insertAdjacentHTML('beforebegin',h);else w.insertAdjacentHTML('beforeend',h);
+  $$('plr').onclick=reportDlg;$$('lsp').onclick=e=>{const b=e.target.closest('[data-ls]');if(!b)return;if(b.dataset.ls==='new')lsEdit(null);else if(b.dataset.ls==='open')lsEdit(LS.find(x=>x.id===b.dataset.id));else if(b.dataset.ls==='cal'){fileOut('Lease dates.ics','text/calendar',icsFile(lsEvents(LS.filter(l=>l.state==='active'))));alertMsg('Calendar file saved. Open it to add the dates.')}};
+  if(LS||LSERR)lsDraw();else{lsDraw();lsLoad()}}
+ else if(m&&m.parentElement&&p.parentElement!==m.parentElement)m.before(p,$$('lsp'))}
+// the manager's page is drawn again whenever its numbers change: the two panels are put back each time, above the folded part
+if($$('v-dash'))new MutationObserver(()=>{clearTimeout(plusDash.t);plusDash.t=setTimeout(()=>{try{plusDash()}catch(e){console.error(e)}},60)}).observe($$('v-dash'),{childList:true,subtree:true});
 
 window.OS={present,send,answer,understand,choose,pool,amounts:t=>amounts(' '+norm(t)+' ')};
 })();
