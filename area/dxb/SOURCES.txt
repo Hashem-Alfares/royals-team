@@ -41,3 +41,13 @@ Roof colours measured from space (rx.json, trial map only)
   Not measured: smaller buildings (one dot mixes roof and yard), dots darker than 0.07 (shadow or water), Hatta (another tile), and
   walls, which cannot be seen from above. Checked against the 1,115 roofs whose colour the open map records: the 162 recorded as
   tiled red read distinctly redder (red to blue 2.7) than the 457 recorded grey (1.5).
+
+hx.json, key "f" (added 29 December 2026): one character per imagery outline of a tile; 1 marks an outline that is house-sized (60 to 300 m2)
+in a built-up district (150 buildings or more in the 750 m square round it). Those 26,797 outlines are drawn as two floors (8 m). It is an assumption,
+tested on the open map's own records (OpenStreetMap, ODbL): of 15,764 such buildings whose floors are on record, 83 in 100 have two floors.
+Small buildings under 60 m2 with no height on record are drawn as one floor (4.5 m): of 539 on record, 84 in 100 have one floor.
+
+Ain Dubai (Bluewaters) is drawn as an observation wheel, not as the block its record's outline and height (210 m) would give. Figures used, as published:
+over 250 m high (Government of Dubai Media Office, 21 October 2021); rim 240 m in diameter (KHL, "Delivering the world's largest observation wheel");
+four legs 126 m long and 6.5 m thick (Mammoet), 120 m high (Mace); hub and spindle about 40 m long and 20 m high, spindle 6.25 m thick (Meraas statement, July 2016);
+192 cables and 48 cabins of 30 m2 (Meraas / Khaleej Times). The line of the wheel is the open map's outline. Where the feet of the legs stand is approximate.
