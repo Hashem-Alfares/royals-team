@@ -28,3 +28,15 @@ Colours on record (cx.json, trial map only)
   and building:material of 619 buildings outside the first model's ground (573 wall colours, 502 roof colours, 39 of glass), as recorded.
   Every other building of the trial map is painted in tones taken from the same record (the colours it holds for Dubai's buildings as a
   group), not in its own colour, which no open source holds.
+
+Roof colours measured from space (rx.json, trial map only)
+  Contains modified Copernicus Sentinel data 2026. Sentinel-2 L2A (surface reflectance, 10 m), tile 40RCN, the median of three cloud-free
+  pictures (29 May, 11 June and 21 June 2026; sun 73 degrees high, seen 3 degrees off the vertical), read from the open copy kept by
+  Element 84 on AWS (Earth Search). Free, full and open under the Copernicus data terms.
+  For each building the red, green and blue reflectance of the dots lying inside its outline (inside by 5 m where the outline allows) is
+  taken as the roof's colour; brightness is multiplied by 2.45 to the map's range, the hue is left as measured; each roof is then rounded to
+  one of 64 colours (average rounding 2.6 of 255 per channel). Measured: 107,028 buildings of the map and 49,522 outlines from imagery,
+  those with two whole dots inside or a footprint of 150 m2 or more, outside the first model's ground. Not measured: smaller buildings
+  (one dot mixes roof and yard), dots darker than 0.07 (shadow or water), the strip north of 25.31 N and west of 55.02 E (other tiles),
+  and walls, which cannot be seen from above. Checked against the 1,115 roofs whose colour the open map records: the 162 recorded as
+  tiled red read distinctly redder (red to blue 2.7) than the 457 recorded grey (1.5).
