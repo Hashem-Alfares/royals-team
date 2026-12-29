@@ -10,3 +10,15 @@ Map data in this folder
 Buildings seen in satellite imagery and missing from the open map (trial map only, folder x/): Microsoft ML Buildings (Global ML Building Footprints) as carried by the Overture Maps Foundation buildings theme, release 2026-12-16.0. Open Data Commons Open Database License (ODbL) v1.0. Outlines only, simplified; no names and no heights are on record for these buildings. 105,447 outlines kept inside the emirate (left out: those under 30 square metres, those inside the hand-kept centre, those overlapping a building already on the map, and those lying across the centre line of a street).
 
 The sea (trial map only, file sea.json): OpenStreetMap contributors, the coastline (natural=coastline) of the Geofabrik extract of 26 December 2026. Open Data Commons Open Database License (ODbL) v1.0. The sea is the side of each coastline way that the map itself marks as water; it is cut to the map's squares and its outline is simplified to within one metre. Kept: the sea within about 25 km of the emirate's own map squares. Nothing is drawn by hand: every shore, palm and island is the map's own line. Inside the first model's ground (6 km round the tower) the water surface is left as that model draws it.
+
+Cautious heights for large buildings with no height on record (hx.json, trial map only)
+  Read together from two published satellite height products, both under CC BY 4.0:
+  - 3D-GloBFP: Che Y., Li X., Liu X., Wang Y., Liao W., Zheng X., Zhang X., Xu X., Shi Q., Zhu J., Zhang H., Yuan H., Dai Y. (2024).
+    3D-GloBFP: the first global three-dimensional building footprint dataset. Earth Syst. Sci. Data, 16, 5357-5374. Files: figshare (grids 1637 to 1640).
+  - GBHM 10 m: Chen X., Xiong J., Hou X., Liu Y., Wu Q., Zhang Z., Yuan Y. (2025). Global inequalities in building infrastructure:
+    a three-dimensional building perspective based on remote sensing. Habitat International, 166, 103617. Files: Zenodo record 13285155.
+  Neither is used as a height by itself: tested against the 26,387 buildings of Dubai whose height or floors are on record, each misses
+  by 8 to 16 m on average. Only this is taken from them: a footprint of 400 m2 or more that both read as tall gets a cautious height
+  (25 to 45 m). On 7,598 large buildings of known height, in squares kept out of the fitting, 89 in 100 of those so marked are 20 m or
+  more and 72 in 100 reach the height given. 791 buildings of the map and 62 outlines from imagery are marked. Changes made: the values
+  were combined and reduced to one figure per building; no original value is shown.
