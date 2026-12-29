@@ -57,6 +57,13 @@ for a building and no height over 180 m. From the open map's own records (OpenSt
  - 19 towers of Sheikh Zayed Road that the file had cut at 180 m stand at their recorded height. Each was checked against the list of tallest buildings in Dubai
    (Wikipedia, CC BY-SA, copy of March 2026) where it is listed (200 m and over); Jumeirah Emirates Towers Hotel takes the list's 309 m, since its record (355 m) repeats
    the office tower's. Towers recorded under 200 m take the record.
+ - 30 December 2026, six more, each checked against a named source before it was changed: The Maze Tower 210 m (Wikipedia: roof 210 m); AHS Tower, the former
+   Al Yaqoub Tower, 295 m (the record; the Skyscraper Center of CTBUH gives the highest floor at 293 m and the tip at 328 m); The A-Tower (AMA Tower, 98 Sheikh Zayed
+   Road) 231 m (CTBUH: highest floor 227.4 m, 334 m with its spire; the spire is not drawn, so the block stops one storey above the highest floor); the two
+   Angsana towers (Residence Inn and Carlton Downtown) 183 m (CTBUH: highest floor 178.9 m, 220.7 m with the crown, which is not drawn); Sheraton Grand Hotel
+   (Burj Al Salam) 197 m (Wikipedia: 197.45 m; three towers on one podium, drawn as one block because the record has one outline; the record's 237 m is not used).
+   Left as they are on purpose: Burj Daman (235 m is confirmed by CTBUH, but the record's parts are two halves of the plot and not the tower's outline) and two
+   unnamed blocks south of Business Bay (records of 250 m and 220 m with no name to check against).
  - 13 buildings are drawn from their recorded parts (podium, towers, raised bridges) and not as one block over the whole plot: Dubai Frame (two towers of 150 m and the
    bridge at 140 to 150 m, as Dubai Municipality describes it; gold cladding), Index Tower, ICD Brookfield Place, Emirates Office Tower, DIFC Living and Innovation Two,
    Immersive Tower, Wasl 1 Residences, the Acico twin towers (269 m and 204 m, as the Council on Tall Buildings lists them) and five unnamed groups of towers.
