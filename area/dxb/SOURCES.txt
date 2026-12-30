@@ -47,6 +47,12 @@ in a built-up district (150 buildings or more in the 750 m square round it). Tho
 tested on the open map's own records (OpenStreetMap, ODbL): of 15,764 such buildings whose floors are on record, 83 in 100 have two floors.
 Small buildings under 60 m2 with no height on record are drawn as one floor (4.5 m): of 539 on record, 84 in 100 have one floor.
 
+Al Wasl dome (Expo City, 30 December 2026) is drawn as a see-through trellis dome, not as the drum its record's outline and height would give. Figures used, as published
+(Khaleej Times, worldsteel, Gulf Business quoting the Dubai Media Office, RIBA): 130 m wide, 67.5 m tall, 724,000 m3 enclosed, the trellis rising to 45 m with a 22.5 m crown
+set on top. The open map's record agrees (a circle of 64.7 m radius, height 67.5 m). The curve between foot and top is not published; the dome is drawn with the one smooth
+curve of those two measures whose volume matches the published one ((r/R)^3 + (y/H)^3 = 1: 722,000 m3; a half-sphere-like curve would give 597,000 m3, a drum 896,000 m3).
+The lattice on it stands for the 13.6 km of steel trellis; the real pattern (the rings of the Expo 2020 logo) is not drawn. One can walk under it.
+
 Ain Dubai (Bluewaters) is drawn as an observation wheel, not as the block its record's outline and height (210 m) would give. Figures used, as published:
 over 250 m high (Government of Dubai Media Office, 21 October 2021); rim 240 m in diameter (KHL, "Delivering the world's largest observation wheel");
 four legs 126 m long and 6.5 m thick (Mammoet), 120 m high (Mace); hub and spindle about 40 m long and 20 m high, spindle 6.25 m thick (Meraas statement, July 2016);
