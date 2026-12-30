@@ -64,6 +64,13 @@ for a building and no height over 180 m. From the open map's own records (OpenSt
    (Burj Al Salam) 197 m (Wikipedia: 197.45 m; three towers on one podium, drawn as one block because the record has one outline; the record's 237 m is not used).
    Left as they are on purpose: Burj Daman (235 m is confirmed by CTBUH, but the record's parts are two halves of the plot and not the tower's outline) and two
    unnamed blocks south of Business Bay (records of 250 m and 220 m with no name to check against).
+ - Museum of the Future (30 December 2026): a ring with an opening, standing in a green mound, in place of the centre file's plain block (key g.motf). From records and published
+   descriptions: its place and direction (the open map's outline), the height of 77 m (Dubai Media Office; the museum's own page; the Skyscraper Center gives 77.8 m), a three-storey
+   podium under a green hill and seven floors nine metres apart (designboom, world-architects), so the mound's top is at 14 m. NOT published in anything found: the length of the ring,
+   the size of its opening and how it narrows towards the top. The record's outline is 139.6 m long, but a ring that long would have over 20,000 m2 of facade and about 17,000 m2 of
+   floor plates, against the published 17,600 m2 of steel facade and 12,000 m2 of exhibition floors. The ring is therefore drawn 112 m long with an opening of 54 m by 30 m, 38 m across
+   at the mound and 26 m at the top (about 16,300 m2 of facade, 14,300 m2 of gross floor plates): estimates fitted to those two published areas. The mound's foot is the recorded outline.
+   The Arabic writing on the steel and the off-centre place of the opening are not drawn.
  - 13 buildings are drawn from their recorded parts (podium, towers, raised bridges) and not as one block over the whole plot: Dubai Frame (two towers of 150 m and the
    bridge at 140 to 150 m, as Dubai Municipality describes it; gold cladding), Index Tower, ICD Brookfield Place, Emirates Office Tower, DIFC Living and Innovation Two,
    Immersive Tower, Wasl 1 Residences, the Acico twin towers (269 m and 204 m, as the Council on Tall Buildings lists them) and five unnamed groups of towers.
